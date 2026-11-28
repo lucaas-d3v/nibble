@@ -1,6 +1,7 @@
 # Contrato de roteiro — Camada Zero
 
 Use este arquivo como instrução de sistema para uma LLM gerar episódios, ou como referência ao escrever à mão.
+No Claude Code, a skill `roteiro-retencao` (em `.claude/skills/`) segue este contrato com foco total em retenção.
 A saída é **um único objeto JSON** salvo em `episodes/<episode_id>/script.json`. Rode `make validate` antes de renderizar.
 
 ## O canal
