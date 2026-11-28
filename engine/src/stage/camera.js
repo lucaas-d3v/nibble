@@ -53,12 +53,14 @@ function fromSph({ r, az, el }, t) {
  * shot: { preset, lt, dur, n, f, move, tone, index, anim, px }
  */
 export function cameraPose(preset, lt, dur, n, f, shot = {}) {
-  const [p, target] = (PRESETS[preset] ?? PRESETS.hero)(n, f);
+  // câmera livre: { "pos": [x,y,z], "target": [x,y,z], "fov": 24 } (arte de canal, planos fora dos presets)
+  const free = preset && typeof preset === 'object';
+  const [p, target] = free ? [preset.pos, preset.target] : (PRESETS[preset] ?? PRESETS.hero)(n, f);
   const move = shot.move && shot.move !== 'auto' ? shot.move : MOVE_BY_TONE[shot.tone] ?? 'drift';
   const k = smoother(lt / Math.max(dur, 0.001)) - 0.5; // -0.5 .. 0.5 ao longo da cena
   const side = (shot.index ?? 0) % 2 ? -1 : 1;
   const s = toSph(p, target);
-  let fov = FOV[preset] ?? 30;
+  let fov = free ? preset.fov ?? 30 : FOV[preset] ?? 30;
   switch (move) {
     case 'push': s.r *= 1 - 0.13 * k; fov -= 1.2 * k; break;          // aproxima: tensão
     case 'pull': s.r *= 1 + 0.12 * k; s.el += 0.03 * k; break;       // afasta: revela
@@ -74,7 +76,7 @@ export function cameraPose(preset, lt, dur, n, f, shot = {}) {
     const off = rollInX(lt) * 0.55;
     tgt[0] += off; pos[0] += off * 0.8;
   }
-  return { pos, target: tgt, fov, move };
+  return { pos, target: tgt, fov, move, free };
 }
 
 /** Resolve as transições de entrada de cada cena: auto vira dive/rise ao trocar de camada, whip no resto. */
@@ -172,12 +174,13 @@ export function cameraShot(preset, lt, dur, n, f, shot = {}) {
 
   // foco: rosto do Nibble nos planos de personagem; no apontar, o foco passa para o objeto e volta
   const head = [n.x + 0.02, 0.85, n.z];
-  let focus = ['closeup', 'face'].includes(preset) ? head : tgt;
+  let focus = ['closeup', 'face'].includes(preset) || base.free && preset.focus === 'nibble' ? head
+    : base.free && Array.isArray(preset.focus) ? preset.focus : tgt;
   if (shot.anim === 'point' && f) {
     const k = smoother((lt - 0.35) / 0.5) * (1 - smoother((lt - 3.4) / 0.6));
     focus = [lerp(head[0], f.x, k), lerp(head[1], f.y, k), lerp(head[2], f.z, k)];
   }
-  return { pos, target: tgt, fov, exposure, yaw, pitch, roll, focus };
+  return { pos, target: tgt, fov, exposure, yaw, pitch, roll, focus, free: base.free };
 }
 
 const _t = new THREE.Vector3(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _q = new THREE.Quaternion();
@@ -185,8 +188,9 @@ const _t = new THREE.Vector3(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _q = new T
 let wideLift = 0;
 export function setWide(wide) { wideLift = wide ? 0.24 : 0; }
 export function applyShot(camera, shot) {
-  camera.position.set(shot.pos[0], shot.pos[1] + wideLift, shot.pos[2]);
-  _t.set(shot.target[0], shot.target[1] + wideLift, shot.target[2]);
+  const lift = shot.free ? 0 : wideLift; // câmera livre já foi enquadrada pro formato dela
+  camera.position.set(shot.pos[0], shot.pos[1] + lift, shot.pos[2]);
+  _t.set(shot.target[0], shot.target[1] + lift, shot.target[2]);
   camera.lookAt(_t);
   _e.set(shot.pitch, shot.yaw, shot.roll);
   camera.quaternion.multiply(_q.setFromEuler(_e));

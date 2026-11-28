@@ -9,3 +9,4 @@ zig-out/
 .env
 .env.*
 .cache/
+brand/out/

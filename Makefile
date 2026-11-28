@@ -1,12 +1,13 @@
 EP ?= ep01_tecla
 ZIG ?= zig
 
-.PHONY: help install dev gpu-check new schema thumb retention validate stills preview render render60 smooth master voice voices video wasm
+.PHONY: help install dev gpu-check brand new schema thumb retention validate stills preview render render60 smooth master voice voices video wasm
 
 help:
 	@echo "make install             instala dependências"
 	@echo "make dev                 prévia no navegador: http://127.0.0.1:5173/?ep=$(EP)&fps=1"
 	@echo "make new EP=ep02_x TITLE=\"...\"  cria um episódio válido para começar"
+	@echo "make brand [PECA=perfil]  foto de perfil e banners (brand/out/)"
 	@echo "make gpu-check           testa os caminhos até a GPU (CZ_GPU=1)"
 	@echo "make retention EP=...    nota de retenção do roteiro e o que corrigir"
 	@echo "make validate EP=...     confere o roteiro"
@@ -29,6 +30,9 @@ install:
 
 dev:
 	npx vite
+
+brand:
+	node pipeline/brand.mjs $(PECA) $(if $(GUIAS),--guides,) $(if $(RASCUNHO),--draft,)
 
 gpu-check:
 	node pipeline/browser.mjs

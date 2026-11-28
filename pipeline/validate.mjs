@@ -24,14 +24,19 @@ export function validate(ep) {
     if (!s.narration?.trim()) err(w, 'falta narration');
     oneOf(w, 'tone', s.tone, TONES);
     oneOf(w, 'environment', s.environment, ENVIRONMENTS);
-    oneOf(w, 'camera', s.camera, CAMERAS);
+    const cam = (where, c) => {
+      if (c && typeof c === 'object') {
+        if (!Array.isArray(c.pos) || !Array.isArray(c.target)) err(w, `${where} livre precisa de "pos" e "target" ([x, y, z])`);
+      } else oneOf(w, where, c, CAMERAS);
+    };
+    cam('camera', s.camera);
     oneOf(w, 'nibble.anim', s.nibble?.anim, ANIMS);
     oneOf(w, 'nibble.look', s.nibble?.look, LOOKS);
     oneOf(w, 'camera_move', s.camera_move, MOVES);
     oneOf(w, 'nibble.mood', s.nibble?.mood, MOODS);
     if (s.nibble?.anim === 'press' && !s.nibble?.target?.obj) err(w, 'anim "press" precisa de nibble.target: { obj, local?, at, hold? }');
     if (s.nibble?.target?.obj && !(s.objects ?? []).some((o) => o.id === s.nibble.target.obj)) err(w, `nibble.target.obj "${s.nibble.target.obj}" não é um objeto da cena`);
-    for (const sh of s.shots ?? []) { oneOf(w, 'shots[].camera', sh.camera, CAMERAS); oneOf(w, 'shots[].camera_move', sh.camera_move, MOVES); if (sh.at === undefined) err(w, 'shot sem "at"'); }
+    for (const sh of s.shots ?? []) { cam('shots[].camera', sh.camera); oneOf(w, 'shots[].camera_move', sh.camera_move, MOVES); if (sh.at === undefined) err(w, 'shot sem "at"'); }
     oneOf(w, 'transition', s.transition, TRANSITIONS);
     const words = (s.narration ?? '').replaceAll('||', ' ').trim().split(/\s+/).length;
     if (words > LIMITS.sceneWordsMax) warns.push(`${w}: ${words} palavras na cena (máx. recomendado ${LIMITS.sceneWordsMax})`);

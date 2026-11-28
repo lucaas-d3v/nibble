@@ -133,14 +133,61 @@
             "maxLength": 24
           },
           "camera": {
-            "enum": [
-              "hero",
-              "closeup",
-              "face",
-              "prop",
-              "macro",
-              "top",
-              "low"
+            "oneOf": [
+              {
+                "enum": [
+                  "hero",
+                  "closeup",
+                  "face",
+                  "prop",
+                  "macro",
+                  "top",
+                  "low"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "pos",
+                  "target"
+                ],
+                "properties": {
+                  "pos": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "target": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "fov": {
+                    "type": "number"
+                  },
+                  "focus": {
+                    "oneOf": [
+                      {
+                        "const": "nibble"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      }
+                    ]
+                  }
+                }
+              }
             ]
           },
           "camera_move": {
@@ -190,14 +237,61 @@
                   "type": "number"
                 },
                 "camera": {
-                  "enum": [
-                    "hero",
-                    "closeup",
-                    "face",
-                    "prop",
-                    "macro",
-                    "top",
-                    "low"
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "hero",
+                        "closeup",
+                        "face",
+                        "prop",
+                        "macro",
+                        "top",
+                        "low"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "pos",
+                        "target"
+                      ],
+                      "properties": {
+                        "pos": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "minItems": 3,
+                          "maxItems": 3
+                        },
+                        "target": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "minItems": 3,
+                          "maxItems": 3
+                        },
+                        "fov": {
+                          "type": "number"
+                        },
+                        "focus": {
+                          "oneOf": [
+                            {
+                              "const": "nibble"
+                            },
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "number"
+                              },
+                              "minItems": 3,
+                              "maxItems": 3
+                            }
+                          ]
+                        }
+                      }
+                    }
                   ]
                 },
                 "camera_move": {

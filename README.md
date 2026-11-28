@@ -114,6 +114,26 @@ pra qualquer instante e o resultado é sempre o mesmo. Os `.wasm` já vêm compi
 **Fluidez.** O mesmo episódio sai a 30 ou 60 fps (`make render60`). `make smooth` percorre o episódio
 sem renderizar e aponta picos de aceleração fora dos cortes.
 
+## Arte do canal
+
+A foto de perfil e os banners saem do próprio motor, com o Nibble de verdade, no tamanho que cada rede pede:
+
+```bash
+CZ_GPU=1 make brand                 # tudo em brand/out/
+make brand PECA=youtube GUIAS=1     # desenha as áreas seguras por cima, pra conferir
+make brand RASCUNHO=1               # metade do tamanho, 1 amostra: pra acertar enquadramento
+```
+
+| Peça | Tamanho | Onde o que importa precisa ficar |
+|---|---|---|
+| `perfil` | 800×800 | no centro: as redes mostram em círculo, até 32 px |
+| `youtube` | 2560×1440 | faixa central de 1546×423 (o celular só mostra isso) |
+| `x` | 1500×500 | fora do canto inferior esquerdo (a foto fica por cima) |
+
+Texto, cena, câmera e pose de cada peça ficam em `brand/assets.json`. A câmera aceita posição livre:
+`"camera": { "pos": [x, y, z], "target": [x, y, z], "fov": 24, "focus": "nibble" }`, que também vale
+nos episódios. TikTok, Instagram e Kwai não têm banner: lá vai só a foto.
+
 ## Voz
 
 ```bash

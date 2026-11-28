@@ -7,6 +7,8 @@ import * as C from '../shared/catalog.js';
 import { ROOT } from './common.mjs';
 
 const vec3 = { type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3 };
+// câmera livre (arte de canal e planos fora dos presets); focus "nibble" foca no rosto
+const freeCam = { type: 'object', required: ['pos', 'target'], properties: { pos: vec3, target: vec3, fov: { type: 'number' }, focus: { oneOf: [{ const: 'nibble' }, vec3] } } };
 const anchor = { oneOf: [vec3, { type: 'object', required: ['obj'], properties: { obj: { type: 'string' }, local: vec3 } }] };
 const schema = {
   $schema: 'http://json-schema.org/draft-07/schema#',
@@ -34,11 +36,11 @@ const schema = {
           narration: { type: 'string', description: '|| = pausa (tamanho pela pontuação); *palavra* = ênfase: legenda própria, pancada de câmera e som' },
           voice: { type: 'object', properties: { speed: { type: 'number', minimum: 0.7, maximum: 1.2 }, stability: { type: 'number' }, style: { type: 'number' } } },
           hud_text: { type: 'string', maxLength: C.LIMITS.hudCharsMax },
-          camera: { enum: C.CAMERAS },
+          camera: { oneOf: [{ enum: C.CAMERAS }, freeCam] },
           camera_move: { enum: C.MOVES },
           transition: { enum: C.TRANSITIONS },
           focus: { oneOf: [{ type: 'string' }, vec3] },
-          shots: { type: 'array', items: { type: 'object', required: ['at'], properties: { at: { type: 'number' }, camera: { enum: C.CAMERAS }, camera_move: { enum: C.MOVES }, focus: { oneOf: [{ type: 'string' }, vec3] }, blend: { type: 'boolean' } } } },
+          shots: { type: 'array', items: { type: 'object', required: ['at'], properties: { at: { type: 'number' }, camera: { oneOf: [{ enum: C.CAMERAS }, freeCam] }, camera_move: { enum: C.MOVES }, focus: { oneOf: [{ type: 'string' }, vec3] }, blend: { type: 'boolean' } } } },
           nibble: {
             type: 'object',
             properties: {

@@ -1,0 +1,237 @@
+{
+  "outfit": "esd",
+  "assets": [
+    {
+      "id": "perfil",
+      "file": "camada-zero_perfil_800",
+      "size": [
+        800,
+        800
+      ],
+      "at": 1.6,
+      "aperture": 0.012,
+      "scene": {
+        "tone": "curious",
+        "environment": "vazio",
+        "camera_move": "static",
+        "camera": {
+          "pos": [
+            -0.5,
+            1.05,
+            3.25
+          ],
+          "target": [
+            0.06,
+            0.86,
+            0.6
+          ],
+          "fov": 20,
+          "focus": "nibble"
+        },
+        "nibble": {
+          "pos": [
+            0,
+            0,
+            0.6
+          ],
+          "rotY": 0.35,
+          "anim": "idle",
+          "mood": "excited",
+          "look": "camera"
+        }
+      },
+      "guides": [
+        {
+          "size": [
+            800,
+            800
+          ],
+          "round": true,
+          "label": "círculo"
+        }
+      ],
+      "samples": 64
+    },
+    {
+      "id": "youtube",
+      "file": "camada-zero_banner_youtube_2560x1440",
+      "size": [
+        2560,
+        1440
+      ],
+      "at": 1.848,
+      "scene": {
+        "tone": "curious",
+        "environment": "bancada",
+        "camera_move": "static",
+        "camera": {
+          "pos": [
+            0.1,
+            1.11,
+            5.6
+          ],
+          "target": [
+            0.1,
+            0.93,
+            0.6
+          ],
+          "fov": 24,
+          "focus": "nibble"
+        },
+        "nibble": {
+          "pos": [
+            -0.56,
+            0,
+            0.6
+          ],
+          "rotY": 0.3,
+          "anim": "wave",
+          "mood": "excited",
+          "look": "camera"
+        }
+      },
+      "scrim": {
+        "side": "right",
+        "from": 0.42,
+        "strength": 0.72
+      },
+      "text": [
+        {
+          "kind": "wordmark",
+          "text": "CAMADA *ZERO*",
+          "x": 1150,
+          "y": 560,
+          "size": 132
+        },
+        {
+          "kind": "line",
+          "text": "O que acontece dentro do computador,",
+          "x": 1156,
+          "y": 730,
+          "size": 44
+        },
+        {
+          "kind": "line",
+          "text": "do app até o *silício*.",
+          "x": 1156,
+          "y": 784,
+          "size": 44
+        },
+        {
+          "kind": "tag",
+          "text": "camada 0 · silício",
+          "x": 1156,
+          "y": 860,
+          "size": 24
+        }
+      ],
+      "guides": [
+        {
+          "size": [
+            1546,
+            423
+          ],
+          "label": "celular (área segura)"
+        },
+        {
+          "size": [
+            1855,
+            423
+          ],
+          "label": "tablet",
+          "color": "#ffb020"
+        },
+        {
+          "size": [
+            2560,
+            423
+          ],
+          "label": "computador",
+          "color": "#38d6ff"
+        }
+      ]
+    },
+    {
+      "id": "x",
+      "file": "camada-zero_header_x_1500x500",
+      "size": [
+        1500,
+        500
+      ],
+      "at": 1.413,
+      "scene": {
+        "tone": "curious",
+        "environment": "bancada",
+        "camera_move": "static",
+        "camera": {
+          "pos": [
+            -0.35,
+            0.98,
+            4.3
+          ],
+          "target": [
+            -0.35,
+            0.86,
+            0.6
+          ],
+          "fov": 20,
+          "focus": "nibble"
+        },
+        "nibble": {
+          "pos": [
+            0.55,
+            0,
+            0.6
+          ],
+          "rotY": -0.25,
+          "anim": "wave",
+          "mood": "excited",
+          "look": "camera"
+        }
+      },
+      "scrim": {
+        "side": "left",
+        "from": 0.4,
+        "strength": 0.7
+      },
+      "text": [
+        {
+          "kind": "wordmark",
+          "text": "CAMADA *ZERO*",
+          "x": 300,
+          "y": 120,
+          "size": 104
+        },
+        {
+          "kind": "line",
+          "text": "do app até o *silício*, em menos de um minuto.",
+          "x": 304,
+          "y": 245,
+          "size": 34
+        }
+      ],
+      "guides": [
+        {
+          "size": [
+            1500,
+            380
+          ],
+          "label": "corte em telas diferentes"
+        },
+        {
+          "size": [
+            230,
+            230
+          ],
+          "at": [
+            20,
+            300
+          ],
+          "round": true,
+          "label": "foto",
+          "color": "#ffb020"
+        }
+      ]
+    }
+  ]
+}
