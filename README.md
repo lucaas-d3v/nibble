@@ -50,7 +50,17 @@ outro binário. Quem compila o ffmpeg à mão precisa de `--enable-gpl --enable-
 **Regressão visual.** `node pipeline/golden.mjs` só compara no SwiftShader, onde as referências de
 `tests/golden` foram feitas. Num Chrome sem ele, pula e manda rodar no CI.
 
-## Um episódio, do zero
+## Um episódio, de uma vez
+
+```bash
+make episodio EP=ep02_ram
+```
+
+Valida, gera a voz (só das cenas que mudaram), mostra a nota de retenção, renderiza a 60 fps na GPU,
+faz as duas thumbnails e monta o vídeo com e sem voz. Tudo sai em `episodes/ep02_ram/output/`.
+A chave da ElevenLabs é lida de `~/.config/camada-zero/env` se existir.
+
+## Um episódio, passo a passo
 
 ```bash
 make new       EP=ep02_ram TITLE="Por que a RAM esquece"   # esqueleto válido; o editor autocompleta pelo schema/
