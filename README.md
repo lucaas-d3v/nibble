@@ -116,8 +116,10 @@ sem renderizar e aponta picos de aceleração fora dos cortes.
 
 ## Thumbnail
 
-O `make render` (e o `render60`) termina gerando `output/<ep>_thumb.jpg`: 1920x1080, abaixo de 2 MB,
-sempre no mesmo estilo. O Nibble fica grande num terço olhando pra câmera, o título vem do
+O `make render` (e o `render60`) termina gerando duas thumbnails Full HD, abaixo de 2 MB cada,
+sempre no mesmo estilo: `output/<ep>_thumb.jpg` (16:9, 1920x1080) e `output/<ep>_thumb_9x16.jpg`
+(9:16, 1080x1920, pro Shorts e pras outras redes). Na 9:16 a marca, a camada e o título ficam no
+terço de cima e o Nibble embaixo, centralizado, longe dos botões do feed. Na 16:9: O Nibble fica grande num terço olhando pra câmera, o título vem do
 `thumb_title` (ou do `hook`) com `*trecho*` em âmbar, a etiqueta da camada vai no alto e a marca
 CAMADA ZERO embaixo do lado dele, longe do relógio do YouTube. Pra mudar só a thumbnail:
 
@@ -126,7 +128,10 @@ CAMADA ZERO embaixo do lado dele, longe do relógio do YouTube. Pra mudar só a 
            "side": "left", "nibble": { "mood": "excited" } }
 ```
 
-`make thumb EP=... SCENE=3 AT=1.5 TITLE="..."` refaz só ela, sem renderizar o vídeo.
+Pra ajustar só a vertical: `"thumb": { "vertical": { "at": 2.0, "camera": { ... }, "title": "..." } }`.
+
+`make thumb EP=... SCENE=3 AT=1.5 TITLE="..."` refaz as duas sem renderizar o vídeo
+(`FORMATO=vertical` ou `FORMATO=wide` faz só uma).
 
 ## Arte do canal
 

@@ -11,7 +11,7 @@ help:
 	@echo "make gpu-check           testa os caminhos até a GPU (CZ_GPU=1)"
 	@echo "make retention EP=...    nota de retenção do roteiro e o que corrigir"
 	@echo "make validate EP=...     confere o roteiro"
-	@echo "make thumb EP=... [SCENE=n AT=s TITLE=...]  thumbnail 16:9 1920x1080 (sai junto no make render)"
+	@echo "make thumb EP=... [SCENE=n AT=s TITLE=... FORMATO=wide|vertical]  thumbnails 16:9 e 9:16 Full HD (saem junto no make render)"
 	@echo "make schema              regenera o esquema JSON do roteiro"
 	@echo "make stills EP=... [SCENE=n]   3 PNGs por cena"
 	@echo "make preview EP=... [SCENE=n]  vídeo rápido (540x960, 15 fps)"
@@ -44,7 +44,7 @@ schema:
 	node pipeline/schema.mjs
 
 thumb:
-	node pipeline/thumb.mjs $(EP) $(if $(SCENE),--scene $(SCENE),) $(if $(AT),--at $(AT),) $(if $(TITLE),--title "$(TITLE)",)
+	node pipeline/thumb.mjs $(EP) $(if $(SCENE),--scene $(SCENE),) $(if $(AT),--at $(AT),) $(if $(TITLE),--title "$(TITLE)",) $(if $(FORMATO),--format $(FORMATO),)
 
 thumb-vertical:
 	node pipeline/render.mjs $(EP) --thumb --scene $(or $(SCENE),1) --at $(or $(AT),2)
