@@ -28,8 +28,16 @@ const total = timeline.total_duration;
 
 // legenda .srt (para as legendas da própria plataforma)
 const ts = (x) => { const ms = Math.round(x * 1000); const h = Math.floor(ms / 3.6e6), m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; };
-const caps = timeline.scenes.flatMap((s) => s.captions);
-writeFileSync(join(dir, 'output', `${episode.episode_id}.srt`), caps.map((c, i) => `${i + 1}\n${ts(c.start)} --> ${ts(c.end)}\n${c.text}\n`).join('\n'));
+// A legenda queimada no vídeo pisca de 1 a 4 palavras; a da plataforma lê melhor em frases inteiras.
+// Junta os pedaços até fechar a frase (ou ~42 caracteres, ou uma pausa), sem os * de ênfase.
+const srt = [];
+for (const c of timeline.scenes.flatMap((s) => s.captions)) {
+  const text = c.text.replace(/\*/g, ''), last = srt[srt.length - 1];
+  if (last && !/[.!?…]$/.test(last.text) && c.start - last.end < 0.35 && (last.text + ' ' + text).length <= 42) {
+    last.text += ' ' + text; last.end = c.end;
+  } else srt.push({ start: c.start, end: c.end, text });
+}
+writeFileSync(join(dir, 'output', `${episode.episode_id}.srt`), srt.map((c, i) => `${i + 1}\n${ts(c.start)} --> ${ts(c.end)}\n${c.text}\n`).join('\n'));
 
 function voiceChain() {
   let eq = {};
