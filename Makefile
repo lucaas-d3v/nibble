@@ -9,7 +9,7 @@ help:
 	@echo "make new EP=ep02_x TITLE=\"...\"  cria um episódio válido para começar"
 	@echo "make episodio EP=...      tudo: valida, voz, render 60 fps, thumbs, vídeo com e sem voz"
 	@echo "make brand [PECA=perfil]  foto de perfil e banners (brand/out/)"
-	@echo "make gpu-check           testa os caminhos até a GPU (CZ_GPU=1)"
+	@echo "make gpu-check           testa os caminhos até a GPU"
 	@echo "make retention EP=...    nota de retenção do roteiro e o que corrigir"
 	@echo "make validate EP=...     confere o roteiro"
 	@echo "make thumb EP=... [SCENE=n AT=s TITLE=... FORMATO=wide|vertical]  thumbnails 16:9 e 9:16 Full HD (saem junto no make render)"
@@ -24,7 +24,7 @@ help:
 	@echo "make voice EP=...        gera a narração de cada cena (ElevenLabs, com cache)"
 	@echo "make video EP=...        mixa voz, efeitos, fundo e trilha, gera o mp4 final e o .srt"
 	@echo "make wasm                recompila os módulos Zig (partículas e gerador de placas)"
-	@echo "Use CZ_GPU=1 para renderizar na GPU."
+	@echo "Renderiza na GPU por padrão; CZ_GPU=0 força o modo software (lento)."
 
 install:
 	npm install
@@ -100,7 +100,7 @@ episodio:
 	node pipeline/validate.mjs $(EP)
 	$(MAKE) --no-print-directory voice EP=$(EP)
 	node pipeline/retention.mjs $(EP)
-	CZ_GPU=1 $(MAKE) --no-print-directory render60 EP=$(EP)
+	$(MAKE) --no-print-directory render60 EP=$(EP)
 	$(MAKE) --no-print-directory video EP=$(EP)
 	$(MAKE) --no-print-directory video-sem-voz EP=$(EP)
 	@printf "\npronto: episodes/$(EP)/output/ ($(EP)_final.mp4, _sem_voz.mp4, _thumb.jpg, _thumb_9x16.jpg, .srt)\n"

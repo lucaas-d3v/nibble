@@ -12,9 +12,9 @@ export function chromePath() {
   return hit;
 }
 
-// Sem CZ_GPU, renderiza no SwiftShader (CPU): mais lento, mas dá o mesmo pixel em qualquer máquina.
-// Se o SwiftShader do Chrome não der WebGL2 (veja chromeVulkanGap), usa a GPU, com aviso, em vez de parar.
-// CZ_GPU=1 vai direto pra GPU. Chrome sem janela (headless) não tem superfície de tela, e cada combinação
+// Padrão: GPU, e cai no SwiftShader (CPU) com aviso se não houver caminho até ela (CI, máquina sem placa).
+// CZ_GPU=0 força o SwiftShader: bem mais lento, mas dá o mesmo pixel em qualquer máquina (make golden usa).
+// Se o SwiftShader do Chrome não der WebGL2 (veja chromeVulkanGap), usa a GPU, com aviso, em vez de parar. Chrome sem janela (headless) não tem superfície de tela, e cada combinação
 // de driver aceita um caminho diferente até a GPU. Então testa os backends do ANGLE em ordem e fica com
 // o primeiro que entrega WebGL2 numa GPU de verdade. CZ_ANGLE=gl-egl|gl|vulkan força um.
 const BASE = ['--hide-scrollbars', '--force-color-profile=srgb', '--disable-lcd-text', '--ignore-gpu-blocklist'];
@@ -71,7 +71,7 @@ async function openGpu(exe) {
 
 export async function launchBrowser() {
   const exe = chromePath();
-  if (!process.env.CZ_GPU) {
+  if (process.env.CZ_GPU === '0') {
     const sw = await open(exe, 'swiftshader');
     if (sw.renderer) return sw.browser;
     const why = sw.problem === 'sem WebGL2' ? '' : ` (${sw.problem})`;
@@ -145,8 +145,8 @@ export async function gpuCheck() {
     console.log(`  conserto (uma vez, como root):  sudo ln -s ${sys} ${join(gap, 'libvulkan.so.1')}`);
     if (pw) console.log(`  ou, sem root, use o Chrome que o Playwright já baixou:  export CHROME_PATH=${pw}`);
   }
-  console.log(`\nO primeiro ✓ entre ${GPU_ORDER.join(', ')} é o que o CZ_GPU=1 vai usar (CZ_ANGLE=<nome> força um).`);
-  console.log('Sem CZ_GPU, o render vai no swiftshader; se ele der ✗, vai nessa mesma GPU.');
+  console.log(`\nO primeiro ✓ entre ${GPU_ORDER.join(', ')} é o que o render usa (CZ_ANGLE=<nome> força um).`);
+  console.log('Com CZ_GPU=0 o render vai no swiftshader; se ele der ✗, vai nessa mesma GPU.');
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await gpuCheck();

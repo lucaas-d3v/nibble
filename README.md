@@ -22,14 +22,14 @@ make install
 make dev                         # http://127.0.0.1:5173/?ep=ep01_tecla  (&t=12.5 congela num instante)
 make stills    EP=ep01_tecla     # 3 PNGs por cena pra conferir enquadramento
 make retention EP=ep01_tecla     # nota do roteiro e o que corrigir
-CZ_GPU=1 make render EP=ep01_tecla
+make render EP=ep01_tecla
 ```
 
-**GPU.** Sem `CZ_GPU=1` o Chrome renderiza no SwiftShader (CPU). Funciona, mas o render final leva horas
-em vez de minutos. Com ele, o motor testa os caminhos até a GPU (EGL, GL, Vulkan) e usa o primeiro que
+**GPU.** Tudo renderiza na GPU por padrão: o motor testa os caminhos até a GPU (EGL, GL, Vulkan) e usa o primeiro que
 funcionar; a linha `GPU: ...` no começo do render diz qual, e `CZ_ANGLE=vulkan` (ou `gl-egl`, `gl`) força
 um. O GL vem antes porque numa RX 5500 XT o Vulkan deu a mesma imagem uns 16% mais devagar. Se o
-SwiftShader não der WebGL2, o render sem `CZ_GPU` avisa e vai pra GPU do mesmo jeito. `make gpu-check`
+caminho até a GPU não existir (CI, máquina sem placa), avisa e cai no SwiftShader (CPU), que funciona mas
+leva horas em vez de minutos. `CZ_GPU=0` força o SwiftShader. `make gpu-check`
 mostra o que travou cada caminho. Se o Chrome não estiver num caminho padrão, defina `CHROME_PATH`.
 
 No Void, o pacote `chromium` não traz o `libvulkan.so.1` que o ANGLE procura na pasta do próprio Chrome,
@@ -68,7 +68,7 @@ make validate  EP=ep02_ram                                  # o roteiro está ce
 make retention EP=ep02_ram                                  # o roteiro segura? (mire em 85+)
 make stills    EP=ep02_ram                                  # o quadro está bonito?
 make voice     EP=ep02_ram                                  # narração na ElevenLabs
-CZ_GPU=1 make render EP=ep02_ram
+make render EP=ep02_ram
 make video     EP=ep02_ram                                  # voz + efeitos + trilha + .srt, em -14 LUFS
 make thumb     EP=ep02_ram                                  # (já sai no fim do make render)
 ```
@@ -148,7 +148,7 @@ Pra ajustar só a vertical: `"thumb": { "vertical": { "at": 2.0, "camera": { ...
 A foto de perfil e os banners saem do próprio motor, com o Nibble de verdade, no tamanho que cada rede pede:
 
 ```bash
-CZ_GPU=1 make brand                 # tudo em brand/out/
+make brand                 # tudo em brand/out/
 make brand PECA=youtube GUIAS=1     # desenha as áreas seguras por cima, pra conferir
 make brand RASCUNHO=1               # metade do tamanho, 1 amostra: pra acertar enquadramento
 ```

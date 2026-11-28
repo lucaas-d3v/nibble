@@ -17,9 +17,9 @@ if (!(await swiftShaderRenderer())) {
   console.log('Regressão visual pulada: o SwiftShader deste Chrome não dá WebGL2, e as referências em tests/golden só batem pixel nele. Rode no CI (`make gpu-check` diz o que falta aqui).');
   process.exit(0);
 }
-// o render filho tem que ir pro SwiftShader mesmo com CZ_GPU=1 exportado no shell
-const env = { ...process.env };
-delete env.CZ_GPU; delete env.CZ_ANGLE;
+// o render filho tem que ir pro SwiftShader (pixel igual em qualquer máquina), mesmo com a GPU disponível
+const env = { ...process.env, CZ_GPU: '0' };
+delete env.CZ_ANGLE;
 const LIMIT = Number(args.psnr ?? 28); // dB; abaixo disso a imagem mudou de verdade
 const SHOTS = [['ep01_tecla', 1, 4.0], ['ep01_tecla', 3, 5.0], ['ep00_nibble', 9, 1.3], ['ep00_nibble', 11, 3.0], ['ep90_catalogo', 6, 2.0]];
 const dir = join(ROOT, 'tests', 'golden');
