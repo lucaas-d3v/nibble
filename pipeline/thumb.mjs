@@ -71,7 +71,7 @@ export async function makeThumb(epArg, opts = {}) {
   const draft = !!opts.draft, k = draft ? 0.5 : 1;
   const formats = opts.format ? [opts.format] : Object.keys(FORMATS);
   for (const f of formats) if (!FORMATS[f]) throw new Error(`formato "${f}" não existe (wide, vertical)`);
-  const server = await createServer({ root: ROOT, logLevel: 'error', server: { port: Number(opts.port ?? 5176) } });
+  const server = await createServer({ root: ROOT, logLevel: 'error', server: { port: Number(opts.port ?? 5176), strictPort: false, hmr: false } });
   await server.listen();
   const browser = await launchBrowser();
   try {

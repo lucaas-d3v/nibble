@@ -63,7 +63,7 @@ function overlayHTML(a, k) {
   return parts.join('');
 }
 
-const server = await createServer({ root: ROOT, logLevel: 'error', server: { port: Number(args.port ?? 5174) } });
+const server = await createServer({ root: ROOT, logLevel: 'error', server: { port: Number(args.port ?? 5174), strictPort: false, hmr: false } });
 await server.listen();
 const browser = await launchBrowser();
 try {

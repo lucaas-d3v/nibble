@@ -64,7 +64,7 @@ const outDir = join(dir, 'output');
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'timeline.json'), JSON.stringify(timeline, null, 2));
 
-const server = await createServer({ root: ROOT, logLevel: 'error', server: { port: Number(args.port ?? 5173) } });
+const server = await createServer({ root: ROOT, logLevel: 'error', server: { port: Number(args.port ?? 5173), strictPort: false, hmr: false } });
 await server.listen();
 const url = server.resolvedUrls.local[0];
 

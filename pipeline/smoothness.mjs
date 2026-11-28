@@ -18,7 +18,7 @@ const rates = args.fps ? [Number(args.fps)] : [30, 60];
 // Limite: um quadro cuja aceleração passa de RATIO vezes a mediana local (e de um piso absoluto)
 const RATIO = Number(args.ratio ?? 6);
 
-const server = await createServer({ root: ROOT, logLevel: 'error', server: { port: Number(args.port ?? 5174) } });
+const server = await createServer({ root: ROOT, logLevel: 'error', server: { port: Number(args.port ?? 5174), strictPort: false, hmr: false } });
 await server.listen();
 // mesmo lançamento do render: SwiftShader, ou a GPU se o Chrome não tiver SwiftShader (ou com CZ_GPU=1)
 let browser;
