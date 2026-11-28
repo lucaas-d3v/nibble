@@ -52,6 +52,8 @@ algoritmo mostra. O que dá pra garantir é que o vídeo não tenha nenhum dos m
 - **25 a 40 s.** Passou disso, corte uma ideia inteira, não acelere a fala.
 - **Feche respondendo o gancho** (cena `payoff`) e **emende no começo**: `"loop": true` faz a última cena
   sair em chicote e a última frase deve levar de volta à primeira. Quem não percebe o corte assiste de novo.
+- **`thumb_title`**: o texto da thumbnail 16:9 (até 6 palavras, `*trecho*` em âmbar). Pode ser diferente
+  do `hook`: o hook segura quem já está vendo, a thumbnail faz clicar. `"thumb"` ajusta cena, instante e pose.
 - **Sem "se inscreve" no fim.** Entrega que acabou e quebra o loop.
 - **Pausas**: `||` vira um respiro do tamanho que a pontuação pede (vírgula curta, ponto médio,
   pergunta mais longa). Não use pra drama em toda frase.

@@ -60,7 +60,7 @@ make stills    EP=ep02_ram                                  # o quadro está bon
 make voice     EP=ep02_ram                                  # narração na ElevenLabs
 CZ_GPU=1 make render EP=ep02_ram
 make video     EP=ep02_ram                                  # voz + efeitos + trilha + .srt, em -14 LUFS
-make thumb     EP=ep02_ram SCENE=1 AT=2
+make thumb     EP=ep02_ram                                  # (já sai no fim do make render)
 ```
 
 Como escrever o roteiro (ou pedir pra uma LLM escrever) está em [`docs/roteiro.md`](docs/roteiro.md).
@@ -113,6 +113,20 @@ pra qualquer instante e o resultado é sempre o mesmo. Os `.wasm` já vêm compi
 
 **Fluidez.** O mesmo episódio sai a 30 ou 60 fps (`make render60`). `make smooth` percorre o episódio
 sem renderizar e aponta picos de aceleração fora dos cortes.
+
+## Thumbnail
+
+O `make render` (e o `render60`) termina gerando `output/<ep>_thumb.jpg`: 1920x1080, abaixo de 2 MB,
+sempre no mesmo estilo. O Nibble fica grande num terço olhando pra câmera, o título vem do
+`thumb_title` (ou do `hook`) com `*trecho*` em âmbar, a etiqueta da camada vai no alto e a marca
+CAMADA ZERO embaixo do lado dele, longe do relógio do YouTube. Pra mudar só a thumbnail:
+
+```json
+"thumb": { "scene": "sc05_cpu", "at": 1.2, "title": "O processador *larga tudo*",
+           "side": "left", "nibble": { "mood": "excited" } }
+```
+
+`make thumb EP=... SCENE=3 AT=1.5 TITLE="..."` refaz só ela, sem renderizar o vídeo.
 
 ## Arte do canal
 

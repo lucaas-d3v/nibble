@@ -74,6 +74,73 @@
     "thumb_title": {
       "type": "string"
     },
+    "thumb": {
+      "type": "object",
+      "description": "thumbnail 16:9 (make thumb / fim do make render)",
+      "properties": {
+        "scene": {
+          "type": "string"
+        },
+        "at": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "side": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "camera": {
+          "type": "object",
+          "required": [
+            "pos",
+            "target"
+          ],
+          "properties": {
+            "pos": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "target": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "fov": {
+              "type": "number"
+            },
+            "focus": {
+              "oneOf": [
+                {
+                  "const": "nibble"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              ]
+            }
+          }
+        },
+        "nibble": {
+          "type": "object"
+        }
+      }
+    },
     "scenes": {
       "type": "array",
       "minItems": 1,

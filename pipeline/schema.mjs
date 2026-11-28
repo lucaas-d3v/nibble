@@ -24,6 +24,9 @@ const schema = {
     teaser: { type: 'object', required: ['scene'], properties: { scene: { type: 'string' }, at: { type: 'number' }, dur: { type: 'number' } }, description: 'relance de uma cena futura antes do gancho' },
     loop: { type: 'boolean', description: 'o fim emenda no começo com um chicote (rever sem perceber)' },
     thumb_title: { type: 'string' },
+    thumb: { type: 'object', description: 'thumbnail 16:9 (make thumb / fim do make render)', properties: {
+      scene: { type: 'string' }, at: { type: 'number' }, title: { type: 'string' }, side: { enum: ['left', 'right'] },
+      camera: freeCam, nibble: { type: 'object' } } },
     scenes: {
       type: 'array', minItems: 1,
       items: {

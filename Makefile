@@ -1,7 +1,7 @@
 EP ?= ep01_tecla
 ZIG ?= zig
 
-.PHONY: help install dev gpu-check brand new schema thumb retention validate stills preview render render60 smooth master voice voices video wasm
+.PHONY: help install dev gpu-check brand new schema thumb thumb-vertical retention validate stills preview render render60 smooth master voice voices video wasm
 
 help:
 	@echo "make install             instala dependências"
@@ -11,7 +11,7 @@ help:
 	@echo "make gpu-check           testa os caminhos até a GPU (CZ_GPU=1)"
 	@echo "make retention EP=...    nota de retenção do roteiro e o que corrigir"
 	@echo "make validate EP=...     confere o roteiro"
-	@echo "make thumb EP=... [SCENE=n AT=s]  thumbnail com o título (PNG 1080x1920)"
+	@echo "make thumb EP=... [SCENE=n AT=s TITLE=...]  thumbnail 16:9 1920x1080 (sai junto no make render)"
 	@echo "make schema              regenera o esquema JSON do roteiro"
 	@echo "make stills EP=... [SCENE=n]   3 PNGs por cena"
 	@echo "make preview EP=... [SCENE=n]  vídeo rápido (540x960, 15 fps)"
@@ -44,6 +44,9 @@ schema:
 	node pipeline/schema.mjs
 
 thumb:
+	node pipeline/thumb.mjs $(EP) $(if $(SCENE),--scene $(SCENE),) $(if $(AT),--at $(AT),) $(if $(TITLE),--title "$(TITLE)",)
+
+thumb-vertical:
 	node pipeline/render.mjs $(EP) --thumb --scene $(or $(SCENE),1) --at $(or $(AT),2)
 
 retention:
@@ -60,9 +63,11 @@ preview:
 
 render:
 	node pipeline/render.mjs $(EP) $(if $(SCENE),--scene $(SCENE),)
+	$(if $(SCENE),,node pipeline/thumb.mjs $(EP))
 
 render60:
 	node pipeline/render.mjs $(EP) --fps 60 $(if $(SCENE),--scene $(SCENE),)
+	$(if $(SCENE),,node pipeline/thumb.mjs $(EP))
 
 smooth:
 	node pipeline/smoothness.mjs $(EP)
