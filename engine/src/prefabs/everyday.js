@@ -364,8 +364,12 @@ function paintQr(c, W, H, u, lt) {
   c.fillStyle = '#e6ebf0'; c.fillRect(x0, y0, size, size);
   c.fillStyle = '#0b0f14';
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (QR[i * n + j]) c.fillRect(x0 + (j + 2) * m, y0 + (i + 2) * m, m + 0.6, m + 0.6);
-  // rasgo no canto de baixo à direita (o único canto sem quadrado de posição)
+  // rasgo no canto de baixo à direita (o único canto sem quadrado de posição); corner: 'tl' rasga um quadrado
   const torn = u.torn ?? 0;
+  if (torn > 0 && u.corner === 'tl') {
+    const t = Math.sqrt(torn) * size * 1.15;
+    c.save(); c.translate(x0 * 2 + size, y0 * 2 + size); c.rotate(Math.PI);
+  }
   if (torn > 0) {
     const t = Math.sqrt(torn) * size * 1.15, cx = x0 + size, cy = y0 + size;
     c.fillStyle = g; c.beginPath(); c.moveTo(cx + 2, cy - t - 2);
@@ -375,20 +379,21 @@ function paintQr(c, W, H, u, lt) {
     for (let k = 0; k <= 12; k++) { const a = k / 12, j = (hash(k * 3.7 + 1) - 0.5) * size * 0.06; k ? c.lineTo(cx - t * a + j, cy - t * (1 - a) + j) : c.moveTo(cx - t * a + j, cy - t * (1 - a) + j); }
     c.stroke();
   }
+  if (torn > 0 && u.corner === 'tl') c.restore();
   if (u.scribble) {
     c.strokeStyle = '#1d4ed8'; c.lineWidth = W * 0.02; c.lineCap = 'round'; c.beginPath();
     for (let k = 0; k < 9; k++) { const yy = y0 + size * (0.25 + k * 0.05), xx = x0 + size * (0.15 + hash(k) * 0.1); k ? c.lineTo(xx + size * 0.55, yy) : c.moveTo(xx, yy); c.lineTo(xx, yy + size * 0.025); }
     c.stroke();
   }
-  const ok = lt >= (u.ok_at ?? 1e9);
+  const ok = lt >= (u.ok_at ?? 1e9), fail = lt >= (u.fail_at ?? 1e9);
   // cantoneiras de mira
   const pad = W * 0.05, bx = x0 - pad, by = y0 - pad, bs = size + 2 * pad, arm = bs * 0.16;
-  c.strokeStyle = ok ? C.green : C.cyan; c.lineWidth = W * 0.016; c.lineCap = 'round';
+  c.strokeStyle = ok ? C.green : fail ? C.red : C.cyan; c.lineWidth = W * 0.016; c.lineCap = 'round';
   for (const [sx, sy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
     const px = bx + sx * bs, py = by + sy * bs, dx = sx ? -1 : 1, dy = sy ? -1 : 1;
     c.beginPath(); c.moveTo(px, py + dy * arm); c.lineTo(px, py); c.lineTo(px + dx * arm, py); c.stroke();
   }
-  if (!ok) {
+  if (!ok && !fail) {
     const k = (Math.floor(lt * 24) / 24) % 1.4 / 1.4, ly = by + bs * (0.5 - 0.5 * Math.cos(k * Math.PI * 2));
     const lg = c.createLinearGradient(0, ly - H * 0.03, 0, ly); lg.addColorStop(0, 'rgba(56,214,255,0)'); lg.addColorStop(1, 'rgba(56,214,255,0.55)');
     c.fillStyle = lg; c.fillRect(bx, ly - H * 0.03, bs, H * 0.03);
@@ -396,11 +401,11 @@ function paintQr(c, W, H, u, lt) {
   }
   c.fillStyle = C.text; c.font = FONT(600, W * 0.058); c.textAlign = 'center'; c.textBaseline = 'middle';
   c.fillText(u.hint ?? 'Aponte para o código', W / 2, H * 0.1);
-  if (ok) {
+  if (ok || fail) {
     const y = H * 0.8;
     c.fillStyle = 'rgba(16,24,36,0.96)'; rr(c, W * 0.08, y, W * 0.84, H * 0.1, W * 0.05); c.fill();
-    c.strokeStyle = C.green; c.lineWidth = W * 0.006; c.stroke();
-    c.fillStyle = C.text; c.font = FONT(700, W * 0.068); c.fillText(u.result ?? 'Código lido', W / 2, y + H * 0.05);
+    c.strokeStyle = ok ? C.green : C.red; c.lineWidth = W * 0.006; c.stroke();
+    c.fillStyle = ok ? C.text : C.red; c.font = FONT(700, W * 0.068); c.fillText(ok ? (u.result ?? 'Código lido') : (u.fail_text ?? 'Não deu pra ler'), W / 2, y + H * 0.05);
   }
 }
 
@@ -589,7 +594,8 @@ function paintVideo(c, W, H, u, v, lt) {
  *     { kind: 'login', from, to, at, dur (pontinhos da senha), user, result ('ok' | 'error'), result_at, ok_text, error_text }
  *     { kind: 'storage', from, to, at, dur (o número grande), total, unit, caption, parts: [{ label, gb, color }] }
  *     { kind: 'camera', press_at, hold, subject ('remote'), ir_at, ir_dur, badge }
- *     { kind: 'qr', torn (0 a 0,3: fração rasgada), scribble, ok_at, result, hint }
+ *     { kind: 'qr', torn (0 a 0,3: fração rasgada), corner ('br' padrão, sem quadrado de posição; 'tl' rasga um
+ *       quadrado), scribble, ok_at, result, fail_at, fail_text, hint }
  *     { kind: 'download', from, to, at, dur, file, size, sub, color }
  *     { kind: 'text', text, size, color, colors, y, bg, type_at, char_time }
  *     { kind: 'video', buffering (rodinha de carregando), progress (0 a 1, onde parou), from, to, at, dur (andamento
@@ -668,7 +674,7 @@ export function phone(o) {
       switch (kind) {
         case 'map': q = `${Math.round(v * 600)}|${Math.round(anim(u.acc, lt, 0.1) * 400)}|${u.rings ? Math.round(clamp01((lt - (u.rings.at ?? 0)) / ((u.rings.dur ?? 1.2) + 0.5)) * 90) : ''}`; break;
         case 'login': q = `${Math.round(v)}|${Math.floor(lt * 2.5) % 2}|${lt >= (u.result_at ?? 1e9)}`; break;
-        case 'qr': q = `${lt >= (u.ok_at ?? 1e9) ? 'ok' : Math.floor(lt * 24)}`; break;
+        case 'qr': q = `${lt >= (u.ok_at ?? 1e9) ? 'ok' : lt >= (u.fail_at ?? 1e9) ? 'fail' : Math.floor(lt * 24)}`; break;
         case 'camera': q = `${u.press_at !== undefined ? Math.round(clamp01((lt - u.press_at) / 0.5) * 30) : 0}|${u.ir_at !== undefined && lt >= u.ir_at && lt < u.ir_at + (u.ir_dur ?? 1.6) ? Math.floor(lt * 14) : -1}`; break;
         case 'text': q = u.type_at === undefined ? '' : `${Math.max(0, Math.floor((lt - u.type_at) / (u.char_time ?? 0.06)))}`; break;
         case 'off': q = ''; break;
@@ -1439,6 +1445,78 @@ export function earbuds(o) {
     update(lt) {
       const on = o.play_at !== undefined && lt >= o.play_at && lt < (o.play_until ?? 1e9);
       rings.forEach((m) => { m.emissiveIntensity = on ? 2 + 1.5 * Math.max(0, Math.sin((lt - o.play_at) * 18)) : 0; });
+    },
+  };
+}
+
+// ---------------------------------------------------------------- QR impresso
+
+/**
+ * QR code impresso num papel (genérico: os módulos são gerados, não é um código que dá pra ler de verdade).
+ * Onde aparece: ep11_qrcode, planos hero e prop, inteiro, rasgado ou riscado, com destaques por camada.
+ * Identidade: quadrado de papel branco com a grade preta e os três quadrados de posição nos cantos. Sem os três
+ *   quadrados vira um ladrilho qualquer.
+ * Medidas: o papel mede 1 × 1 (centro na origem, frente pra +z).
+ * Campos: torn (0 a 0,35, fração rasgada), corner ('br' | 'tl': 'tl' leva junto um quadrado de posição),
+ *   torn_at (rasga nesse instante; antes, inteiro), scribble (risco de caneta), highlight ('finders' acende os três
+ *   quadrados; 'data' pinta a mensagem de ciano e a sobra de âmbar), highlight_at, heal_at (o pedaço rasgado volta,
+ *   aceso, como a conta refaz).
+ * Âncoras: quadrado de cima à esquerda [-0.33, 0.33, 0.01]; de cima à direita [0.33, 0.33, 0.01]; de baixo à esquerda
+ *   [-0.33, -0.33, 0.01]; canto rasgado (baixo à direita) [0.36, -0.36, 0.01].
+ */
+export function qr_paper(o) {
+  const root = new THREE.Group();
+  const scr = canvasScreen(768, 1);
+  const mat2 = new THREE.MeshStandardMaterial({ map: scr.tex, roughness: 0.85, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: scr.tex, emissiveIntensity: 0.12 });
+  root.add(mesh(new THREE.PlaneGeometry(1, 1), mat2, { shadow: true }));
+  const n = 25;
+  const isFinder = (i, j) => (i < 8 && j < 8) || (i < 8 && j >= n - 8) || (i >= n - 8 && j < 8);
+  return {
+    root,
+    update(lt) {
+      const tornNow = (o.torn ?? 0) > 0 && lt >= (o.torn_at ?? -1);
+      const hl = o.highlight && lt >= (o.highlight_at ?? 0) ? o.highlight : '';
+      const heal = o.heal_at !== undefined ? clamp01((lt - o.heal_at) / 0.8) : 0;
+      const key = `${tornNow}|${hl}|${Math.round(heal * 12)}|${Math.floor(lt * 4) % 2}`;
+      scr.draw(key, (c, W, H) => {
+        c.clearRect(0, 0, W, H);
+        c.fillStyle = '#eef1f4'; c.fillRect(0, 0, W, H);
+        const m = W / (n + 4);
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+          if (!QR[i * n + j]) continue;
+          let col = '#0b0f14';
+          if (hl === 'finders' && isFinder(i, j)) col = '#e08a00';
+          if (hl === 'data' && !isFinder(i, j)) col = i * n + j < n * n * 0.62 ? '#0a6e8c' : '#c26a00';
+          c.fillStyle = col; c.fillRect((j + 2) * m, (i + 2) * m, m + 0.6, m + 0.6);
+        }
+        if (o.scribble) {
+          c.strokeStyle = '#1d4ed8'; c.lineWidth = W * 0.022; c.lineCap = 'round'; c.beginPath();
+          for (let k = 0; k < 8; k++) { const yy = H * (0.32 + k * 0.05), xx = W * (0.25 + hash(k) * 0.1); k ? c.lineTo(xx + W * 0.5, yy) : c.moveTo(xx, yy); c.lineTo(xx, yy + H * 0.025); }
+          c.stroke();
+        }
+        if (tornNow) {
+          // recorte do rasgo (transparente) com borda de papel; 'tl' gira pra rasgar o canto de cima à esquerda
+          c.save();
+          if (o.corner === 'tl') { c.translate(W, H); c.rotate(Math.PI); }
+          const t = Math.sqrt(o.torn) * W * 1.15;
+          const path = () => { c.beginPath(); c.moveTo(W + 2, H - t - 2); for (let k = 0; k <= 12; k++) { const a = k / 12, jj = (hash(k * 3.7 + 1) - 0.5) * W * 0.06; c.lineTo(W - t * a + jj, H - t * (1 - a) + jj); } c.lineTo(W + 2, H + 2); c.closePath(); };
+          path(); c.save(); c.clip();
+          if (heal > 0) {
+            // a conta refaz: o papel volta e os módulos do pedaço acendem em âmbar, um a um (e ficam âmbar)
+            c.clearRect(0, 0, W, H); c.fillStyle = `rgba(238,241,244,${Math.min(1, heal * 1.5)})`; c.fillRect(0, 0, W, H);
+            c.fillStyle = '#e08a00';
+            for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (QR[i * n + j] && hash(i * 31 + j) < heal) c.fillRect((j + 2) * m, (i + 2) * m, m + 0.6, m + 0.6);
+          } else c.clearRect(0, 0, W, H);
+          c.restore();
+          if (heal < 1) {
+            c.strokeStyle = '#ffffff'; c.lineWidth = W * 0.008; c.beginPath();
+            for (let k = 0; k <= 12; k++) { const a = k / 12, jj = (hash(k * 3.7 + 1) - 0.5) * W * 0.06; k ? c.lineTo(W - t * a + jj, H - t * (1 - a) + jj) : c.moveTo(W - t * a + jj, H - t * (1 - a) + jj); }
+            c.stroke();
+          }
+          c.restore();
+        }
+      });
+      mat2.emissiveIntensity = hl ? 0.35 : 0.12;
     },
   };
 }

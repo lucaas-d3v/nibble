@@ -631,7 +631,8 @@
                     "subpixels",
                     "card",
                     "card_reader",
-                    "earbuds"
+                    "earbuds",
+                    "qr_paper"
                   ]
                 },
                 "pos": {

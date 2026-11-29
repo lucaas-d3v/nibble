@@ -1184,6 +1184,39 @@
           ]
         }
       ]
+    },
+    {
+      "id": "29_qr_paper",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto QR impresso: rasgado, com os cantos acesos e o pedaço voltando.",
+      "hud_text": "qr_paper",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "qr_paper",
+          "pos": [
+            0.12,
+            1.5,
+            0
+          ],
+          "rot": [
+            0.1,
+            -0.25,
+            0
+          ],
+          "scale": 1.1,
+          "torn": 0.2,
+          "highlight": "finders",
+          "highlight_at": 0.8,
+          "heal_at": 2.2
+        }
+      ]
     }
   ]
 }

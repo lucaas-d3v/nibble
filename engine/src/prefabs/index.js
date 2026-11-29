@@ -4,7 +4,7 @@ import { cpu, ram, chip, key, key_matrix, ssd, fan, gpu, hdd } from './hardware.
 import { cable, bit_grid, transistor, gate, mem_cells, packet, beam, wave } from './signal.js';
 import { screen, terminal } from './display.js';
 import { particles, simple, arrow } from './fx.js';
-import { phone, satellite, microwave, router, external_hd, monitor, remote, subpixels, card, card_reader, earbuds } from './everyday.js';
+import { phone, satellite, microwave, router, external_hd, monitor, remote, subpixels, card, card_reader, earbuds, qr_paper } from './everyday.js';
 
 // Um arquivo por família: hardware.js (peças físicas), signal.js (sinais e dados),
 // display.js (telas), fx.js (partículas, setas, primitivas), common.js (placa, etiquetas),
@@ -13,7 +13,7 @@ import { phone, satellite, microwave, router, external_hd, monitor, remote, subp
 
 const REGISTRY = {
   cpu, ram, chip, key, key_matrix, cable, bit_grid, transistor, screen, particles, arrow,
-  ssd, fan, gpu, hdd, gate, mem_cells, packet, terminal, phone, satellite, beam, microwave, router, wave, external_hd, monitor, remote, subpixels, card, card_reader, earbuds,
+  ssd, fan, gpu, hdd, gate, mem_cells, packet, terminal, phone, satellite, beam, microwave, router, wave, external_hd, monitor, remote, subpixels, card, card_reader, earbuds, qr_paper,
   box: simple(() => new THREE.BoxGeometry(1, 1, 1)),
   sphere: simple(() => new THREE.SphereGeometry(0.5, 40, 28)),
   cylinder: simple(() => new THREE.CylinderGeometry(0.5, 0.5, 1, 40)),
