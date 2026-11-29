@@ -628,7 +628,9 @@
                     "external_hd",
                     "monitor",
                     "remote",
-                    "subpixels"
+                    "subpixels",
+                    "card",
+                    "card_reader"
                   ]
                 },
                 "pos": {

@@ -983,6 +983,133 @@
           }
         }
       ]
+    },
+    {
+      "id": "25_card",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto cartão, em corte, com a antena acendendo.",
+      "hud_text": "card",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "card",
+          "cutaway": true,
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.95,
+          "float": true,
+          "float_swing": 0.12,
+          "powered_at": 1.0
+        }
+      ]
+    },
+    {
+      "id": "26_card_reader",
+      "tone": "explain",
+      "environment": "bancada",
+      "narration": "E a maquininha, com o campo e o cartão encostando.",
+      "hud_text": "card_reader",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "focus": [
+        0.2,
+        1.45,
+        0.3
+      ],
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "m",
+          "type": "card_reader",
+          "pos": [
+            0.3,
+            1.4,
+            0.1
+          ],
+          "rot": [
+            0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.95,
+          "field_at": 0.0,
+          "ui": [
+            {
+              "kind": "pos",
+              "status": "wait"
+            },
+            {
+              "kind": "pos",
+              "status": "reading",
+              "at": 1.0
+            },
+            {
+              "kind": "pos",
+              "status": "ok",
+              "at": 1.7
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "type": "card",
+          "pos": [
+            0.0,
+            1.52,
+            0.78
+          ],
+          "rot": [
+            0.2,
+            -0.5,
+            0.15
+          ],
+          "scale": 0.5,
+          "keys": [
+            {
+              "t": 0.3,
+              "pos": [
+                0.0,
+                1.52,
+                0.78
+              ],
+              "rot": [
+                0.2,
+                -0.5,
+                0.15
+              ]
+            },
+            {
+              "t": 0.9,
+              "pos": [
+                0.12,
+                1.62,
+                0.47
+              ],
+              "rot": [
+                0.25,
+                -0.4,
+                0.08
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

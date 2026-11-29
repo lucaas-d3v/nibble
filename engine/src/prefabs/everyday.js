@@ -1207,3 +1207,152 @@ export function subpixels(o) {
     },
   };
 }
+
+// ---------------------------------------------------------------- cartão e maquininha
+
+// ícone genérico de aproximação (arcos), desenhado aqui, sem marca
+function tapIcon(c, x, y, s, color) {
+  c.strokeStyle = color; c.lineCap = 'round'; c.lineWidth = s * 0.12;
+  for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(x - s * 0.5, y, s * (0.35 + k * 0.28), -0.75, 0.75); c.stroke(); }
+}
+
+/**
+ * Cartão genérico de banco, com chip e antena (sem bandeira, sem nome de banco).
+ * Onde aparece: ep09_aproximacao, planos hero e prop (encostando na maquininha) e o corte com a antena.
+ * Identidade: retângulo de cantos arredondados bem fino, chip dourado à esquerda, ícone de aproximação, números
+ *   escondidos e um nome. Em corte: a espiral de cobre dando voltas na borda, ligada no chip.
+ * Medidas: padrão ID-1, 85,60 × 53,98 × 0,76 mm. Maior lado = 1: 1 × 0,63 × 0,012 (engrossado pra ler de lado).
+ * Centro na origem, frente pra +z.
+ * Campos: cutaway (corpo transparente, mostra a antena), powered_at (a antena e o chip acendem: a energia chegou),
+ *   powered_until, color (cor do cartão).
+ * Âncoras: chip [-0.3, 0.05, 0.007]; antena (borda) [0.42, 0.25, 0]; centro [0, 0, 0.007].
+ */
+export function card(o) {
+  const root = new THREE.Group();
+  const W = 1, H = 0.63, D = 0.012;
+  const face = canvasScreen(1024, 0.63);
+  face.draw('face', (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, o.color ?? '#1d3c6e'); g.addColorStop(1, '#0d1b33');
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(255,255,255,0.07)'; c.lineWidth = w * 0.01;
+    for (let k = 0; k < 6; k++) { c.beginPath(); c.arc(w * 1.05, h * 1.1, w * (0.35 + k * 0.09), Math.PI, Math.PI * 1.5); c.stroke(); }
+    tapIcon(c, w * 0.88, h * 0.3, w * 0.07, 'rgba(240,245,250,0.85)');
+    c.fillStyle = 'rgba(240,245,250,0.9)'; c.font = `600 ${Math.round(h * 0.085)}px "JetBrains Mono", monospace`; c.textBaseline = 'middle';
+    c.fillText('•••• •••• •••• 4821', w * 0.08, h * 0.64);
+    c.font = FONT(600, h * 0.07); c.fillText('NIBBLE T. BOLA', w * 0.08, h * 0.83);
+  });
+  const glassy = !!o.cutaway;
+  const bodyMat = glassy
+    ? new THREE.MeshStandardMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.14, roughness: 0.1, depthWrite: false })
+    : new THREE.MeshPhysicalMaterial({ color: 0x14243f, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.2 });
+  root.add(mesh(slab(W, H, D, 0.05, 0.004, 10), bodyMat, { shadow: !glassy }));
+  if (!glassy) root.add(mesh(roundedPlane(W - 0.004, H - 0.004, 0.048), new THREE.MeshPhysicalMaterial({ map: face.tex, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15 }), { pos: [0, 0, D / 2 + 0.0006], shadow: false }));
+  // chip dourado com os contatos
+  const chipMat = new THREE.MeshPhysicalMaterial({ color: 0xd8b45a, metalness: 1, roughness: 0.28, emissive: PALETTE.amber, emissiveIntensity: 0 });
+  const chip = mesh(new RoundedBoxGeometry(0.13, 0.1, 0.006, 2, 0.012), chipMat, { pos: [-0.3, 0.05, D / 2 + 0.002] });
+  root.add(chip);
+  const lines = new THREE.MeshStandardMaterial({ color: 0x8a6d2c, roughness: 0.5 });
+  for (const y of [-0.016, 0.016]) root.add(mesh(new THREE.BoxGeometry(0.12, 0.004, 0.002), lines, { pos: [-0.3, 0.05 + y, D / 2 + 0.0055], shadow: false }));
+  root.add(mesh(new THREE.BoxGeometry(0.004, 0.09, 0.002), lines, { pos: [-0.3, 0.05, D / 2 + 0.0055], shadow: false }));
+  // antena: espiral de cobre na borda (só aparece em corte)
+  const coilMat = new THREE.MeshStandardMaterial({ color: PALETTE.copper, metalness: 0.9, roughness: 0.3, emissive: PALETTE.amber, emissiveIntensity: 0 });
+  if (glassy) {
+    for (let k = 0; k < 4; k++) {
+      const m = 0.05 + k * 0.022, w = W - 2 * m, h = H - 2 * m, r = 0.04;
+      const sh = roundedRect(w, h, r), pts = sh.getSpacedPoints(120).map((p) => new THREE.Vector3(p.x, p.y, 0));
+      root.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, 0.005, 6, true), coilMat, { shadow: false }));
+    }
+    // fio da antena até o chip
+    root.add(mesh(new THREE.BoxGeometry(0.15, 0.008, 0.004), coilMat, { pos: [-0.38, 0.05, 0], shadow: false }));
+  }
+  return {
+    root,
+    update(lt) {
+      const on = o.powered_at !== undefined && lt >= o.powered_at && lt < (o.powered_until ?? 1e9);
+      const k = on ? smooth((lt - o.powered_at) / 0.15) : 0;
+      coilMat.emissiveIntensity = k * (1.6 + 0.4 * Math.sin(lt * 40));
+      chipMat.emissiveIntensity = k * 0.9;
+    },
+  };
+}
+
+function paintPos(c, W, H, u, lt) {
+  c.fillStyle = '#0a0f15'; c.fillRect(0, 0, W, H);
+  const st = u.status ?? 'wait';
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = C.text; c.font = FONT(700, H * 0.17); c.fillText(u.amount ?? 'R$ 12,50', W / 2, H * 0.24);
+  if (st === 'wait') {
+    tapIcon(c, W * 0.56, H * 0.56, H * 0.22, C.cyan);
+    c.fillStyle = C.dim; c.font = FONT(600, H * 0.1); c.fillText(u.text ?? 'Aproxime o cartão', W / 2, H * 0.86);
+  } else if (st === 'reading') {
+    const a0 = Math.floor(lt * 14) / 14 * Math.PI * 2.4;
+    c.lineCap = 'round'; c.lineWidth = H * 0.04; c.strokeStyle = 'rgba(56,214,255,0.2)'; c.beginPath(); c.arc(W / 2, H * 0.56, H * 0.15, 0, 7); c.stroke();
+    c.strokeStyle = C.cyan; c.beginPath(); c.arc(W / 2, H * 0.56, H * 0.15, a0, a0 + 1.9); c.stroke();
+    c.fillStyle = C.dim; c.font = FONT(600, H * 0.1); c.fillText(u.text ?? 'Lendo...', W / 2, H * 0.86);
+  } else {
+    c.strokeStyle = C.green; c.lineWidth = H * 0.05; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(W * 0.42, H * 0.56); c.lineTo(W * 0.49, H * 0.65); c.lineTo(W * 0.6, H * 0.46); c.stroke();
+    c.fillStyle = C.green; c.font = FONT(700, H * 0.12); c.fillText(u.text ?? 'Aprovado', W / 2, H * 0.86);
+  }
+}
+
+/**
+ * Maquininha de cartão genérica (sem marca).
+ * Onde aparece: ep09_aproximacao, planos hero e prop (o cartão encostando na tela).
+ * Identidade: corpo grosso de mão, tela no alto, teclado numérico com as teclas coloridas de cancelar, corrigir e
+ *   confirmar embaixo, bobina de papel atrás no topo. A tela mostra o valor e o pedido de aproximar.
+ * Medidas de referência: ~80 × 170 × 55 mm. Maior lado = 1: 0,47 × 1 × 0,3 (mais fina na frente).
+ * Centro na origem, tela pra +z, topo pra +y.
+ * Campos: ui (como no celular, lista com at): { kind: 'pos', status: 'wait' | 'reading' | 'ok', amount, text };
+ *   field_at (anéis do campo saindo da tela pra frente), field_until, period, color (cor dos anéis).
+ * Âncoras: centro da tela [0, 0.26, 0.11]; teclado [0, -0.2, 0.1]; ponto do campo [0, 0.26, 0.15].
+ */
+export function card_reader(o) {
+  const root = new THREE.Group();
+  const shell = wornMaterial(0x2a3038, 'rubber', { seed: o.seed ?? 57, roughness: 0.65, normalScale: 0.25 });
+  root.add(mesh(slab(0.47, 1, 0.2, 0.09, 0.04), shell, { pos: [0, 0, 0] }));
+  // cabeça mais alta atrás (onde fica a bobina de papel)
+  root.add(mesh(new RoundedBoxGeometry(0.45, 0.3, 0.16, 4, 0.06), shell, { pos: [0, 0.33, -0.1] }));
+  root.add(mesh(new THREE.BoxGeometry(0.3, 0.012, 0.02), mat(0x0b0d10, { roughness: 0.9 }), { pos: [0, 0.48, -0.06], shadow: false }));
+  root.add(mesh(new THREE.PlaneGeometry(0.22, 0.04), mat(0xe9e4d8, { roughness: 0.9 }), { pos: [0, 0.505, -0.065], rot: [-0.5, 0, 0], shadow: false }));
+  // tela
+  const scr = canvasScreen(640, 0.7);
+  root.add(mesh(new RoundedBoxGeometry(0.38, 0.29, 0.012, 2, 0.02), new THREE.MeshPhysicalMaterial({ color: 0x05070a, roughness: 0.15, clearcoat: 0.8 }), { pos: [0, 0.26, 0.101] }));
+  const sm = new THREE.MeshPhysicalMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: scr.tex, emissiveIntensity: 1.1, roughness: 0.3, specularIntensity: 0.3 });
+  root.add(mesh(new THREE.PlaneGeometry(0.35, 0.245), sm, { pos: [0, 0.26, 0.1075], shadow: false }));
+  // teclado: 3 × 4 cinza e a fileira colorida
+  const keys = new THREE.InstancedMesh(new RoundedBoxGeometry(0.1, 0.06, 0.02, 2, 0.012), new THREE.MeshStandardMaterial({ color: 0x4a525e, roughness: 0.55 }), 12);
+  const d = new THREE.Object3D();
+  for (let i = 0; i < 12; i++) { d.position.set(-0.12 + (i % 3) * 0.12, 0.04 - Math.floor(i / 3) * 0.085, 0.104); d.updateMatrix(); keys.setMatrixAt(i, d.matrix); }
+  keys.instanceMatrix.needsUpdate = true; keys.castShadow = keys.receiveShadow = true; keys.userData.noProbe = true;
+  root.add(keys);
+  [[0xc0392b, -0.12], [0xf1c40f, 0], [0x27ae60, 0.12]].forEach(([col, x]) => root.add(mesh(new RoundedBoxGeometry(0.1, 0.06, 0.02, 2, 0.012), new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 }), { pos: [x, -0.38, 0.104] })));
+  // campo: anéis saindo da tela pra frente (a maquininha é que solta a energia)
+  const rings = [];
+  if (o.field_at !== undefined) for (let i = 0; i < 4; i++) {
+    const m = new THREE.MeshBasicMaterial({ color: o.color ?? PALETTE.cyan, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    const r = mesh(new THREE.TorusGeometry(1, 0.012, 8, 72), m, { pos: [0, 0.26, 0.12], shadow: false });
+    root.add(r); rings.push({ r, m });
+  }
+  const states = (Array.isArray(o.ui) ? o.ui : [o.ui ?? { kind: 'pos' }]).map((u, k) => ({ ...u, show: k === 0 ? -1e9 : u.at ?? 0 }));
+  return {
+    root,
+    update(ltRaw) {
+      const lt = Math.floor(ltRaw * 60) / 60;
+      let k = 0;
+      for (let i = 0; i < states.length; i++) if (lt >= states[i].show) k = i;
+      const u = states[k];
+      scr.draw(`${k}|${(u.status ?? 'wait') === 'reading' ? Math.floor(lt * 14) : ''}`, (c, w, h) => paintPos(c, w, h, u, lt));
+      const per = o.period ?? 0.5, alive = ltRaw < (o.field_until ?? 1e9);
+      rings.forEach(({ r, m }, i) => {
+        const uu = (ltRaw - o.field_at) / per - i;
+        if (uu < 0 || !alive) { r.visible = false; return; }
+        const ph = (uu % rings.length) / rings.length;
+        r.visible = true;
+        const rad = 0.08 + smooth(ph) * 0.3; r.scale.set(rad, rad, 1);
+        r.position.z = 0.12 + smooth(ph) * 0.25;
+        m.opacity = Math.sin(Math.PI * Math.min(1, ph * 1.2)) * 0.55;
+      });
+    },
+  };
+}
