@@ -46,6 +46,9 @@ então ele vem antes de tudo.
 O quadro 0 depende de a pessoa reconhecer o objeto em 1 s. No ep02 o celular foi montado com caixas e não
 convenceu. Quase todos os episódios da semana precisam de um celular, então ele vem primeiro.
 
+**Use a skill `objetos-3d` pra cada objeto** (ficha, bloqueio, acabamento, conferência com nota mínima).
+O `references/receitas.md` dela já tem um celular testado no motor como ponto de partida.
+
 1. **Prefab `phone`**, em `engine/src/prefabs/`:
    - corpo com cantos arredondados e borda de metal escovado;
    - ilha de câmera e botões laterais;
