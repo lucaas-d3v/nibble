@@ -16,7 +16,7 @@ export const PREFABS = [
 ];
 export const PARTICLE_KINDS = ['sparks', 'flow', 'dust'];
 // estados da tela do celular (objects[].ui.kind no prefab phone)
-export const PHONE_UI = ['battery', 'map', 'login', 'storage', 'camera', 'qr', 'download', 'text', 'video', 'spectrum', 'photo', 'talk', 'game', 'off'];
+export const PHONE_UI = ['battery', 'map', 'login', 'storage', 'camera', 'qr', 'download', 'text', 'video', 'spectrum', 'photo', 'talk', 'game', 'burst', 'off'];
 
 export const LIMITS = {
   xMin: -0.9, xMax: 0.9,        // faixa segura horizontal em 9:16

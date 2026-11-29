@@ -175,3 +175,22 @@ que é o que muita gente pesquisa)
 > #qrcode #celular #tecnologia #curiosidades
 
 **Hashtags:** #qrcode #celular #tecnologia #curiosidades
+
+---
+
+## ep12_foto (sex 04/12, 12h)
+
+**Título:** O que o celular faz quando você tira uma foto?
+
+**Descrição:**
+
+> Com a câmera aberta, o celular de hoje grava quadros sem parar e joga fora os velhos. No clique, junta os de antes
+> (no iPhone, 8 de antes e 1 no clique) e soma tudo: apaga o chuvisco e salva o claro e o escuro. Tua foto é quase
+> toda do passado.
+>
+> Camada Zero: o que acontece de verdade dentro do computador, do app até o silício. Quem apresenta é o Nibble, um
+> tatu-bola que se enrola quando o assunto aperta.
+>
+> #fotografia #camera #celular #tecnologia
+
+**Hashtags:** #fotografia #camera #celular #tecnologia

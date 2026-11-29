@@ -458,7 +458,7 @@ function paintCamera(c, W, H, u, lt) {
 }
 
 // foto colorida (céu, sol amarelo, morros verdes, casinha vermelha): cores puras pra mostrar os subpixels
-function paintPhoto(c, W, H) {
+function paintPhoto(c, W, H, u = {}, lt = 0) {
   const g = c.createLinearGradient(0, 0, 0, H * 0.7); g.addColorStop(0, '#1f6fe0'); g.addColorStop(1, '#58b4ff');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   c.fillStyle = '#fff36b'; c.beginPath(); c.arc(W * 0.5, H * 0.34, W * 0.2, 0, 7); c.fill();
@@ -467,6 +467,53 @@ function paintPhoto(c, W, H) {
   c.fillStyle = '#1e8f2a'; c.beginPath(); c.moveTo(0, H * 0.8); c.quadraticCurveTo(W * 0.5, H * 0.68, W, H * 0.82); c.lineTo(W, H); c.lineTo(0, H); c.fill();
   c.fillStyle = '#e8342b'; c.fillRect(W * 0.62, H * 0.6, W * 0.18, H * 0.08);
   c.beginPath(); c.moveTo(W * 0.6, H * 0.6); c.lineTo(W * 0.71, H * 0.54); c.lineTo(W * 0.82, H * 0.6); c.fill();
+  // foto de um quadro só no escuro: escura e granulada (noise de 0 a 1; clean_at limpa)
+  const nz = (u.noise ?? 0) * (u.clean_at !== undefined && lt >= u.clean_at ? 0 : 1);
+  if (nz > 0) {
+    c.fillStyle = `rgba(4,6,12,${0.55 * nz})`; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 5200 * nz; i++) {
+      const x = hash(i * 1.37) * W, y = hash(i * 2.91 + 7) * H, k = hash(i * 5.3 + 1);
+      c.fillStyle = k < 0.33 ? 'rgba(255,80,80,0.55)' : k < 0.66 ? 'rgba(80,255,120,0.5)' : 'rgba(120,140,255,0.6)';
+      c.fillRect(x, y, W * 0.008, W * 0.008);
+    }
+  }
+}
+
+// rajada: o celular grava quadros sem parar com a câmera aberta e guarda os últimos; no clique, junta vários
+function paintBurst(c, W, H, u, lt) {
+  c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+  c.save(); c.beginPath(); c.rect(0, H * 0.08, W, H * 0.5); c.clip();
+  c.translate(0, H * 0.08 - H * 0.12); paintPhoto(c, W, H); c.restore();
+  const press = u.press_at ?? 1e9, frozen = lt >= press, merge = u.merge_at !== undefined ? clamp01((lt - u.merge_at) / 0.8) : 0;
+  // fita de quadros: anda pra esquerda enquanto grava; para no clique
+  const fw = W * 0.2, fh = H * 0.09, gap = W * 0.03, y = H * 0.66;
+  const shift = frozen ? (press * 2.2) % 1 : (lt * 2.2) % 1;
+  for (let i = -1; i < 6; i++) {
+    const idx = i, x = W * 0.06 + (idx - shift) * (fw + gap);
+    const before = frozen && idx >= 0 && idx <= 3, at = frozen && idx === 4;
+    let mx = x, my = y, sc = 1;
+    if (merge > 0 && (before || at)) { const k = smooth(merge); mx = x + (W * 0.4 - x) * k; my = y + (H * 0.78 - y) * k; sc = 1 - 0.25 * k; }
+    c.save(); c.beginPath(); c.rect(mx, my, fw * sc, fh * sc); c.clip();
+    c.translate(mx, my); c.scale(fw * sc / W, fh * sc / H); paintPhoto(c, W, H); c.restore();
+    c.strokeStyle = at ? C.amber : before ? C.cyan : 'rgba(255,255,255,0.25)'; c.lineWidth = W * (before || at ? 0.01 : 0.004);
+    c.strokeRect(mx, my, fw * sc, fh * sc);
+  }
+  c.textAlign = 'left'; c.textBaseline = 'middle'; c.font = FONT(700, W * 0.055);
+  if (!frozen) {
+    c.fillStyle = Math.floor(lt * 2) % 2 ? '#ff3b3b' : '#7a1b1b'; c.beginPath(); c.arc(W * 0.09, H * 0.62, W * 0.02, 0, 7); c.fill();
+    c.fillStyle = C.text; c.fillText(u.rec ?? 'gravando antes do clique', W * 0.13, H * 0.62);
+  } else if (merge <= 0) {
+    c.fillStyle = C.cyan; c.fillText(u.before ?? 'antes do clique', W * 0.06, H * 0.62);
+    c.fillStyle = C.amber; c.textAlign = 'right'; c.fillText(u.at ?? 'no clique', W * 0.94, H * 0.62);
+  } else {
+    c.fillStyle = C.amber; c.textAlign = 'center'; c.font = FONT(700, W * 0.075); c.fillText(u.merged ?? 'viram uma foto', W / 2, H * 0.92);
+  }
+  // botão de foto
+  const sx = W / 2, sy = H * 0.88 - (merge > 0 ? H * 0.2 : 0), down = smooth((lt - press) / 0.08) * (1 - smooth((lt - press - 0.2) / 0.15));
+  if (merge <= 0) {
+    c.strokeStyle = '#f1f5f9'; c.lineWidth = W * 0.014; c.beginPath(); c.arc(sx, sy, W * 0.09, 0, 7); c.stroke();
+    c.fillStyle = down > 0.5 ? '#b8c0cc' : '#f1f5f9'; c.beginPath(); c.arc(sx, sy, W * (0.072 - 0.012 * down), 0, 7); c.fill();
+  }
 }
 
 // espectro da luz: o que o olho vê, o que a câmera vê e onde fica o controle (infravermelho)
@@ -601,7 +648,10 @@ function paintVideo(c, W, H, u, v, lt) {
  *     { kind: 'video', buffering (rodinha de carregando), progress (0 a 1, onde parou), from, to, at, dur (andamento
  *       quando toca), label }
  *     { kind: 'spectrum', eye_at, cam_at, mark_at (colchete do olho, da câmera e marca do controle em 940 nm), title, eye, cam, mark }
- *     { kind: 'photo' } (foto de cores puras: céu azul, sol amarelo no centro, morro verde, casinha vermelha)
+ *     { kind: 'photo', noise (0 a 1: foto escura e granulada de um quadro só), clean_at } (cores puras: céu, sol amarelo,
+ *       morro verde, casinha vermelha)
+ *     { kind: 'burst', press_at (o clique: a fita para e marca 4 quadros antes e 1 no clique), merge_at (os quadros
+ *       voam pra um só), rec, before, at, merged (textos) }
  *     { kind: 'talk', mouth_at, mouth_dur, delay (o balão de fala, que é o som, chega delay s depois da boca), say }
  *     { kind: 'game', hit_at (clarão e "BUM!" no alvo), say }
  *     { kind: 'off' } (tela apagada)
@@ -680,7 +730,8 @@ export function phone(o) {
         case 'off': q = ''; break;
         case 'video': q = u.buffering ? `b${Math.floor(lt * 14)}` : `${Math.round(v * 300)}`; break;
         case 'spectrum': q = `${lt >= (u.eye_at ?? 0)}${lt >= (u.cam_at ?? 1e9)}${lt >= (u.mark_at ?? 1e9)}`; break;
-        case 'photo': q = ''; break;
+        case 'photo': q = `${u.clean_at !== undefined && lt >= u.clean_at}`; break;
+        case 'burst': { const pr = u.press_at ?? 1e9; q = `${lt >= pr ? 'f' + Math.round(clamp01((lt - pr) / 0.4) * 10) : Math.floor(lt * 30)}|${u.merge_at !== undefined ? Math.round(clamp01((lt - u.merge_at) / 0.8) * 24) : ''}`; break; }
         case 'talk': { const m0 = u.mouth_at ?? 0.6, md = u.mouth_dur ?? 0.5, sA = m0 + (u.delay ?? 0); q = `${lt >= m0 && lt < m0 + md ? Math.round((lt - m0) * 30) : -1}|${lt >= sA && lt < sA + md + 0.5}`; break; }
         case 'game': q = u.hit_at !== undefined && lt >= u.hit_at ? `${Math.round(clamp01((lt - u.hit_at) / 0.5) * 20)}` : 'w'; break;
         default: q = `${Math.floor(v)}`;
@@ -696,7 +747,8 @@ export function phone(o) {
         else if (kind === 'camera') paintCamera(c, w, h, u, lt);
         else if (kind === 'video') paintVideo(c, w, h, u, v, lt);
         else if (kind === 'spectrum') paintSpectrum(c, w, h, u, lt);
-        else if (kind === 'photo') paintPhoto(c, w, h);
+        else if (kind === 'photo') paintPhoto(c, w, h, u, lt);
+        else if (kind === 'burst') paintBurst(c, w, h, u, lt);
         else if (kind === 'talk') paintTalk(c, w, h, u, lt);
         else if (kind === 'game') paintGame(c, w, h, u, lt);
         else paintText(c, w, h, u, lt);
