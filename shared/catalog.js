@@ -12,11 +12,11 @@ export const PREFABS = [
   'cpu', 'ram', 'chip', 'key', 'key_matrix', 'cable', 'bit_grid', 'transistor', 'screen',
   'particles', 'box', 'sphere', 'cylinder', 'arrow',
   'ssd', 'fan', 'gpu', 'hdd', 'gate', 'mem_cells', 'packet', 'terminal',
-  'phone', 'satellite', 'beam', 'microwave', 'router', 'wave', 'external_hd', 'monitor',
+  'phone', 'satellite', 'beam', 'microwave', 'router', 'wave', 'external_hd', 'monitor', 'remote',
 ];
 export const PARTICLE_KINDS = ['sparks', 'flow', 'dust'];
 // estados da tela do celular (objects[].ui.kind no prefab phone)
-export const PHONE_UI = ['battery', 'map', 'login', 'storage', 'camera', 'qr', 'download', 'text', 'video', 'off'];
+export const PHONE_UI = ['battery', 'map', 'login', 'storage', 'camera', 'qr', 'download', 'text', 'video', 'spectrum', 'off'];
 
 export const LIMITS = {
   xMin: -0.9, xMax: 0.9,        // faixa segura horizontal em 9:16

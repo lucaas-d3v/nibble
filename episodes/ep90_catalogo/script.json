@@ -822,6 +822,77 @@
           }
         }
       ]
+    },
+    {
+      "id": "21_remote",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto controle remoto, piscando como a câmera vê.",
+      "hud_text": "remote",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "remote",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0.3,
+            -0.4,
+            -0.3
+          ],
+          "scale": 0.95,
+          "float": true,
+          "float_swing": 0.12,
+          "press_at": 0.6,
+          "ir_at": 0.7,
+          "ir_dur": 2.5
+        }
+      ]
+    },
+    {
+      "id": "22_phone_spectrum",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "E a tela do espectro: o olho, a câmera e o controle.",
+      "hud_text": "phone (spectrum)",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "phone",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0,
+            -0.35,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "float_swing": 0.12,
+          "ui": {
+            "kind": "spectrum",
+            "eye_at": 0.3,
+            "cam_at": 1.2,
+            "mark_at": 2.0
+          }
+        }
+      ]
     }
   ]
 }

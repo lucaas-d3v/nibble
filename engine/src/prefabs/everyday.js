@@ -452,6 +452,38 @@ function paintCamera(c, W, H, u, lt) {
   c.strokeStyle = '#d7dde5'; c.lineWidth = W * 0.01; c.beginPath(); c.arc(W * 0.81, sy, W * 0.05, 0.3, 2.6); c.stroke(); c.beginPath(); c.arc(W * 0.81, sy, W * 0.05, 3.4, 5.8); c.stroke();
 }
 
+// espectro da luz: o que o olho vê, o que a câmera vê e onde fica o controle (infravermelho)
+function paintSpectrum(c, W, H, u, lt) {
+  c.fillStyle = C.bg; c.fillRect(0, 0, W, H);
+  c.fillStyle = C.text; c.font = FONT(700, W * 0.085); c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillText(u.title ?? 'Cores da luz', W * 0.08, H * 0.12);
+  // faixa: violeta (380 nm) → vermelho (750) → infravermelho escuro (até ~1100, onde o silício para)
+  const x0 = W * 0.08, x1 = W * 0.92, y = H * 0.4, h = H * 0.12, nm = (v) => x0 + (x1 - x0) * (v - 380) / (1100 - 380);
+  const g = c.createLinearGradient(nm(380), 0, nm(750), 0);
+  ['#7a2bff', '#2f5bff', '#16c6ff', '#2ee86a', '#f6e33a', '#ff8a1e', '#ff2b2b'].forEach((col, i, a) => g.addColorStop(i / (a.length - 1), col));
+  c.fillStyle = g; c.fillRect(nm(380), y, nm(750) - nm(380), h);
+  const gi = c.createLinearGradient(nm(750), 0, nm(1100), 0); gi.addColorStop(0, '#3a0a0a'); gi.addColorStop(1, '#0d0608');
+  c.fillStyle = gi; c.fillRect(nm(750), y, nm(1100) - nm(750), h);
+  c.strokeStyle = C.edge; c.lineWidth = W * 0.004; c.strokeRect(x0, y, x1 - x0, h);
+  // colchetes: teu olho (380–750) e a câmera (380–1100)
+  const bracket = (a, b, yy, text, col, up) => {
+    c.strokeStyle = col; c.lineWidth = W * 0.012; c.lineCap = 'round';
+    const d = up ? -1 : 1;
+    c.beginPath(); c.moveTo(nm(a), yy); c.lineTo(nm(a), yy + d * H * 0.025); c.lineTo(nm(b), yy + d * H * 0.025); c.lineTo(nm(b), yy); c.stroke();
+    c.fillStyle = col; c.font = FONT(700, W * 0.065); c.textAlign = 'center';
+    c.fillText(text, (nm(a) + nm(b)) / 2, yy + d * H * 0.06);
+  };
+  if (lt >= (u.eye_at ?? 0)) bracket(380, 750, y - H * 0.01, u.eye ?? 'teu olho', C.text, true);
+  if (lt >= (u.cam_at ?? 1e9)) bracket(380, 1100, y + h + H * 0.01, u.cam ?? 'câmera', C.cyan, false);
+  if (lt >= (u.mark_at ?? 1e9)) {
+    const mx = nm(940);
+    c.fillStyle = '#c084fc'; c.beginPath(); c.moveTo(mx, y + h * 0.15); c.lineTo(mx - W * 0.035, y - H * 0.06); c.lineTo(mx + W * 0.035, y - H * 0.06); c.closePath(); c.fill();
+    c.font = FONT(700, W * 0.06); c.textAlign = 'center'; c.fillText(u.mark ?? 'controle', mx - W * 0.05, y - H * 0.09);
+  }
+  c.fillStyle = C.dim; c.font = FONT(500, W * 0.05); c.textAlign = 'left'; c.fillText('380 nm', x0, y + h + H * 0.13);
+  c.textAlign = 'right'; c.fillText('1100 nm', x1, y + h + H * 0.13);
+}
+
 // vídeo vertical (o jeito que a pessoa vê vídeo no celular): cena, barra de progresso e, travado, a rodinha
 function paintVideo(c, W, H, u, v, lt) {
   const g = c.createLinearGradient(0, 0, 0, H);
@@ -513,6 +545,7 @@ function paintVideo(c, W, H, u, v, lt) {
  *     { kind: 'text', text, size, color, colors, y, bg, type_at, char_time }
  *     { kind: 'video', buffering (rodinha de carregando), progress (0 a 1, onde parou), from, to, at, dur (andamento
  *       quando toca), label }
+ *     { kind: 'spectrum', eye_at, cam_at, mark_at (colchete do olho, da câmera e marca do controle em 940 nm), title, eye, cam, mark }
  *     { kind: 'off' } (tela apagada)
  *   status: { time, signal (0..4; -1 = sem rede), wifi (0..3, 'off' ou ausente), airplane, bluetooth, battery }
  *   color: cor da traseira; brightness: intensidade da tela (padrão 1,1, abaixo do limiar do bloom).
@@ -588,6 +621,7 @@ export function phone(o) {
         case 'text': q = u.type_at === undefined ? '' : `${Math.max(0, Math.floor((lt - u.type_at) / (u.char_time ?? 0.06)))}`; break;
         case 'off': q = ''; break;
         case 'video': q = u.buffering ? `b${Math.floor(lt * 14)}` : `${Math.round(v * 300)}`; break;
+        case 'spectrum': q = `${lt >= (u.eye_at ?? 0)}${lt >= (u.cam_at ?? 1e9)}${lt >= (u.mark_at ?? 1e9)}`; break;
         default: q = `${Math.floor(v)}`;
       }
       scr.draw(`${k}|${kind}|${q}`, (c, w, h) => {
@@ -600,6 +634,7 @@ export function phone(o) {
         else if (kind === 'qr') paintQr(c, w, h, u, lt);
         else if (kind === 'camera') paintCamera(c, w, h, u, lt);
         else if (kind === 'video') paintVideo(c, w, h, u, v, lt);
+        else if (kind === 'spectrum') paintSpectrum(c, w, h, u, lt);
         else paintText(c, w, h, u, lt);
         // a barra de status vai por cima de tudo (o mapa ocupa a tela inteira)
         if (kind === 'map' || kind === 'video') { const gr = c.createLinearGradient(0, 0, 0, h * 0.06); gr.addColorStop(0, 'rgba(5,8,13,0.95)'); gr.addColorStop(1, 'rgba(5,8,13,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h * 0.06); }
@@ -1032,6 +1067,57 @@ export function monitor(o) {
         if (kind === 'drive') paintDrive(c, w, h, u, v);
         else paintText(c, w, h, { size: 0.07, ...u }, lt);
       });
+    },
+  };
+}
+
+// ---------------------------------------------------------------- controle remoto
+
+/**
+ * Controle remoto de TV genérico (sem marca).
+ * Onde aparece: ep07_controle, planos hero (na mão do Nibble ou flutuando) e prop (apontado pra câmera do celular).
+ * Identidade: barra comprida e fina de plástico escuro, botão vermelho de ligar em cima, direcional redondo no meio,
+ *   grade de números, e o LED escuro na ponta. Sem a grade de botões vira um estojo.
+ * Medidas de referência: ~45 × 180 × 22 mm. Maior lado = 1: 0,25 × 1 × 0,12.
+ * Centro na origem, botões pra +z, ponta com o LED pra +y.
+ * Campos: press_at (o botão de ligar afunda), hold, ir_at, ir_dur (o LED brilha roxo como a câmera vê; ausente =
+ *   o LED fica escuro, que é o que o olho vê), color.
+ * Âncoras: LED [0, 0.5, 0.02]; botão de ligar [0, 0.36, 0.06]; direcional [0, 0.12, 0.06].
+ */
+export function remote(o) {
+  const root = new THREE.Group();
+  const shell = wornMaterial(o.color ?? 0x23272e, 'rubber', { seed: o.seed ?? 43, roughness: 0.7, normalScale: 0.3 });
+  root.add(mesh(slab(0.25, 1, 0.12, 0.1, 0.035), shell));
+  const rubber = new THREE.MeshStandardMaterial({ color: 0x4a515c, roughness: 0.65 });
+  // grade de números
+  const keys = new THREE.InstancedMesh(new RoundedBoxGeometry(0.05, 0.034, 0.024, 2, 0.01), rubber, 12);
+  const d = new THREE.Object3D();
+  for (let i = 0; i < 12; i++) { d.position.set(-0.065 + (i % 3) * 0.065, -0.1 - Math.floor(i / 3) * 0.06, 0.062); d.updateMatrix(); keys.setMatrixAt(i, d.matrix); }
+  keys.instanceMatrix.needsUpdate = true; keys.castShadow = keys.receiveShadow = true; keys.userData.noProbe = true;
+  root.add(keys);
+  // direcional
+  root.add(mesh(new THREE.TorusGeometry(0.058, 0.016, 10, 32), rubber, { pos: [0, 0.12, 0.062] }));
+  root.add(mesh(new THREE.CylinderGeometry(0.028, 0.03, 0.022, 24), new THREE.MeshStandardMaterial({ color: 0x8a94a3, roughness: 0.4 }), { pos: [0, 0.12, 0.064], rot: [Math.PI / 2, 0, 0] }));
+  // volume e canal
+  for (const x of [-0.08, 0.08]) root.add(mesh(new RoundedBoxGeometry(0.04, 0.1, 0.022, 2, 0.01), rubber, { pos: [x, -0.37, 0.062] }));
+  // ligar (afunda no press_at)
+  const power = new THREE.Group(); power.position.set(0, 0.36, 0.062);
+  power.add(mesh(new THREE.CylinderGeometry(0.03, 0.032, 0.024, 24), new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.45 }), { rot: [Math.PI / 2, 0, 0] }));
+  root.add(power);
+  // LED na ponta, atrás de uma janelinha escura
+  root.add(mesh(new THREE.SphereGeometry(0.03, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0x1a0d12, roughness: 0.1, clearcoat: 1 }), { pos: [0, 0.495, 0.01], rot: [-Math.PI / 2, 0, 0] }));
+  const irMat = glow(0xb57bff, 0);
+  const ir = mesh(new THREE.SphereGeometry(0.022, 16, 10), irMat, { pos: [0, 0.5, 0.012], shadow: false });
+  root.add(ir);
+  return {
+    root,
+    update(lt) {
+      const p = o.press_at, hold = o.hold ?? 0.6;
+      const down = p === undefined ? 0 : smooth((lt - p) / 0.08) * (1 - smooth((lt - p - hold) / 0.15));
+      power.position.z = 0.062 - down * 0.01;
+      const on = o.ir_at !== undefined && lt >= o.ir_at && lt < o.ir_at + (o.ir_dur ?? 1.2);
+      // o código é uma rajada: liga e desliga em blocos (o olho da câmera junta e vê piscando)
+      irMat.emissiveIntensity = on && hash(Math.floor(lt * 16)) > 0.35 ? 6 : 0;
     },
   };
 }

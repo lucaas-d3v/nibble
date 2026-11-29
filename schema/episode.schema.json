@@ -626,7 +626,8 @@
                     "router",
                     "wave",
                     "external_hd",
-                    "monitor"
+                    "monitor",
+                    "remote"
                   ]
                 },
                 "pos": {
