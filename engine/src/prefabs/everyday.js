@@ -496,6 +496,43 @@ function paintSpectrum(c, W, H, u, lt) {
   c.textAlign = 'right'; c.fillText('1100 nm', x1, y + h + H * 0.13);
 }
 
+// rosto falando (vídeo): a boca abre no 'mouth_at'; o balão de fala é o som, que chega 'delay' segundos depois
+function paintTalk(c, W, H, u, lt) {
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2b3f5e'); g.addColorStop(1, '#141c2a');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H * 0.45, r = W * 0.3;
+  c.fillStyle = '#f2c79b'; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill();
+  c.fillStyle = '#3b2a20'; c.beginPath(); c.arc(cx, cy - r * 0.15, r * 1.02, Math.PI * 1.08, Math.PI * 1.92); c.fill();
+  c.fillStyle = '#1b1410'; for (const s of [-1, 1]) { c.beginPath(); c.arc(cx + s * r * 0.35, cy - r * 0.05, r * 0.09, 0, 7); c.fill(); }
+  const m0 = u.mouth_at ?? 0.6, md = u.mouth_dur ?? 0.5;
+  const open = lt >= m0 && lt < m0 + md ? Math.sin(Math.PI * (lt - m0) / md) : 0;
+  c.fillStyle = '#6b1d1d'; c.beginPath(); c.ellipse(cx, cy + r * 0.45, r * 0.32, r * (0.05 + 0.3 * open), 0, 0, 7); c.fill();
+  const sAt = m0 + (u.delay ?? 0), on = lt >= sAt && lt < sAt + md + 0.5;
+  if (on) {
+    const bx = W * 0.62, by = H * 0.17;
+    c.fillStyle = '#f8fafc'; rr(c, bx - W * 0.2, by - H * 0.045, W * 0.4, H * 0.09, W * 0.05); c.fill();
+    c.beginPath(); c.moveTo(bx - W * 0.1, by + H * 0.04); c.lineTo(bx - W * 0.16, by + H * 0.08); c.lineTo(bx - W * 0.02, by + H * 0.04); c.fill();
+    c.fillStyle = '#0b1220'; c.font = FONT(700, W * 0.1); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(u.say ?? 'OI!', bx, by + H * 0.003);
+  }
+  c.fillStyle = 'rgba(255,255,255,0.25)'; rr(c, W * 0.06, H * 0.93, W * 0.88, H * 0.007, H * 0.004); c.fill();
+  c.fillStyle = '#ff3b3b'; rr(c, W * 0.06, H * 0.93, W * 0.4, H * 0.007, H * 0.004); c.fill();
+}
+
+// jogo: um alvo; no 'hit_at' o tiro acerta (clarão e "BUM!" na tela, na hora; o som é outra história)
+function paintGame(c, W, H, u, lt) {
+  c.fillStyle = '#0d1420'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#1b2a3d'; for (let i = 0; i < 6; i++) c.fillRect(0, H * (0.2 + i * 0.13), W, H * 0.004);
+  const cx = W / 2, cy = H * 0.46, hit = u.hit_at !== undefined && lt >= u.hit_at;
+  [[0.3, '#ff6b5f'], [0.21, '#f1f5f9'], [0.12, '#ff6b5f'], [0.05, '#f1f5f9']].forEach(([r, col]) => { c.fillStyle = col; c.beginPath(); c.arc(cx, cy, W * r, 0, 7); c.fill(); });
+  if (hit) {
+    const k = clamp01((lt - u.hit_at) / 0.5);
+    c.fillStyle = `rgba(255,200,80,${(1 - k) * 0.9})`; c.beginPath(); c.arc(cx, cy, W * (0.12 + 0.3 * k), 0, 7); c.fill();
+    c.fillStyle = C.amber; c.font = FONT(700, W * 0.2); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(u.say ?? 'BUM!', cx, H * 0.2);
+  }
+  c.strokeStyle = '#f8fafc'; c.lineWidth = W * 0.012;
+  c.beginPath(); c.arc(cx, cy, W * 0.06, 0, 7); c.moveTo(cx - W * 0.1, cy); c.lineTo(cx + W * 0.1, cy); c.moveTo(cx, cy - W * 0.1); c.lineTo(cx, cy + W * 0.1); c.stroke();
+}
+
 // vídeo vertical (o jeito que a pessoa vê vídeo no celular): cena, barra de progresso e, travado, a rodinha
 function paintVideo(c, W, H, u, v, lt) {
   const g = c.createLinearGradient(0, 0, 0, H);
@@ -559,6 +596,8 @@ function paintVideo(c, W, H, u, v, lt) {
  *       quando toca), label }
  *     { kind: 'spectrum', eye_at, cam_at, mark_at (colchete do olho, da câmera e marca do controle em 940 nm), title, eye, cam, mark }
  *     { kind: 'photo' } (foto de cores puras: céu azul, sol amarelo no centro, morro verde, casinha vermelha)
+ *     { kind: 'talk', mouth_at, mouth_dur, delay (o balão de fala, que é o som, chega delay s depois da boca), say }
+ *     { kind: 'game', hit_at (clarão e "BUM!" no alvo), say }
  *     { kind: 'off' } (tela apagada)
  *   status: { time, signal (0..4; -1 = sem rede), wifi (0..3, 'off' ou ausente), airplane, bluetooth, battery }
  *   color: cor da traseira; brightness: intensidade da tela (padrão 1,1, abaixo do limiar do bloom).
@@ -636,6 +675,8 @@ export function phone(o) {
         case 'video': q = u.buffering ? `b${Math.floor(lt * 14)}` : `${Math.round(v * 300)}`; break;
         case 'spectrum': q = `${lt >= (u.eye_at ?? 0)}${lt >= (u.cam_at ?? 1e9)}${lt >= (u.mark_at ?? 1e9)}`; break;
         case 'photo': q = ''; break;
+        case 'talk': { const m0 = u.mouth_at ?? 0.6, md = u.mouth_dur ?? 0.5, sA = m0 + (u.delay ?? 0); q = `${lt >= m0 && lt < m0 + md ? Math.round((lt - m0) * 30) : -1}|${lt >= sA && lt < sA + md + 0.5}`; break; }
+        case 'game': q = u.hit_at !== undefined && lt >= u.hit_at ? `${Math.round(clamp01((lt - u.hit_at) / 0.5) * 20)}` : 'w'; break;
         default: q = `${Math.floor(v)}`;
       }
       scr.draw(`${k}|${kind}|${q}`, (c, w, h) => {
@@ -650,9 +691,11 @@ export function phone(o) {
         else if (kind === 'video') paintVideo(c, w, h, u, v, lt);
         else if (kind === 'spectrum') paintSpectrum(c, w, h, u, lt);
         else if (kind === 'photo') paintPhoto(c, w, h);
+        else if (kind === 'talk') paintTalk(c, w, h, u, lt);
+        else if (kind === 'game') paintGame(c, w, h, u, lt);
         else paintText(c, w, h, u, lt);
         // a barra de status vai por cima de tudo (o mapa ocupa a tela inteira)
-        if (kind === 'map' || kind === 'video' || kind === 'photo') { const gr = c.createLinearGradient(0, 0, 0, h * 0.06); gr.addColorStop(0, 'rgba(5,8,13,0.95)'); gr.addColorStop(1, 'rgba(5,8,13,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h * 0.06); }
+        if (kind === 'map' || kind === 'video' || kind === 'photo' || kind === 'talk') { const gr = c.createLinearGradient(0, 0, 0, h * 0.06); gr.addColorStop(0, 'rgba(5,8,13,0.95)'); gr.addColorStop(1, 'rgba(5,8,13,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h * 0.06); }
         statusBar(c, w, h, st);
       });
     },
@@ -1353,6 +1396,49 @@ export function card_reader(o) {
         r.position.z = 0.12 + smooth(ph) * 0.25;
         m.opacity = Math.sin(Math.PI * Math.min(1, ph * 1.2)) * 0.55;
       });
+    },
+  };
+}
+
+// ---------------------------------------------------------------- fones
+
+/**
+ * Fones bluetooth com estojo (genéricos, sem marca).
+ * Onde aparece: ep10_bluetooth, planos hero e prop (ao lado do celular).
+ * Identidade: estojo de seixo arredondado com tampa e LED na frente, dois fones de bolinha com ponta de borracha.
+ *   Sem o estojo, de longe, os fones viram duas pedrinhas.
+ * Medidas de referência: estojo ~60 × 50 × 25 mm; fone ~20 mm. Maior lado (estojo) = 1.
+ * Centro na origem, frente pra +z. Os fones flutuam acima do estojo aberto.
+ * Campos: open (tampa aberta, padrão true), play_at (os fones "tocam": anel âmbar pulsando), play_until, color.
+ * Âncoras: fone esquerdo [-0.25, 0.62, 0.1]; fone direito [0.25, 0.62, 0.1]; LED [0, -0.1, 0.42].
+ */
+export function earbuds(o) {
+  const root = new THREE.Group();
+  const shellMat = new THREE.MeshPhysicalMaterial({ color: o.color ?? 0x2b3139, roughness: 0.35, clearcoat: 0.7, clearcoatRoughness: 0.15 });
+  const base = mesh(new RoundedBoxGeometry(1, 0.42, 0.8, 6, 0.2), shellMat, { pos: [0, -0.12, 0] });
+  root.add(base);
+  const lid = new THREE.Group(); lid.position.set(0, 0.09, -0.4);
+  lid.add(mesh(new RoundedBoxGeometry(1, 0.2, 0.8, 6, 0.16), shellMat, { pos: [0, 0.05, 0.4] }));
+  lid.rotation.x = (o.open ?? true) ? -1.6 : 0;
+  root.add(lid);
+  const led = glow(PALETTE.cyan, 2.2);
+  root.add(mesh(new THREE.SphereGeometry(0.03, 12, 8), led, { pos: [0, -0.1, 0.405], shadow: false }));
+  const budMat = new THREE.MeshPhysicalMaterial({ color: o.color ?? 0x2b3139, roughness: 0.3, clearcoat: 0.8 });
+  const tipMat = wornMaterial(0x5a6270, 'rubber', { seed: 61, roughness: 0.85, normalScale: 0.2 });
+  const rings = [];
+  for (const s of [-1, 1]) {
+    const b = new THREE.Group(); b.position.set(s * 0.25, 0.62, 0.1); b.rotation.set(0.3, s * 0.5, 0);
+    b.add(mesh(new THREE.SphereGeometry(0.17, 28, 20), budMat, { scale: [1, 0.9, 0.85] }));
+    b.add(mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.12, 20), tipMat, { pos: [-s * 0.13, 0, -0.05], rot: [0, 0, s * Math.PI / 2] }));
+    const rm = glow(PALETTE.amber, 0);
+    b.add(mesh(new THREE.TorusGeometry(0.11, 0.012, 8, 32), rm, { pos: [0, 0, 0.145], shadow: false }));
+    rings.push(rm); root.add(b);
+  }
+  return {
+    root,
+    update(lt) {
+      const on = o.play_at !== undefined && lt >= o.play_at && lt < (o.play_until ?? 1e9);
+      rings.forEach((m) => { m.emissiveIntensity = on ? 2 + 1.5 * Math.max(0, Math.sin((lt - o.play_at) * 18)) : 0; });
     },
   };
 }

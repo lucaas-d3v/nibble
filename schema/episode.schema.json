@@ -630,7 +630,8 @@
                     "remote",
                     "subpixels",
                     "card",
-                    "card_reader"
+                    "card_reader",
+                    "earbuds"
                   ]
                 },
                 "pos": {

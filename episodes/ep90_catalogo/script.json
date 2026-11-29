@@ -1110,6 +1110,80 @@
           ]
         }
       ]
+    },
+    {
+      "id": "27_earbuds",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto fone bluetooth, com o estojo aberto e tocando.",
+      "hud_text": "earbuds",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "earbuds",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0.3,
+            -0.4,
+            0
+          ],
+          "scale": 0.9,
+          "float": true,
+          "float_swing": 0.12,
+          "play_at": 1.0
+        }
+      ]
+    },
+    {
+      "id": "28_phone_talk_game",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "E as telas de rosto falando e de jogo, com o tiro e o balão de fala.",
+      "hud_text": "phone (talk, game)",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "phone",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0,
+            -0.35,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "ui": [
+            {
+              "kind": "talk",
+              "mouth_at": 0.5,
+              "delay": 0.25
+            },
+            {
+              "kind": "game",
+              "at": 2.5,
+              "hit_at": 3.0
+            }
+          ]
+        }
+      ]
     }
   ]
 }
