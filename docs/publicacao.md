@@ -156,3 +156,22 @@ que é o que muita gente pesquisa)
 > #bluetooth #fone #games #tecnologia
 
 **Hashtags:** #bluetooth #fone #games #tecnologia
+
+---
+
+## ep11_qrcode (qui 03/12, 19h)
+
+**Título:** Por que o QR code funciona mesmo rasgado?
+
+**Descrição:**
+
+> O QR code guarda a mensagem com sobra: pedaços a mais, calculados pra consertar o que falta. No nível mais forte
+> dá pra refazer até 30% (os outros níveis aguentam 7, 15 e 25%). Mas os três quadrados dos cantos não podem sumir:
+> sem eles o celular nem acha o código.
+>
+> Camada Zero: o que acontece de verdade dentro do computador, do app até o silício. Quem apresenta é o Nibble, um
+> tatu-bola que se enrola quando o assunto aperta.
+>
+> #qrcode #celular #tecnologia #curiosidades
+
+**Hashtags:** #qrcode #celular #tecnologia #curiosidades

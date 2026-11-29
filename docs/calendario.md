@@ -14,7 +14,7 @@ sem áudio; `Duração` é a estimada (a real sai depois do `make voice`).
 | qua 02/12 12h | ep08_pixel | Como a tela do celular faz 16 milhões de cores? | O amarelo da tela *não existe* | Já viu os pontinhos da tela com uma gota d'água? | não | 100 | 25,8 s | voz pronta |
 | qua 02/12 19h | ep09_aproximacao | Como o cartão de aproximação funciona sem bateria? | Teu cartão *não tem bateria* | Tu paga mais por aproximação ou inserindo o cartão? | não | 100 | 28,8 s | voz pronta |
 | qui 03/12 12h | ep10_bluetooth | Por que o fone bluetooth atrasa o som no jogo? | Teu fone *atrasa* o som | Tu sente o atraso jogando de fone bluetooth? | não | 100 | 28,0 s | voz pronta |
-| qui 03/12 19h | ep11_qrcode | | | | | | | a escrever |
+| qui 03/12 19h | ep11_qrcode | Por que o QR code funciona mesmo rasgado? | QR code rasgado *ainda lê* | Qual foi o QR code mais detonado que tu já conseguiu ler? | não | 100 | 26,5 s | voz pronta |
 | sex 04/12 12h | ep12_foto | | | | | | | a escrever |
 | sex 04/12 19h | ep13_touch | | | | | | | a escrever |
 | sáb 05/12 12h | ep14_lixeira | | | | | | | a escrever |
