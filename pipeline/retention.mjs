@@ -20,7 +20,7 @@ const CTA = ['inscreva', 'se inscreve', 'curte o', 'curta o', 'deixa o like', 'd
 const GAP = /\?|\bpor que\b|\bcomo\b|\bnão\b|\bnunca\b|\bninguém\b|\berrad|\bmentira|\bna verdade\b|\bmas\b|\bsó que\b|\d/i;
 
 // siglas que qualquer um entende sem explicação
-const KNOWN = new Set(['PC', 'USB', 'TV', 'LED', 'OK', 'HD', 'WIFI']);
+const KNOWN = new Set(['PC', 'USB', 'TV', 'LED', 'OK', 'HD', 'WIFI', 'GPS', 'QR', 'GB']);
 const clean = (s) => s.replaceAll('||', ' ').replace(/\*/g, '').replace(/\s+/g, ' ').trim();
 const wordsOf = (s) => clean(s).split(' ').filter(Boolean);
 
