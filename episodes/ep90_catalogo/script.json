@@ -745,6 +745,83 @@
           ]
         }
       ]
+    },
+    {
+      "id": "19_external_hd",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto HD externo, com o rótulo e o cabo.",
+      "hud_text": "external_hd",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "external_hd",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0.2,
+            -0.4,
+            0
+          ],
+          "scale": 0.9,
+          "float": true,
+          "float_swing": 0.12,
+          "label": "1 TB"
+        }
+      ]
+    },
+    {
+      "id": "20_monitor",
+      "tone": "explain",
+      "environment": "bancada",
+      "narration": "E o monitor, com o disco no gerenciador de arquivos.",
+      "hud_text": "monitor",
+      "camera": "hero",
+      "camera_move": "static",
+      "nibble": {
+        "pos": [
+          -0.6,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "point"
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "monitor",
+          "pos": [
+            0.25,
+            0,
+            -0.5
+          ],
+          "rot": [
+            0,
+            -0.25,
+            0
+          ],
+          "scale": 1.4,
+          "ui": {
+            "kind": "drive",
+            "name": "HD externo (E:)",
+            "from": 1000,
+            "to": 931,
+            "at": 0.4,
+            "dur": 1.4,
+            "used": 0.06,
+            "bytes": "1.000.204.886.016"
+          }
+        }
+      ]
     }
   ]
 }

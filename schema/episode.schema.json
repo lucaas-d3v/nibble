@@ -624,7 +624,9 @@
                     "beam",
                     "microwave",
                     "router",
-                    "wave"
+                    "wave",
+                    "external_hd",
+                    "monitor"
                   ]
                 },
                 "pos": {

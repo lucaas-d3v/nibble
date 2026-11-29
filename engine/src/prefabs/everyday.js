@@ -914,3 +914,124 @@ export function router(o) {
     },
   };
 }
+
+// ---------------------------------------------------------------- HD externo
+
+/**
+ * HD externo portátil genérico (sem marca).
+ * Onde aparece: ep06_armazenamento, planos hero (na mesa, ligado no PC) e prop (o rótulo "1 TB").
+ * Identidade: placa retangular grossa de cantos redondos, plástico fosco escuro, rótulo com a capacidade, porta
+ *   USB numa ponta com o cabo saindo, LED que pisca quando lê. Sem o cabo vira uma bateria externa.
+ * Medidas de referência (2,5"): ~115 × 80 × 15 mm. Maior lado = 1: 1 × 0,7 × 0,13.
+ * Centro na origem, rótulo na face +z, porta USB em +x.
+ * Campos: label (texto do rótulo, padrão "1 TB"), active (LED piscando), cable (true: cabo saindo da porta),
+ *   color.
+ * Âncoras: rótulo [0, 0, 0.066]; porta [0.5, 0, 0]; LED [-0.36, -0.26, 0.066].
+ */
+export function external_hd(o) {
+  const root = new THREE.Group();
+  const shell = wornMaterial(o.color ?? 0x2a3038, 'rubber', { seed: o.seed ?? 37, roughness: 0.75, normalScale: 0.25 });
+  root.add(mesh(slab(1, 0.7, 0.13, 0.09, 0.03), shell));
+  // faixa de acabamento brilhante na borda (pega a luz de contorno e separa do fundo)
+  const trim = new THREE.MeshPhysicalMaterial({ color: 0x8792a0, metalness: 0.9, roughness: 0.3 });
+  root.add(mesh(slab(1.004, 0.704, 0.02, 0.09, 0.006), trim));
+  // rótulo com a capacidade
+  const lab = canvasScreen(512, 0.5);
+  lab.draw(o.label ?? '1 TB', (c, w, h) => {
+    c.fillStyle = '#1b2027'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#e8edf3'; c.font = FONT(700, h * 0.62); c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(o.label ?? '1 TB', w / 2, h * 0.54);
+  });
+  root.add(mesh(new THREE.PlaneGeometry(0.56, 0.28), new THREE.MeshStandardMaterial({ map: lab.tex, roughness: 0.6 }), { pos: [0.04, 0.05, 0.0662], shadow: false }));
+  // porta e cabo
+  root.add(mesh(new THREE.BoxGeometry(0.02, 0.09, 0.04), mat(0x0b0d10, { roughness: 0.6 }), { pos: [0.5, 0, 0], shadow: false }));
+  if (o.cable !== false) {
+    const pts = [[0.52, 0, 0], [0.62, 0, 0], [0.75, -0.05, -0.05], [0.9, -0.2, -0.15], [1.05, -0.45, -0.25]].map((p) => new THREE.Vector3(...p));
+    root.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.022, 10), mat(0x14171c, { roughness: 0.55 })));
+    root.add(mesh(new RoundedBoxGeometry(0.08, 0.07, 0.05, 2, 0.012), mat(0x1c2026, { roughness: 0.5 }), { pos: [0.56, 0, 0] }));
+  }
+  const led = glow(PALETTE.cyan, 0);
+  root.add(mesh(new THREE.SphereGeometry(0.012, 12, 8), led, { pos: [-0.36, -0.26, 0.066], shadow: false }));
+  return {
+    root,
+    update(lt) {
+      const on = o.active === undefined ? true : o.active;
+      led.emissiveIntensity = on ? (Math.floor(lt * 7 + hash(3) * 5) % 3 ? 3.5 : 0.8) : 0.3;
+    },
+  };
+}
+
+// ---------------------------------------------------------------- monitor
+
+function paintDrive(c, W, H, u, v) {
+  c.fillStyle = '#0d131c'; c.fillRect(0, 0, W, H);
+  // barra da janela do gerenciador de arquivos (genérico, sem marca)
+  c.fillStyle = '#172231'; c.fillRect(0, 0, W, H * 0.12);
+  c.fillStyle = C.dim; c.font = FONT(600, H * 0.055); c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillText(u.title ?? 'Computador', W * 0.04, H * 0.06);
+  ['#ff5f57', '#febc2e', '#28c840'].forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.arc(W * (0.9 + i * 0.03), H * 0.06, H * 0.018, 0, 7); c.fill(); });
+  // ícone do disco (icon: false tira o ícone e encosta o texto à esquerda, pra um objeto na frente da tela)
+  const tx = u.icon === false ? W * 0.06 : W * 0.27;
+  if (u.icon !== false) {
+    const ix = W * 0.06, iy = H * 0.24, iw = W * 0.16, ih = H * 0.26;
+    c.fillStyle = '#2c3644'; rr(c, ix, iy, iw, ih, H * 0.03); c.fill();
+    c.fillStyle = '#4b5869'; rr(c, ix + iw * 0.12, iy + ih * 0.62, iw * 0.76, ih * 0.18, H * 0.02); c.fill();
+    c.fillStyle = C.cyan; c.beginPath(); c.arc(ix + iw * 0.8, iy + ih * 0.3, H * 0.02, 0, 7); c.fill();
+  }
+  c.fillStyle = C.text; c.font = FONT(600, H * 0.075); c.fillText(u.name ?? 'HD externo (E:)', tx, H * 0.29);
+  // número grande: o que o sistema mostra
+  const unit = u.unit ?? 'GB';
+  c.font = FONT(700, H * 0.2); c.fillStyle = u.color ? C[u.color] ?? u.color : C.text;
+  c.fillText(`${Math.round(v)} ${unit}`, tx, H * 0.47);
+  // barra de uso
+  const bx = tx, bw = W * 0.93 - tx, by = H * 0.62, bh = H * 0.05;
+  c.fillStyle = '#1e2a39'; rr(c, bx, by, bw, bh, bh / 2); c.fill();
+  c.fillStyle = C.cyan; rr(c, bx, by, Math.max(bh, bw * clamp01(u.used ?? 0.06)), bh, bh / 2); c.fill();
+  // linha de detalhe (capacidade em bytes), como na janela de propriedades
+  if (u.bytes) {
+    if (u.icon !== false) { c.fillStyle = C.dim; c.font = FONT(500, H * 0.06); c.fillText('Capacidade:', W * 0.06, H * 0.8); }
+    c.fillStyle = C.text; c.font = `600 ${Math.round(H * 0.064)}px "JetBrains Mono", monospace`; c.fillText(`${u.bytes} bytes`, tx, H * 0.8);
+  }
+  if (u.caption) { c.fillStyle = C.dim; c.font = FONT(500, H * 0.06); c.fillText(u.caption, tx, H * 0.9); }
+}
+
+/**
+ * Monitor de PC genérico (sem marca), com tela em canvas 16:9.
+ * Onde aparece: ep06_armazenamento (o disco no gerenciador de arquivos) e, se precisar, ep14 a ep16.
+ * Identidade: tela larga de borda fina, queixo um pouco mais grosso embaixo, pescoço e pé. Tela preta brilhante.
+ * Medidas de referência (24"): ~54 × 32 cm de tela, pé de ~20 cm. Maior lado = 1: 1 × 0,6 (tela) + pé.
+ * Base em y = 0, tela pra +z.
+ * Campos: ui (objeto ou lista, como no celular): { kind: 'drive', name, from, to, at, dur (o número grande),
+ *   unit, used (0 a 1, barra), bytes (texto), caption, title, icon (false: sem ícone, texto encostado à esquerda) } | { kind: 'text', text, size, color, colors, y, bg,
+ *   type_at, char_time } | { kind: 'off' }; brightness.
+ * Âncoras: centro da tela [0, 0.66, 0.03]; número grande [0.05, 0.69, 0.03]; linha de bytes [0.05, 0.48, 0.03].
+ */
+export function monitor(o) {
+  const root = new THREE.Group();
+  const W = 1, Hs = 0.6, y0 = 0.36;
+  const shell = wornMaterial(0x1d2128, 'rubber', { seed: o.seed ?? 51, roughness: 0.7, normalScale: 0.2 });
+  root.add(mesh(new RoundedBoxGeometry(W, Hs, 0.04, 3, 0.012), shell, { pos: [0, y0 + Hs / 2, 0] }));
+  root.add(mesh(new RoundedBoxGeometry(0.09, 0.3, 0.04, 2, 0.015), shell, { pos: [0, 0.2, -0.05] }));
+  root.add(mesh(new RoundedBoxGeometry(0.38, 0.025, 0.22, 3, 0.01), shell, { pos: [0, 0.0125, -0.02] }));
+  const scr = canvasScreen(1280, 0.5625);
+  const sm = new THREE.MeshPhysicalMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: scr.tex, emissiveIntensity: o.brightness ?? 1.1, roughness: 0.3, specularIntensity: 0.3 });
+  const bw = 0.012;
+  root.add(mesh(new THREE.PlaneGeometry(W - 2 * bw, (W - 2 * bw) * 0.5625), sm, { pos: [0, y0 + Hs / 2 + 0.012, 0.0205], shadow: false }));
+  const states = (Array.isArray(o.ui) ? o.ui : [o.ui ?? { kind: 'text', text: '' }]).map((u, k) => ({ ...u, show: k === 0 ? -1e9 : u.at ?? 0 }));
+  return {
+    root,
+    update(ltRaw) {
+      const lt = Math.floor(ltRaw * 60) / 60;
+      let k = 0;
+      for (let i = 0; i < states.length; i++) if (lt >= states[i].show) k = i;
+      const u = states[k], kind = u.kind ?? 'text';
+      const v = (u.from ?? 0) + ((u.to ?? u.from ?? 0) - (u.from ?? 0)) * smooth((lt - (u.at ?? 0)) / Math.max(1e-3, u.dur ?? 1));
+      const q = kind === 'text' ? (u.type_at === undefined ? '' : `${Math.floor((lt - u.type_at) / (u.char_time ?? 0.06))}`) : kind === 'off' ? '' : `${Math.round(v)}`;
+      scr.draw(`${k}|${kind}|${q}`, (c, w, h) => {
+        if (kind === 'off') { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); return; }
+        if (kind === 'drive') paintDrive(c, w, h, u, v);
+        else paintText(c, w, h, { size: 0.07, ...u }, lt);
+      });
+    },
+  };
+}

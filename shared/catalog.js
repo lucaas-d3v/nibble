@@ -12,7 +12,7 @@ export const PREFABS = [
   'cpu', 'ram', 'chip', 'key', 'key_matrix', 'cable', 'bit_grid', 'transistor', 'screen',
   'particles', 'box', 'sphere', 'cylinder', 'arrow',
   'ssd', 'fan', 'gpu', 'hdd', 'gate', 'mem_cells', 'packet', 'terminal',
-  'phone', 'satellite', 'beam', 'microwave', 'router', 'wave',
+  'phone', 'satellite', 'beam', 'microwave', 'router', 'wave', 'external_hd', 'monitor',
 ];
 export const PARTICLE_KINDS = ['sparks', 'flow', 'dust'];
 // estados da tela do celular (objects[].ui.kind no prefab phone)
