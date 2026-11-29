@@ -1,0 +1,634 @@
+{
+  "$schema": "../../schema/episode.schema.json",
+  "episode_id": "ep10_bluetooth",
+  "title": "Por que o fone bluetooth atrasa o som no jogo",
+  "thumb_title": "Teu fone *atrasa* o som",
+  "thumb": {
+    "scene": "sc01_hook",
+    "at": 0.6,
+    "nibble": {
+      "mood": "excited"
+    }
+  },
+  "hook": {
+    "text": "Teu fone *toca atrasado*",
+    "until": 2.8
+  },
+  "loop": true,
+  "outfit": "goggles",
+  "scenes": [
+    {
+      "id": "sc01_hook",
+      "tone": "hook",
+      "environment": "bancada",
+      "layer": "camada 4 · você",
+      "narration": "Teu fone bluetooth nunca toca na hora. || Então por que o vídeo bate com a boca?",
+      "hud_text": "Tiro antes do som",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": [
+        0.15,
+        1.35,
+        0.35
+      ],
+      "shots": [
+        {
+          "at": 3.8,
+          "camera": "face",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.75,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "think",
+        "mood": "confused"
+      },
+      "labels": [
+        {
+          "text": "SOM AINDA NO CAMINHO",
+          "anchor": {
+            "obj": "fone",
+            "local": [
+              0.25,
+              0.62,
+              0.1
+            ]
+          },
+          "side": "right",
+          "at": 0.3,
+          "until": 1.2,
+          "lift": 0.06
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.32,
+            1.5,
+            0.2
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 0.95,
+          "float": true,
+          "float_swing": 0.04,
+          "status": {
+            "time": "12:00",
+            "battery": 54,
+            "wifi": 3,
+            "bluetooth": true
+          },
+          "ui": [
+            {
+              "kind": "game",
+              "hit_at": 0.0
+            },
+            {
+              "kind": "talk",
+              "at": 2.6,
+              "mouth_at": 3.0,
+              "mouth_dur": 0.6,
+              "delay": 0
+            }
+          ]
+        },
+        {
+          "id": "fone",
+          "type": "earbuds",
+          "pos": [
+            -0.15,
+            1.05,
+            0.6
+          ],
+          "rot": [
+            0.3,
+            0.4,
+            0
+          ],
+          "scale": 0.4,
+          "float": true,
+          "float_swing": 0.05,
+          "play_at": 0.6,
+          "play_until": 1.6
+        },
+        {
+          "id": "som",
+          "type": "wave",
+          "pos": [
+            0.06,
+            1.28,
+            0.45
+          ],
+          "rot": [
+            0,
+            0,
+            0.55
+          ],
+          "length": 0.55,
+          "wavelength": 0.12,
+          "amplitude": 0.03,
+          "start_at": 0.0,
+          "draw": 0.55,
+          "speed": 2
+        }
+      ]
+    },
+    {
+      "id": "sc02_atraso",
+      "tone": "explain",
+      "environment": "vazio",
+      "layer": "camada 3 · o atraso",
+      "narration": "O som chega *um quinto de segundo* depois. || Sem truque, a boca mexe antes da voz.",
+      "hud_text": "Um quinto de segundo",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": [
+        0.32,
+        1.5,
+        0.2
+      ],
+      "nibble": {
+        "pos": [
+          -0.75,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "shock",
+        "mood": "excited"
+      },
+      "labels": [
+        {
+          "text": "VOZ DEPOIS DA BOCA",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.2,
+              0.33,
+              0.035
+            ]
+          },
+          "side": "right",
+          "at": 3.6,
+          "lift": 0.04
+        }
+      ],
+      "overlays": [
+        {
+          "type": "counter",
+          "at": 0.7,
+          "dur": 1.0,
+          "from": 0,
+          "to": 200,
+          "label": "milissegundos de atraso",
+          "pos": [
+            0.5,
+            0.21
+          ],
+          "until": 3.0
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.32,
+            1.5,
+            0.2
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 0.95,
+          "float": false,
+          "float_swing": 0.04,
+          "status": {
+            "time": "12:00",
+            "battery": 54,
+            "wifi": 3,
+            "bluetooth": true
+          },
+          "ui": [
+            {
+              "kind": "talk",
+              "mouth_at": 0.5,
+              "mouth_dur": 0.6,
+              "delay": 0.25
+            },
+            {
+              "kind": "talk",
+              "at": 3.0,
+              "mouth_at": 3.4,
+              "mouth_dur": 0.6,
+              "delay": 0.25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sc03_truque",
+      "tone": "explain",
+      "environment": "bancada",
+      "layer": "camada 2 · o truque",
+      "narration": "Aí o app de vídeo *segura a imagem* pelo mesmo tempo, e tudo bate.",
+      "hud_text": "A imagem espera",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": [
+        0.32,
+        1.5,
+        0.2
+      ],
+      "shots": [
+        {
+          "at": 3.0,
+          "camera": "hero",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.62,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "point"
+      },
+      "labels": [
+        {
+          "text": "IMAGEM ESPERA 0,2 s",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.24,
+              -0.3,
+              0.035
+            ]
+          },
+          "side": "right",
+          "at": 1.0,
+          "until": 3.1,
+          "lift": 0.04
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.32,
+            1.5,
+            0.2
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 0.95,
+          "float": true,
+          "float_swing": 0.04,
+          "status": {
+            "time": "12:00",
+            "battery": 54,
+            "wifi": 3,
+            "bluetooth": true
+          },
+          "ui": [
+            {
+              "kind": "talk",
+              "mouth_at": 1.4,
+              "mouth_dur": 0.6,
+              "delay": 0
+            }
+          ]
+        },
+        {
+          "id": "fone",
+          "type": "earbuds",
+          "pos": [
+            -0.15,
+            1.05,
+            0.6
+          ],
+          "rot": [
+            0.3,
+            0.4,
+            0
+          ],
+          "scale": 0.4,
+          "float": true,
+          "float_swing": 0.05,
+          "play_at": 1.4,
+          "play_until": 2.4
+        }
+      ]
+    },
+    {
+      "id": "sc04_caminho",
+      "tone": "explain",
+      "environment": "chip",
+      "layer": "camada 1 · o caminho",
+      "narration": "É o som sendo *espremido*, mandado pelo ar, e aberto de novo no fone.",
+      "hud_text": "Espremido e no ar",
+      "camera": "hero",
+      "camera_move": "push",
+      "nibble": {
+        "pos": [
+          -0.6,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "talk"
+      },
+      "labels": [
+        {
+          "text": "ESPREMIDO",
+          "anchor": {
+            "obj": "pacote",
+            "local": [
+              0.3,
+              0.15,
+              0
+            ]
+          },
+          "side": "right",
+          "at": 0.7,
+          "until": 2.0,
+          "lift": 0.05
+        },
+        {
+          "text": "PELO AR",
+          "anchor": {
+            "obj": "fone",
+            "local": [
+              0.25,
+              0.62,
+              0.1
+            ]
+          },
+          "side": "right",
+          "at": 1.5,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.35,
+            1.9,
+            -0.2
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 0.6,
+          "float": true,
+          "float_swing": 0.04,
+          "status": {
+            "time": "12:00",
+            "battery": 54,
+            "wifi": 3,
+            "bluetooth": true
+          },
+          "ui": {
+            "kind": "game"
+          }
+        },
+        {
+          "id": "fone",
+          "type": "earbuds",
+          "pos": [
+            -0.2,
+            1.15,
+            0.4
+          ],
+          "rot": [
+            0.3,
+            0.4,
+            0
+          ],
+          "scale": 0.45,
+          "float": true,
+          "float_swing": 0.05,
+          "play_at": 2.8
+        },
+        {
+          "id": "pacote",
+          "type": "packet",
+          "label": "SOM",
+          "pos": [
+            0.3,
+            1.75,
+            -0.1
+          ],
+          "scale": 0.35,
+          "color": 16756768,
+          "keys": [
+            {
+              "t": 0.4,
+              "pos": [
+                0.3,
+                1.75,
+                -0.1
+              ],
+              "scale": 0.35
+            },
+            {
+              "t": 1.2,
+              "pos": [
+                0.25,
+                1.65,
+                0.0
+              ],
+              "scale": 0.2
+            },
+            {
+              "t": 3.0,
+              "pos": [
+                -0.15,
+                1.3,
+                0.35
+              ],
+              "scale": 0.2
+            }
+          ]
+        },
+        {
+          "id": "ar",
+          "type": "beam",
+          "from": [
+            0.3,
+            1.72,
+            -0.1
+          ],
+          "to": [
+            -0.18,
+            1.3,
+            0.4
+          ],
+          "start_at": 1.2,
+          "speed": 0.6,
+          "pulses": 2,
+          "color": 16756768
+        }
+      ]
+    },
+    {
+      "id": "sc05_payoff",
+      "tone": "payoff",
+      "environment": "bancada",
+      "layer": "camada 4 · de volta",
+      "narration": "No jogo a imagem não espera. || Por isso o tiro soa *atrasado* no fone. || Pra jogar, o fio ainda ganha.",
+      "hud_text": "No jogo, atrasa",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": [
+        0.15,
+        1.35,
+        0.35
+      ],
+      "shots": [
+        {
+          "at": 4.3,
+          "camera": "hero",
+          "blend": true
+        },
+        {
+          "at": 5.4,
+          "camera": "face",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.75,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "celebrate",
+        "mood": "happy"
+      },
+      "labels": [
+        {
+          "text": "SOM ATRASADO",
+          "anchor": {
+            "obj": "fone",
+            "local": [
+              0.25,
+              0.62,
+              0.1
+            ]
+          },
+          "side": "right",
+          "at": 3.3,
+          "lift": 0.06,
+          "until": 5.3
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.32,
+            1.5,
+            0.2
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 0.95,
+          "float": true,
+          "float_swing": 0.04,
+          "status": {
+            "time": "12:00",
+            "battery": 54,
+            "wifi": 3,
+            "bluetooth": true
+          },
+          "ui": {
+            "kind": "game",
+            "hit_at": 0.8
+          }
+        },
+        {
+          "id": "fone",
+          "type": "earbuds",
+          "pos": [
+            -0.15,
+            1.05,
+            0.6
+          ],
+          "rot": [
+            0.3,
+            0.4,
+            0
+          ],
+          "scale": 0.4,
+          "float": true,
+          "float_swing": 0.05,
+          "play_at": 1.5,
+          "play_until": 2.6
+        },
+        {
+          "id": "som",
+          "type": "wave",
+          "pos": [
+            0.06,
+            1.28,
+            0.45
+          ],
+          "rot": [
+            0,
+            0,
+            0.55
+          ],
+          "length": 0.55,
+          "wavelength": 0.12,
+          "amplitude": 0.03,
+          "start_at": 0.8,
+          "draw": 0.55,
+          "speed": 2
+        }
+      ],
+      "overlays": [
+        {
+          "type": "counter",
+          "at": 5.6,
+          "dur": 1.0,
+          "from": 200,
+          "to": 7,
+          "label": "milissegundos com fio",
+          "pos": [
+            0.62,
+            0.3
+          ]
+        }
+      ]
+    }
+  ]
+}
