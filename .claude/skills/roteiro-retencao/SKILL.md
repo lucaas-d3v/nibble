@@ -13,6 +13,21 @@ Seja honesto com o Lucas: ninguém garante uma porcentagem de retenção. O que 
 é que o roteiro não tenha nenhum motivo conhecido de abandono, e que cada vídeo publicado ensine
 algo pro próximo.
 
+## As duas métricas que o roteiro controla
+
+O YouTube Studio mostra duas coisas que dependem do roteiro, e cada uma é decidida num trecho diferente:
+
+| Métrica no Studio | O que mede | Onde se decide |
+|---|---|---|
+| **Continuaram assistindo** | quem parou no vídeo em vez de passar pro próximo | quadro 0 e o primeiro segundo, antes de a voz terminar a primeira frase |
+| **Duração média** (em %) | até onde, em média, as pessoas vão | o meio do vídeo: cada cena abstrata ou lenta corta aqui |
+
+Metas internas do canal (são nossas, não do YouTube; recalibre com `docs/aprendizados.md`):
+**60% ou mais** continuaram assistindo e **80% ou mais** de duração média. Loop bem feito passa de 100%.
+
+Primeira referência (ep02_carga, 6 h no ar): 40% continuaram e 56% de duração média (16 de 29 s).
+Os dois abaixo da meta, então as seções "Quadro 0" e "Orçamento de abstração" valem em dobro.
+
 ## Antes de escrever
 
 1. Leia `docs/roteiro.md` (contrato do JSON, catálogo de cena, regras de escrita) e
@@ -45,10 +60,25 @@ em cada critério e fique com a maior soma:
 | Verdade | Dá pra defender cada palavra? |
 | Imagem | O Nibble tem algo pra fazer na tela enquanto fala isso? |
 
+### Quadro 0: o que a pessoa vê antes de decidir
+
+A decisão de passar acontece com o som desligado e em menos de 1 s, olhando um quadro só. Por isso:
+
+- O primeiro quadro mostra **o objeto do dia a dia no estado do problema**, legível sem contexto:
+  o celular com a bateria parada nos 80%, a tecla afundando com o A na tela. Não uma peça interna.
+- O título na tela (`hook.text`) **nomeia o objeto**. "Por que os últimos 20% demoram?" não diz 20% de quê;
+  "Por que a *bateria* trava nos 80%?" diz.
+- `teaser` só se o primeiro quadro dele passar no mesmo teste. Close de partícula, chip ou silício
+  não passa: quem nunca viu o vídeo não sabe o que é aquilo e passa. Na dúvida, sem teaser, e a cena 1
+  começa já em movimento (o objeto mudando: barra subindo, tecla descendo).
+- Teste rápido: renderize o quadro 0 com `make stills` e mostre pra alguém por 1 s, sem som.
+  Se a pessoa não disser o objeto e o problema, refaça.
+
 Junto com a frase escolhida:
 - `hook.text`: o título na tela, até 7 palavras, com `*trecho*` em âmbar. Não precisa repetir a fala;
   melhor quando complementa (fala pergunta, título afirma).
-- `teaser`: o momento mais visual do episódio (faísca, peça abrindo, chip acendendo), 0,8 s.
+- `teaser`: um momento do episódio em que **o objeto do dia a dia** já aparece mudando (ver "Quadro 0"), 0,8 s.
+  Se nenhum momento passa nesse teste, não use teaser.
 - A segunda frase entrega a pergunta explícita e curta: "Então como o A chega na tela?".
 
 Registre os 5 ganchos e as notas em `notas.md`. O Lucas pode preferir outro.
@@ -65,6 +95,20 @@ Mire em 30 a 40 s. Cada segundo a mais derruba a porcentagem assistida.
 | 6 a ~30 s | 3 ou 4 camadas, uma ideia cada, 5 a 8 s cada |
 | últimos 5 a 8 s | resposta (payoff) e frase que emenda no começo |
 
+### Orçamento de abstração
+
+O meio do vídeo é onde a duração média cai, e cai nas cenas que saem do mundo da pessoa
+(átomos, grafite, sinal no cabo). Então:
+
+- **No máximo uma cena seguida sem o objeto do dia a dia na tela.** Depois dela, volta pro celular,
+  pro teclado, pra tela, nem que seja por 1 s, e mostra o efeito do que acabou de explicar.
+- **A cena mais funda é a mais curta.** Até 5 s. Se precisa de mais pra fazer sentido, o tema tá fundo demais
+  pra um vídeo curto: corta uma camada.
+- **Re-gancho entre 45% e 55% do vídeo:** uma frase que volta à promessa do gancho com um detalhe novo
+  ("é por isso que trava nos 80"). É o ponto em que quem ia sair lembra por que entrou.
+- **Aposto custa caro.** "o do lápis" gasta 1 s; só fica se a imagem dele resolve uma dúvida que a pessoa teria.
+- Na tabela de encenação, marque com **(abstrato)** cada linha sem objeto do dia a dia. Duas seguidas: conserta.
+
 Regras de ritmo, sem exceção:
 - **Algo novo na tela a cada 3 s, no máximo.** Ênfase, `shots`, `overlays`, `labels`, `keys`,
   `appear_at`, ação do Nibble. Escreva a encenação junto com o texto, não depois.
@@ -75,6 +119,7 @@ Regras de ritmo, sem exceção:
 - **Payoff responde a pergunta do gancho com as palavras do gancho**, e a última frase leva de volta
   à primeira (`"loop": true`). Quem não percebe o corte assiste de novo, e isso conta como retenção.
 - **Nada de pedir inscrição, like ou comentário no fim.** Entrega que acabou e quebra o loop.
+  A conversa vem do comentário fixado (ver Entrega), fora do vídeo.
 
 ## 4. Frase por frase
 
@@ -123,12 +168,23 @@ make retention EP=<id>
 - `episodes/<id>/script.json` válido.
 - `episodes/<id>/notas.md` com: as fontes, os 5 ganchos com notas, a tabela de encenação e a nota
   do `make retention` antes e depois das correções.
+- No `notas.md`, a parte de publicação:
+  - **Título do YouTube:** diferente do título na tela, com as palavras que a pessoa pesquisa
+    ("bateria", "celular", "teclado"). O título traz a pergunta; a thumbnail, a contradição.
+  - **Comentário pra fixar:** uma pergunta curta sobre a vida da pessoa, que dê pra responder em 3 palavras
+    ("Você tira o celular da tomada antes dos 100%?"). Comentário puxa distribuição, e assim não entra no vídeo.
+  - **Descrição:** uma frase do episódio em cima e a padrão do canal embaixo.
 - Resposta curta pro Lucas: tema, gancho escolhido, duração estimada, nota, e o que ainda é risco
   (por exemplo, "a camada 3 é a mais abstrata, é onde eu esperaria queda").
 
 ## 8. Depois de publicar: aprender com a curva
 
-Quando o Lucas mandar a retenção do YouTube Studio (print ou CSV exportado de "Retenção do público"):
+Quando o Lucas mandar os números do YouTube Studio (print, texto do assistente do Studio ou CSV de "Retenção do público"):
+
+0. Leia primeiro as duas métricas da tabela do começo: "continuaram assistindo" fala do quadro 0 e do gancho;
+   duração média fala do meio. Compare com as metas e com os episódios anteriores em `docs/aprendizados.md`.
+   O diagnóstico do assistente do Studio é palpite como o nosso: confira contra o roteiro e a linha do tempo
+   antes de aceitar. Com menos de 48 h no ar a curva detalhada ainda não existe; registre os números e volte.
 
 1. Converta posição em % pra segundos (`% × duração total`) e localize a cena e a frase de cada queda
    usando a linha do tempo (`node -e` com `timelineFor` de `pipeline/common.mjs`, ou `make retention`).
@@ -136,7 +192,9 @@ Quando o Lucas mandar a retenção do YouTube Studio (print ou CSV exportado de 
    queda logo antes do fim é payoff fraco; retenção acima de 100% no fim mostra que o loop funcionou.
 3. Compare com o que o `make retention` apontou. Se o avaliador errou, diga onde.
 4. Registre em `docs/aprendizados.md` (crie se não existir) uma linha por achado, com o episódio e o
-  número: "ep01: queda de 18% em 9–12 s, cena da matriz; texto abstrato demais". Esse arquivo é lido
-  no começo de todo roteiro novo, e é ele que transforma palpite em método.
+  número: "ep01: queda de 18% em 9–12 s, cena da matriz; texto abstrato demais". Marque como
+  **hipótese** o que veio de um vídeo só e como **confirmado** o que se repetiu em 2 ou mais. Esse arquivo
+  é lido no começo de todo roteiro novo, e é ele que transforma palpite em método.
 5. Se o padrão se repetir em 2 ou mais vídeos, proponha mudar o `pipeline/retention.mjs` (peso, limite
-  ou regra nova) e esta skill.
+  ou regra nova) e esta skill. Com um vídeo só, mude no máximo uma coisa no próximo episódio, pra dar
+  pra saber o que funcionou.
