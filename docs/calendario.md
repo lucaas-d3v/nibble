@@ -12,7 +12,7 @@ sem áudio; `Duração` é a estimada (a real sai depois do `make voice`).
 | ter 01/12 12h | ep06_armazenamento | Por que o HD de 1 TB aparece com 931 GB? | Sumiram *69 GB* do teu HD | Quanto aparece no teu HD ou pendrive? | não | 100 | 28,1 s | voz pronta |
 | ter 01/12 19h | ep07_controle | Por que o controle remoto aparece na câmera do celular? | Só a câmera vê *essa luz* | Apareceu a luz na tua câmera? | não | 100 | 26,7 s | voz pronta |
 | qua 02/12 12h | ep08_pixel | Como a tela do celular faz 16 milhões de cores? | O amarelo da tela *não existe* | Já viu os pontinhos da tela com uma gota d'água? | não | 100 | 25,8 s | voz pronta |
-| qua 02/12 19h | ep09_aproximacao | | | | | | | a escrever |
+| qua 02/12 19h | ep09_aproximacao | Como o cartão de aproximação funciona sem bateria? | Teu cartão *não tem bateria* | Tu paga mais por aproximação ou inserindo o cartão? | não | 100 | 28,8 s | voz pronta |
 | qui 03/12 12h | ep10_bluetooth | | | | | | | a escrever |
 | qui 03/12 19h | ep11_qrcode | | | | | | | a escrever |
 | sex 04/12 12h | ep12_foto | | | | | | | a escrever |

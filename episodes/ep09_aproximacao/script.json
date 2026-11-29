@@ -1,0 +1,577 @@
+{
+  "$schema": "../../schema/episode.schema.json",
+  "episode_id": "ep09_aproximacao",
+  "title": "Como o cartão de aproximação funciona sem bateria",
+  "thumb_title": "Teu cartão *não tem bateria*",
+  "thumb": {
+    "scene": "sc04_inducao",
+    "at": 2.0,
+    "nibble": {
+      "mood": "excited"
+    }
+  },
+  "hook": {
+    "text": "Teu cartão *não tem bateria*",
+    "until": 2.8
+  },
+  "loop": true,
+  "outfit": "esd",
+  "scenes": [
+    {
+      "id": "sc01_hook",
+      "tone": "hook",
+      "environment": "bancada",
+      "layer": "camada 4 · você",
+      "narration": "Teu cartão de aproximação não tem bateria. || Então quem liga o chip dele?",
+      "hud_text": "Encostou, pagou",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": [
+        0.2,
+        1.48,
+        0.35
+      ],
+      "shots": [
+        {
+          "at": 2.8,
+          "camera": "face",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.72,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "think",
+        "mood": "confused"
+      },
+      "labels": [
+        {
+          "text": "SEM BATERIA",
+          "anchor": {
+            "obj": "cartao",
+            "local": [
+              -0.3,
+              0.05,
+              0.007
+            ]
+          },
+          "side": "left",
+          "at": 1.35,
+          "until": 2.8,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "maquininha",
+          "type": "card_reader",
+          "pos": [
+            0.3,
+            1.4,
+            0.1
+          ],
+          "rot": [
+            0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.95,
+          "field_at": 0.0,
+          "ui": [
+            {
+              "kind": "pos",
+              "status": "wait"
+            },
+            {
+              "kind": "pos",
+              "status": "reading",
+              "at": 0.6
+            },
+            {
+              "kind": "pos",
+              "status": "ok",
+              "at": 1.3
+            }
+          ]
+        },
+        {
+          "id": "cartao",
+          "type": "card",
+          "pos": [
+            0.0,
+            1.52,
+            0.78
+          ],
+          "rot": [
+            0.2,
+            -0.5,
+            0.15
+          ],
+          "scale": 0.5,
+          "keys": [
+            {
+              "t": 0,
+              "pos": [
+                0.0,
+                1.52,
+                0.78
+              ],
+              "rot": [
+                0.2,
+                -0.5,
+                0.15
+              ]
+            },
+            {
+              "t": 0.55,
+              "pos": [
+                0.12,
+                1.62,
+                0.47
+              ],
+              "rot": [
+                0.25,
+                -0.4,
+                0.08
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sc02_antena",
+      "tone": "explain",
+      "environment": "vazio",
+      "layer": "camada 3 · a antena",
+      "narration": "Dentro dele tem uma *antena*: um fio dando voltas na borda. || Mas sozinha ela não faz nada.",
+      "hud_text": "Antena escondida",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "focus": [
+        0.12,
+        1.5,
+        0
+      ],
+      "shots": [
+        {
+          "at": 3.9,
+          "camera": "closeup",
+          "blend": true
+        },
+        {
+          "at": 5.2,
+          "camera": "prop",
+          "focus": [
+            0.12,
+            1.5,
+            0
+          ]
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.8,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "point"
+      },
+      "labels": [
+        {
+          "text": "ANTENA",
+          "anchor": {
+            "obj": "cartao",
+            "local": [
+              0.42,
+              0.25,
+              0
+            ]
+          },
+          "side": "right",
+          "at": 1.0,
+          "lift": 0.05,
+          "until": 3.9
+        },
+        {
+          "text": "CHIP",
+          "anchor": {
+            "obj": "cartao",
+            "local": [
+              -0.3,
+              0.05,
+              0.007
+            ]
+          },
+          "side": "left",
+          "at": 2.7,
+          "lift": 0.05,
+          "until": 3.9
+        },
+        {
+          "text": "DESLIGADA",
+          "anchor": {
+            "obj": "cartao",
+            "local": [
+              0.0,
+              -0.2,
+              0.007
+            ]
+          },
+          "side": "right",
+          "at": 5.4,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "cartao",
+          "type": "card",
+          "cutaway": true,
+          "pos": [
+            0.12,
+            1.5,
+            0
+          ],
+          "rot": [
+            0.2,
+            -0.35,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "float_swing": 0.08
+        }
+      ]
+    },
+    {
+      "id": "sc03_campo",
+      "tone": "explain",
+      "environment": "bancada",
+      "layer": "camada 2 · o campo",
+      "narration": "Quem acorda ela é a *maquininha*: um campo que vai e volta *13 milhões de vezes por segundo*.",
+      "hud_text": "O campo da maquininha",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": [
+        0.2,
+        1.48,
+        0.35
+      ],
+      "shots": [
+        {
+          "at": 2.4,
+          "camera": "hero",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.62,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "shock",
+        "mood": "excited"
+      },
+      "overlays": [
+        {
+          "type": "counter",
+          "at": 3.3,
+          "dur": 1.2,
+          "from": 0,
+          "to": 13560000,
+          "label": "vezes por segundo",
+          "pos": [
+            0.35,
+            0.62
+          ]
+        }
+      ],
+      "objects": [
+        {
+          "id": "maquininha",
+          "type": "card_reader",
+          "pos": [
+            0.3,
+            1.4,
+            0.1
+          ],
+          "rot": [
+            0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.95,
+          "field_at": 1.4,
+          "ui": [
+            {
+              "kind": "pos",
+              "status": "wait"
+            }
+          ]
+        },
+        {
+          "id": "cartao",
+          "type": "card",
+          "cutaway": true,
+          "pos": [
+            0.0,
+            1.52,
+            0.78
+          ],
+          "rot": [
+            0.2,
+            -0.5,
+            0.15
+          ],
+          "scale": 0.5,
+          "keys": [
+            {
+              "t": 2.4,
+              "pos": [
+                0.0,
+                1.52,
+                0.78
+              ],
+              "rot": [
+                0.2,
+                -0.5,
+                0.15
+              ]
+            },
+            {
+              "t": 3.4,
+              "pos": [
+                0.1,
+                1.6,
+                0.5
+              ],
+              "rot": [
+                0.25,
+                -0.42,
+                0.1
+              ]
+            }
+          ],
+          "powered_at": 4.7
+        }
+      ]
+    },
+    {
+      "id": "sc04_inducao",
+      "tone": "explain",
+      "environment": "chip",
+      "layer": "camada 1 · a indução",
+      "narration": "Esse vaivém gera corrente na antena, e a corrente *liga o chip*.",
+      "hud_text": "Corrente na antena",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": [
+        0.12,
+        1.5,
+        0
+      ],
+      "nibble": {
+        "pos": [
+          -0.68,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "talk"
+      },
+      "labels": [
+        {
+          "text": "CORRENTE",
+          "anchor": {
+            "obj": "cartao",
+            "local": [
+              0.42,
+              0.25,
+              0
+            ]
+          },
+          "side": "right",
+          "at": 1.2,
+          "lift": 0.05
+        },
+        {
+          "text": "CHIP LIGADO",
+          "anchor": {
+            "obj": "cartao",
+            "local": [
+              -0.3,
+              0.05,
+              0.007
+            ]
+          },
+          "side": "left",
+          "at": 2.55,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "cartao",
+          "type": "card",
+          "cutaway": true,
+          "pos": [
+            0.12,
+            1.5,
+            0
+          ],
+          "rot": [
+            0.15,
+            -0.3,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "float_swing": 0.06,
+          "powered_at": 0.8
+        }
+      ]
+    },
+    {
+      "id": "sc05_payoff",
+      "tone": "payoff",
+      "environment": "bancada",
+      "layer": "camada 4 · de volta",
+      "narration": "Por isso não precisa de bateria. || Mas tem que *encostar*: longe, o campo não alcança.",
+      "hud_text": "Só de pertinho",
+      "camera": "hero",
+      "camera_move": "pull",
+      "shots": [
+        {
+          "at": 2.3,
+          "camera": "prop",
+          "focus": [
+            0.2,
+            1.48,
+            0.35
+          ],
+          "camera_move": "push",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.62,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "celebrate",
+        "mood": "happy"
+      },
+      "labels": [
+        {
+          "text": "ALCANCE: POUCOS CM",
+          "anchor": {
+            "obj": "maquininha",
+            "local": [
+              0.2,
+              0.26,
+              0.15
+            ]
+          },
+          "side": "right",
+          "at": 4.7,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "maquininha",
+          "type": "card_reader",
+          "pos": [
+            0.3,
+            1.4,
+            0.1
+          ],
+          "rot": [
+            0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.95,
+          "field_at": 0.0,
+          "ui": [
+            {
+              "kind": "pos",
+              "status": "ok"
+            },
+            {
+              "kind": "pos",
+              "status": "wait",
+              "at": 4.4
+            }
+          ]
+        },
+        {
+          "id": "cartao",
+          "type": "card",
+          "pos": [
+            0.0,
+            1.52,
+            0.78
+          ],
+          "rot": [
+            0.2,
+            -0.5,
+            0.15
+          ],
+          "scale": 0.5,
+          "keys": [
+            {
+              "t": 0,
+              "pos": [
+                0.12,
+                1.62,
+                0.47
+              ],
+              "rot": [
+                0.25,
+                -0.4,
+                0.08
+              ]
+            },
+            {
+              "t": 3.9,
+              "pos": [
+                0.12,
+                1.62,
+                0.47
+              ],
+              "rot": [
+                0.25,
+                -0.4,
+                0.08
+              ]
+            },
+            {
+              "t": 4.6,
+              "pos": [
+                -0.1,
+                1.45,
+                1.1
+              ],
+              "rot": [
+                0.15,
+                -0.6,
+                0.2
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
