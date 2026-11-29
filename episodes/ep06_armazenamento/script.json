@@ -1,0 +1,444 @@
+{
+  "$schema": "../../schema/episode.schema.json",
+  "episode_id": "ep06_armazenamento",
+  "title": "Por que o HD de 1 TB aparece com 931 GB",
+  "thumb_title": "Sumiram *69 GB* do teu HD",
+  "thumb": {
+    "scene": "sc01_hook",
+    "at": 4.2,
+    "nibble": {
+      "mood": "confused"
+    }
+  },
+  "hook": {
+    "text": "Cadê os *69 gigas* do teu HD?",
+    "until": 2.8
+  },
+  "loop": true,
+  "outfit": "esd",
+  "scenes": [
+    {
+      "id": "sc01_hook",
+      "tone": "hook",
+      "environment": "bancada",
+      "layer": "camada 4 · você",
+      "narration": "Teu HD de 1 tera aparece com *931 gigas*. || Sumiram 69. || Quem levou?",
+      "hud_text": "1 tera, 931 gigas",
+      "camera": {
+        "pos": [
+          0.3,
+          1.12,
+          3.3
+        ],
+        "target": [
+          0.2,
+          0.98,
+          -0.1
+        ],
+        "fov": 30
+      },
+      "camera_move": "push",
+      "shots": [
+        {
+          "at": 4.7,
+          "camera": "face",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.68,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "think",
+        "mood": "confused"
+      },
+      "labels": [
+        {
+          "text": "NA CAIXA",
+          "anchor": {
+            "obj": "hd",
+            "local": [
+              0.3,
+              0.25,
+              0.066
+            ]
+          },
+          "side": "right",
+          "at": 0.9,
+          "until": 3.5,
+          "lift": 0.05
+        }
+      ],
+      "overlays": [
+        {
+          "type": "counter",
+          "at": 3.6,
+          "dur": 0.8,
+          "from": 0,
+          "to": 69,
+          "label": "gigas sumidos",
+          "pos": [
+            0.5,
+            0.62
+          ]
+        }
+      ],
+      "objects": [
+        {
+          "id": "monitor",
+          "type": "monitor",
+          "pos": [
+            0.28,
+            0,
+            -0.55
+          ],
+          "rot": [
+            0,
+            -0.25,
+            0
+          ],
+          "scale": 1.45,
+          "ui": {
+            "kind": "drive",
+            "name": "HD externo (E:)",
+            "from": 931,
+            "to": 931,
+            "used": 0.06,
+            "bytes": "1.000.204.886.016",
+            "icon": false
+          }
+        },
+        {
+          "id": "hd",
+          "type": "external_hd",
+          "pos": [
+            0.42,
+            0.98,
+            0.5
+          ],
+          "rot": [
+            0.1,
+            -0.42,
+            -0.04
+          ],
+          "scale": 0.38,
+          "label": "1 TB",
+          "float": true,
+          "float_swing": 0.05
+        }
+      ]
+    },
+    {
+      "id": "sc02_caixa",
+      "tone": "explain",
+      "environment": "vazio",
+      "layer": "camada 3 · a caixa",
+      "narration": "Na caixa, *um giga* é um bilhão de bytes. || Guarda esse número.",
+      "hud_text": "Giga da caixa",
+      "camera": "hero",
+      "camera_move": "push",
+      "nibble": {
+        "pos": [
+          -0.55,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "point"
+      },
+      "overlays": [
+        {
+          "type": "counter",
+          "at": 0.9,
+          "dur": 1.0,
+          "from": 0,
+          "to": 1000000000,
+          "label": "bytes num giga da caixa",
+          "pos": [
+            0.62,
+            0.47
+          ],
+          "until": 3.6
+        }
+      ],
+      "objects": [
+        {
+          "id": "hd",
+          "type": "external_hd",
+          "pos": [
+            0.05,
+            1.75,
+            -0.1
+          ],
+          "rot": [
+            0.2,
+            -0.3,
+            0
+          ],
+          "scale": 0.85,
+          "label": "1 TB",
+          "float": true,
+          "float_swing": 0.08
+        }
+      ],
+      "shots": [
+        {
+          "at": 3.6,
+          "camera": "closeup",
+          "blend": true
+        }
+      ]
+    },
+    {
+      "id": "sc03_windows",
+      "tone": "explain",
+      "environment": "bancada",
+      "layer": "camada 2 · o Windows",
+      "narration": "Já o Windows conta de *1024 em 1024*: || o giga dele é *7% maior*.",
+      "hud_text": "Giga do Windows",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": [
+        0.3,
+        0.98,
+        -0.5
+      ],
+      "shots": [
+        {
+          "at": 3.5,
+          "camera": "hero",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.6,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "talk"
+      },
+      "labels": [
+        {
+          "text": "7% MAIOR",
+          "anchor": {
+            "obj": "monitor",
+            "local": [
+              0.3,
+              0.6,
+              0.03
+            ]
+          },
+          "side": "right",
+          "at": 4.5,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "monitor",
+          "type": "monitor",
+          "pos": [
+            0.28,
+            0,
+            -0.55
+          ],
+          "rot": [
+            0,
+            -0.25,
+            0
+          ],
+          "scale": 1.45,
+          "ui": [
+            {
+              "kind": "text",
+              "text": "1 giga no Windows\n1024 × 1024 × 1024",
+              "colors": [
+                "dim",
+                "text"
+              ],
+              "size": 0.075
+            },
+            {
+              "kind": "text",
+              "at": 2.1,
+              "text": "1 giga no Windows\n1.073.741.824 bytes",
+              "colors": [
+                "dim",
+                "amber"
+              ],
+              "size": 0.075
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sc04_conta",
+      "tone": "explain",
+      "environment": "chip",
+      "layer": "camada 1 · a conta",
+      "narration": "Mil bilhões de bytes, || em giga maior, || dão só *931*.",
+      "hud_text": "A conta",
+      "camera": "hero",
+      "camera_move": "push",
+      "nibble": {
+        "pos": [
+          -0.55,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "think"
+      },
+      "overlays": [
+        {
+          "type": "code",
+          "at": 0.3,
+          "text": "1.000.204.886.016\n÷ 1.073.741.824",
+          "char_time": 0.03,
+          "pos": [
+            0.58,
+            0.47
+          ]
+        },
+        {
+          "type": "counter",
+          "at": 3.1,
+          "dur": 0.6,
+          "from": 0,
+          "to": 931,
+          "label": "gigas no Windows",
+          "pos": [
+            0.58,
+            0.64
+          ]
+        }
+      ],
+      "objects": [
+        {
+          "id": "hd",
+          "type": "external_hd",
+          "pos": [
+            0.15,
+            1.95,
+            -0.3
+          ],
+          "rot": [
+            0.25,
+            -0.3,
+            0
+          ],
+          "scale": 0.6,
+          "label": "1 TB",
+          "float": true,
+          "float_swing": 0.08
+        }
+      ]
+    },
+    {
+      "id": "sc05_payoff",
+      "tone": "payoff",
+      "environment": "bancada",
+      "layer": "camada 4 · de volta",
+      "narration": "Ninguém levou nada: || os 69 gigas tão lá, || medidos com *outra régua*.",
+      "hud_text": "Outra régua",
+      "camera": "hero",
+      "camera_move": "pull",
+      "shots": [
+        {
+          "at": 2.4,
+          "camera": {
+            "pos": [
+              0.3,
+              1.12,
+              3.3
+            ],
+            "target": [
+              0.2,
+              0.98,
+              -0.1
+            ],
+            "fov": 30
+          },
+          "camera_move": "push",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.62,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "celebrate",
+        "mood": "happy"
+      },
+      "labels": [
+        {
+          "text": "OS MESMOS BYTES",
+          "anchor": {
+            "obj": "hd",
+            "local": [
+              0.3,
+              0.25,
+              0.066
+            ]
+          },
+          "side": "right",
+          "at": 3.0,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "monitor",
+          "type": "monitor",
+          "pos": [
+            0.28,
+            0,
+            -0.55
+          ],
+          "rot": [
+            0,
+            -0.25,
+            0
+          ],
+          "scale": 1.45,
+          "ui": {
+            "kind": "drive",
+            "name": "HD externo (E:)",
+            "from": 931,
+            "to": 931,
+            "used": 0.06,
+            "bytes": "1.000.204.886.016",
+            "icon": false
+          }
+        },
+        {
+          "id": "hd",
+          "type": "external_hd",
+          "pos": [
+            0.42,
+            0.98,
+            0.5
+          ],
+          "rot": [
+            0.1,
+            -0.42,
+            -0.04
+          ],
+          "scale": 0.38,
+          "label": "1 TB",
+          "float": true,
+          "float_swing": 0.05
+        }
+      ]
+    }
+  ]
+}
