@@ -22,7 +22,7 @@
       "tone": "hook",
       "environment": "bancada",
       "layer": "camada 4 · você",
-      "narration": "Tua tela faz 16 milhões de cores || *com três*. || Então cadê o amarelo?",
+      "narration": "Tua tela faz 16 milhões de cores *com três*. || Então cadê o amarelo?",
       "hud_text": "16 milhões, só 3",
       "camera": "prop",
       "camera_move": "push",
@@ -33,7 +33,7 @@
       ],
       "shots": [
         {
-          "at": 4.4,
+          "at": 4.2,
           "camera": "face",
           "blend": true
         }
@@ -61,7 +61,7 @@
           },
           "side": "right",
           "at": 3.5,
-          "until": 4.4,
+          "until": 4.2,
           "lift": 0.05
         }
       ],
@@ -98,13 +98,13 @@
       "tone": "explain",
       "environment": "vazio",
       "layer": "camada 3 · o pixel",
-      "narration": "Chega mais perto: || cada pontinho é *vermelho, verde ou azul*. || Nenhum é amarelo.",
+      "narration": "De perto, cada pontinho é *vermelho, verde ou azul*. || Nenhum é amarelo.",
       "hud_text": "Só três cores",
       "camera": "hero",
       "camera_move": "push",
       "shots": [
         {
-          "at": 4.6,
+          "at": 4.2,
           "camera": "closeup",
           "blend": true
         }
@@ -131,7 +131,7 @@
           },
           "side": "left",
           "at": 1.5,
-          "until": 4.5,
+          "until": 4.2,
           "lift": 0.04
         },
         {
@@ -146,7 +146,7 @@
           },
           "side": "left",
           "at": 2.0,
-          "until": 4.5,
+          "until": 4.2,
           "lift": 0.04
         },
         {
@@ -161,7 +161,7 @@
           },
           "side": "right",
           "at": 2.5,
-          "until": 4.5,
+          "until": 4.2,
           "lift": 0.04
         }
       ],
@@ -199,7 +199,7 @@
       "tone": "explain",
       "environment": "vazio",
       "layer": "camada 2 · a mistura",
-      "narration": "O amarelo é vermelho e verde *acesos juntos*. || O azul fica apagado.",
+      "narration": "O amarelo é vermelho e verde *acesos juntos*, com o azul apagado.",
       "hud_text": "Vermelho + verde",
       "camera": "hero",
       "camera_move": "push",
@@ -224,7 +224,7 @@
             ]
           },
           "side": "left",
-          "at": 3.6,
+          "at": 2.8,
           "lift": 0.05
         }
       ],
@@ -269,7 +269,7 @@
               "dur": 0.25
             },
             {
-              "at": 1.6,
+              "at": 1.45,
               "color": [
                 1,
                 1,
@@ -286,7 +286,7 @@
       "tone": "explain",
       "environment": "chip",
       "layer": "camada 1 · o brilho",
-      "narration": "Cada um tem 256 brilhos: || dá *16 milhões* de misturas.",
+      "narration": "Cada um tem duzentos e cinquenta e seis brilhos: dá *16 milhões* de misturas.",
       "hud_text": "256 × 256 × 256",
       "camera": "hero",
       "camera_move": "push",
@@ -311,11 +311,11 @@
             0.6,
             0.6
           ],
-          "until": 2.1
+          "until": 2.8
         },
         {
           "type": "code",
-          "at": 2.2,
+          "at": 2.9,
           "text": "256 × 256 × 256\n= 16.777.216",
           "char_time": 0.03,
           "pos": [
@@ -353,7 +353,7 @@
               "dur": 1.4
             },
             {
-              "at": 2.2,
+              "at": 2.9,
               "color": [
                 0.4,
                 0.9,
@@ -362,7 +362,7 @@
               "dur": 0.4
             },
             {
-              "at": 2.8,
+              "at": 3.4,
               "color": [
                 1,
                 0.5,
@@ -371,7 +371,7 @@
               "dur": 0.4
             },
             {
-              "at": 3.4,
+              "at": 3.9,
               "color": [
                 0.6,
                 0.2,
@@ -405,7 +405,7 @@
           "blend": true
         },
         {
-          "at": 4.0,
+          "at": 3.3,
           "camera": "face",
           "blend": true
         }
@@ -433,7 +433,7 @@
           },
           "side": "right",
           "at": 1.8,
-          "until": 3.9,
+          "until": 3.3,
           "lift": 0.05
         }
       ],

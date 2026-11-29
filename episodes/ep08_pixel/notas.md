@@ -94,6 +94,16 @@ Maior intervalo sem novidade: 2,9 s. Emenda: "...é teu olho. / Tua tela faz 16 
   2. o contador de "16 milhões" no gancho cobria a foto na tela → saiu (título e fala já dizem);
   3. a conta "vermelho + verde = amarelo" e o contador da cena 1 estavam na faixa da legenda → subiram.
 
+## Depois do `make voice`
+
+- Com o áudio real: **95/100** (29,3 s), ritmo 2,37 palavras/s e um trecho parado de 3,1 s. A voz arrastou nas
+  cenas 2 e 3 ("Chega mais perto:" levou 1,6 s; "O azul fica apagado." levou 3 s).
+- Enxuguei sem tirar ideia: "De perto, cada pontinho é…", a cena 3 virou uma frase só ("O amarelo é vermelho e
+  verde acesos juntos, com o azul apagado."), "256" foi por extenso e saíram pausas marcadas. Resultado:
+  **100/100** (25,8 s, 2,80 p/s).
+- Tempos da tela ajustados à fala real (verdes acendem no "e verde", "AZUL APAGADO" no "com o azul apagado", a
+  conta 256³ no "dá 16 milhões").
+
 ## Riscos
 
 - **Cenas 2 a 4 (6 a 21 s)** são todas subpixel: é o trecho mais longe do mundo da pessoa. O mergulho como zoom e
