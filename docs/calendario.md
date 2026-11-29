@@ -1,0 +1,23 @@
+# Calendário da semana 1 (29/11 a 06/12)
+
+Dois vídeos por dia, 12h e 19h. `Estado`: roteiro pronto → renderizado → publicado (o Lucas atualiza os dois
+últimos). `Teaser` existe pra comparar depois se o teaser ajuda ou atrapalha. `Nota` é a do `make retention`
+sem áudio; `Duração` é a estimada (a real sai depois do `make voice`).
+
+| Quando | Episódio | Título | Thumb | Comentário fixado | Teaser | Nota | Duração | Estado |
+|---|---|---|---|---|---|---|---|---|
+| dom 29/11 19h | ep03_gps | Como o GPS do celular funciona sem internet? | GPS *não manda nada* pro satélite | Você baixa o mapa antes de viajar? | não | 100 | ~29 s | roteiro pronto |
+| seg 30/11 12h | ep04_microondas | | | | | | | a escrever |
+| seg 30/11 19h | ep05_senha | | | | | | | a escrever |
+| ter 01/12 12h | ep06_armazenamento | | | | | | | a escrever |
+| ter 01/12 19h | ep07_controle | | | | | | | a escrever |
+| qua 02/12 12h | ep08_pixel | | | | | | | a escrever |
+| qua 02/12 19h | ep09_aproximacao | | | | | | | a escrever |
+| qui 03/12 12h | ep10_bluetooth | | | | | | | a escrever |
+| qui 03/12 19h | ep11_qrcode | | | | | | | a escrever |
+| sex 04/12 12h | ep12_foto | | | | | | | a escrever |
+| sex 04/12 19h | ep13_touch | | | | | | | a escrever |
+| sáb 05/12 12h | ep14_lixeira | | | | | | | a escrever |
+| sáb 05/12 19h | ep15_download | | | | | | | a escrever |
+| dom 06/12 12h | ep16_reiniciar | | | | | | | a escrever |
+| dom 06/12 19h | ep17_wifi | | | | | | | a escrever |
