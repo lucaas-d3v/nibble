@@ -10,7 +10,7 @@ sem áudio; `Duração` é a estimada (a real sai depois do `make voice`).
 | seg 30/11 12h | ep04_microondas | Por que o Wi-Fi trava quando o micro-ondas liga? | Teu micro-ondas é um *rádio de 1000 W* | Teu Wi-Fi já travou com o micro-ondas ligado? | não | 100 | ~30 s | roteiro pronto |
 | seg 30/11 19h | ep05_senha | Como o site confere tua senha sem saber ela? | O site *não sabe* tua senha | Algum site já te mandou tua senha por e-mail? | não | 100 | ~27 s | roteiro pronto |
 | ter 01/12 12h | ep06_armazenamento | Por que o HD de 1 TB aparece com 931 GB? | Sumiram *69 GB* do teu HD | Quanto aparece no teu HD ou pendrive? | não | 100 | ~27 s | roteiro pronto |
-| ter 01/12 19h | ep07_controle | | | | | | | a escrever |
+| ter 01/12 19h | ep07_controle | Por que o controle remoto aparece na câmera do celular? | Só a câmera vê *essa luz* | Apareceu a luz na tua câmera? | não | 100 | ~28 s | roteiro pronto |
 | qua 02/12 12h | ep08_pixel | | | | | | | a escrever |
 | qua 02/12 19h | ep09_aproximacao | | | | | | | a escrever |
 | qui 03/12 12h | ep10_bluetooth | | | | | | | a escrever |
