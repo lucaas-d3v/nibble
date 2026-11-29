@@ -627,7 +627,8 @@
                     "wave",
                     "external_hd",
                     "monitor",
-                    "remote"
+                    "remote",
+                    "subpixels"
                   ]
                 },
                 "pos": {

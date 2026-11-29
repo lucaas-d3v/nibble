@@ -893,6 +893,96 @@
           }
         }
       ]
+    },
+    {
+      "id": "23_subpixels",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto subpixels: diamante de celular, mostrando amarelo e azul.",
+      "hud_text": "subpixels",
+      "camera": "hero",
+      "camera_move": "push",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "subpixels",
+          "pos": [
+            0.05,
+            1.5,
+            0
+          ],
+          "scale": 1.7,
+          "cols": 8,
+          "rows": 11,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "steps": [
+            {
+              "at": 0.4,
+              "color": [
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "at": 1.2,
+              "color": [
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "split": {
+            "x": 0.55,
+            "color": [
+              0.1,
+              0.45,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "24_phone_photo",
+      "tone": "explain",
+      "environment": "bancada",
+      "narration": "E a tela de foto do celular, com cores puras.",
+      "hud_text": "phone (photo)",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "phone",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0,
+            -0.35,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "ui": {
+            "kind": "photo"
+          }
+        }
+      ]
     }
   ]
 }

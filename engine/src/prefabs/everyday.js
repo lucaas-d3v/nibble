@@ -452,6 +452,18 @@ function paintCamera(c, W, H, u, lt) {
   c.strokeStyle = '#d7dde5'; c.lineWidth = W * 0.01; c.beginPath(); c.arc(W * 0.81, sy, W * 0.05, 0.3, 2.6); c.stroke(); c.beginPath(); c.arc(W * 0.81, sy, W * 0.05, 3.4, 5.8); c.stroke();
 }
 
+// foto colorida (céu, sol amarelo, morros verdes, casinha vermelha): cores puras pra mostrar os subpixels
+function paintPhoto(c, W, H) {
+  const g = c.createLinearGradient(0, 0, 0, H * 0.7); g.addColorStop(0, '#1f6fe0'); g.addColorStop(1, '#58b4ff');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#fff36b'; c.beginPath(); c.arc(W * 0.5, H * 0.34, W * 0.2, 0, 7); c.fill();
+  c.fillStyle = '#ffe600'; c.beginPath(); c.arc(W * 0.5, H * 0.34, W * 0.16, 0, 7); c.fill();
+  c.fillStyle = '#2fbf3a'; c.beginPath(); c.moveTo(0, H * 0.66); c.quadraticCurveTo(W * 0.3, H * 0.52, W * 0.6, H * 0.64); c.quadraticCurveTo(W * 0.8, H * 0.7, W, H * 0.6); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+  c.fillStyle = '#1e8f2a'; c.beginPath(); c.moveTo(0, H * 0.8); c.quadraticCurveTo(W * 0.5, H * 0.68, W, H * 0.82); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+  c.fillStyle = '#e8342b'; c.fillRect(W * 0.62, H * 0.6, W * 0.18, H * 0.08);
+  c.beginPath(); c.moveTo(W * 0.6, H * 0.6); c.lineTo(W * 0.71, H * 0.54); c.lineTo(W * 0.82, H * 0.6); c.fill();
+}
+
 // espectro da luz: o que o olho vê, o que a câmera vê e onde fica o controle (infravermelho)
 function paintSpectrum(c, W, H, u, lt) {
   c.fillStyle = C.bg; c.fillRect(0, 0, W, H);
@@ -546,6 +558,7 @@ function paintVideo(c, W, H, u, v, lt) {
  *     { kind: 'video', buffering (rodinha de carregando), progress (0 a 1, onde parou), from, to, at, dur (andamento
  *       quando toca), label }
  *     { kind: 'spectrum', eye_at, cam_at, mark_at (colchete do olho, da câmera e marca do controle em 940 nm), title, eye, cam, mark }
+ *     { kind: 'photo' } (foto de cores puras: céu azul, sol amarelo no centro, morro verde, casinha vermelha)
  *     { kind: 'off' } (tela apagada)
  *   status: { time, signal (0..4; -1 = sem rede), wifi (0..3, 'off' ou ausente), airplane, bluetooth, battery }
  *   color: cor da traseira; brightness: intensidade da tela (padrão 1,1, abaixo do limiar do bloom).
@@ -622,6 +635,7 @@ export function phone(o) {
         case 'off': q = ''; break;
         case 'video': q = u.buffering ? `b${Math.floor(lt * 14)}` : `${Math.round(v * 300)}`; break;
         case 'spectrum': q = `${lt >= (u.eye_at ?? 0)}${lt >= (u.cam_at ?? 1e9)}${lt >= (u.mark_at ?? 1e9)}`; break;
+        case 'photo': q = ''; break;
         default: q = `${Math.floor(v)}`;
       }
       scr.draw(`${k}|${kind}|${q}`, (c, w, h) => {
@@ -635,9 +649,10 @@ export function phone(o) {
         else if (kind === 'camera') paintCamera(c, w, h, u, lt);
         else if (kind === 'video') paintVideo(c, w, h, u, v, lt);
         else if (kind === 'spectrum') paintSpectrum(c, w, h, u, lt);
+        else if (kind === 'photo') paintPhoto(c, w, h);
         else paintText(c, w, h, u, lt);
         // a barra de status vai por cima de tudo (o mapa ocupa a tela inteira)
-        if (kind === 'map' || kind === 'video') { const gr = c.createLinearGradient(0, 0, 0, h * 0.06); gr.addColorStop(0, 'rgba(5,8,13,0.95)'); gr.addColorStop(1, 'rgba(5,8,13,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h * 0.06); }
+        if (kind === 'map' || kind === 'video' || kind === 'photo') { const gr = c.createLinearGradient(0, 0, 0, h * 0.06); gr.addColorStop(0, 'rgba(5,8,13,0.95)'); gr.addColorStop(1, 'rgba(5,8,13,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h * 0.06); }
         statusBar(c, w, h, st);
       });
     },
@@ -1118,6 +1133,77 @@ export function remote(o) {
       const on = o.ir_at !== undefined && lt >= o.ir_at && lt < o.ir_at + (o.ir_dur ?? 1.2);
       // o código é uma rajada: liga e desliga em blocos (o olho da câmera junta e vê piscando)
       irMat.emissiveIntensity = on && hash(Math.floor(lt * 16)) > 0.35 ? 6 : 0;
+    },
+  };
+}
+
+// ---------------------------------------------------------------- subpixels
+
+/**
+ * Subpixels de tela vistos de muito perto (o que aparece com lupa ou câmera macro).
+ * Onde aparece: ep08_pixel, plano hero/prop, ocupando o quadro depois do zoom no celular.
+ * Identidade: fundo preto com pontinhos de luz vermelhos, verdes e azuis em grade. Layout 'diamond' (OLED de celular:
+ *   verdes pequenos em grade, vermelhos e azuis maiores alternando) ou 'stripe' (LCD: três tirinhas por pixel).
+ * Medidas: a grade toda mede 1 no maior lado; centro na origem, virada pra +z.
+ * Campos: layout ('diamond' | 'stripe'), cols, rows, color ([r, g, b] de 0 a 1, a cor mostrada), to, at, dur (anima
+ *   até outra cor), split ({ x: fração das colunas a partir da qual vale a outra cor, color }), off (brilho do
+ *   subpixel apagado, padrão 0,05, pra ver que ele existe), steps ([{ at, color, dur }] em sequência), peak (brilho do
+ *   aceso, padrão 1,35).
+ * Âncoras: o subpixel (i, j) de cada cor fica em ((i + 0,5) / cols − 0,5, 0,5 − (j + 0,5) / rows) × tamanho; o
+ *   centro da grade é [0, 0, 0].
+ */
+export function subpixels(o) {
+  const cols = o.cols ?? 10, rows = o.rows ?? 14, layout = o.layout ?? 'diamond';
+  const p = 1 / Math.max(cols, rows), w = cols * p, h = rows * p;
+  const root = new THREE.Group();
+  root.add(mesh(new THREE.PlaneGeometry(w + p, h + p), new THREE.MeshStandardMaterial({ color: 0x07080b, roughness: 0.5 }), { pos: [0, 0, -0.004], shadow: false }));
+  const geoDot = (r) => new THREE.CircleGeometry(r, 28);
+  const geoDiamond = (r) => { const sh = roundedRect(r * 1.5, r * 1.5, r * 0.4); const g = new THREE.ShapeGeometry(sh, 6); g.rotateZ(Math.PI / 4); return g; };
+  const geoStripe = () => { const g = new THREE.ShapeGeometry(roundedRect(p * 0.26, p * 0.82, p * 0.08), 6); return g; };
+  const groups = { r: [], g: [], b: [] };
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const x = (i + 0.5) * p - w / 2, y = h / 2 - (j + 0.5) * p;
+    if (layout === 'stripe') { groups.r.push([x - p * 0.31, y, i]); groups.g.push([x, y, i]); groups.b.push([x + p * 0.31, y, i]); }
+    else {
+      groups.g.push([x + p * 0.25, y - p * 0.25, i]);
+      ((i + j) % 2 ? groups.b : groups.r).push([x - p * 0.25, y + p * 0.25, i]);
+    }
+  }
+  const base = { r: new THREE.Color(1, 0.04, 0.03), g: new THREE.Color(0.06, 1, 0.1), b: new THREE.Color(0.1, 0.22, 1) };
+  const ims = {};
+  for (const k of ['r', 'g', 'b']) {
+    const geo = layout === 'stripe' ? geoStripe() : k === 'g' ? geoDot(p * 0.17) : geoDiamond(p * 0.26);
+    const im = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: true }), groups[k].length);
+    const d = new THREE.Object3D();
+    groups[k].forEach(([x, y], n) => { d.position.set(x, y, 0); d.updateMatrix(); im.setMatrixAt(n, d.matrix); im.setColorAt(n, base[k]); });
+    im.instanceMatrix.needsUpdate = true; im.castShadow = false; im.userData.noProbe = true;
+    root.add(im); ims[k] = im;
+  }
+  const c0 = o.color ?? [1, 1, 0], c1 = o.to ?? c0, off = o.off ?? 0.05, tmp = new THREE.Color();
+  let last = '';
+  return {
+    root,
+    update(lt) {
+      const k = smooth((lt - (o.at ?? 0)) / Math.max(1e-3, o.dur ?? 1));
+      let cur = [0, 1, 2].map((n) => c0[n] + (c1[n] - c0[n]) * k);
+      // steps: [{ at, color, dur }] em sequência (apagado → vermelho → amarelo...)
+      for (const st of o.steps ?? []) {
+        if (lt < st.at) break;
+        const u = smooth((lt - st.at) / Math.max(1e-3, st.dur ?? 0.3)), prev = cur;
+        cur = [0, 1, 2].map((n) => prev[n] + (st.color[n] - prev[n]) * u);
+      }
+      const sp = o.split, alt = sp?.color ?? cur;
+      const key = cur.map((x) => Math.round(x * 64)).join() + (sp ? `|${sp.x}` : '');
+      if (key === last) return; last = key;
+      ['r', 'g', 'b'].forEach((ch, n) => {
+        groups[ch].forEach(([, , i], m) => {
+          const v = sp && i / cols >= sp.x ? alt[n] : cur[n];
+          // aceso brilha acima do limiar do bloom (ponto pequeno pode); apagado fica um fantasma escuro
+          const lvl = off + ((o.peak ?? 1.35) - off) * v;
+          ims[ch].setColorAt(m, tmp.copy(base[ch]).multiplyScalar(lvl));
+        });
+        ims[ch].instanceColor.needsUpdate = true;
+      });
     },
   };
 }
