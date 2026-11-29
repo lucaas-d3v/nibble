@@ -38,7 +38,7 @@
           "blend": true
         },
         {
-          "at": 3.9,
+          "at": 2.95,
           "camera": "prop",
           "focus": "celular",
           "camera_move": "push"
@@ -67,7 +67,7 @@
           },
           "side": "right",
           "at": 1.5,
-          "until": 3.8,
+          "until": 2.9,
           "lift": 0.05
         }
       ],
@@ -100,7 +100,7 @@
             "at": 0,
             "dur": 1.4,
             "result": "error",
-            "result_at": 4.35
+            "result_at": 3.35
           }
         }
       ]
@@ -117,12 +117,12 @@
       "focus": "celular",
       "shots": [
         {
-          "at": 2.9,
+          "at": 2.1,
           "camera": "closeup",
           "blend": false
         },
         {
-          "at": 3.8,
+          "at": 2.75,
           "camera": "prop",
           "focus": "celular"
         }
@@ -148,8 +148,8 @@
             ]
           },
           "side": "right",
-          "at": 2.0,
-          "until": 2.8,
+          "at": 1.4,
+          "until": 2.1,
           "lift": 0.04
         },
         {
@@ -163,7 +163,7 @@
             ]
           },
           "side": "right",
-          "at": 4.0,
+          "at": 3.0,
           "lift": 0.04
         }
       ],
@@ -197,14 +197,14 @@
             },
             {
               "kind": "text",
-              "at": 1.6,
+              "at": 1.1,
               "text": "9f2c 8a1e\n77b0 c3d4\n51e6 0b9f",
               "color": "amber",
               "size": 0.12
             },
             {
               "kind": "text",
-              "at": 3.0,
+              "at": 2.75,
               "text": "site ruim\nguarda:\ngato123",
               "colors": [
                 "dim",
@@ -225,7 +225,7 @@
             0.5
           ],
           "count": 120,
-          "start_at": 1.55,
+          "start_at": 1.05,
           "speed": 1.4,
           "spread": 0.8,
           "floor": -0.6,
@@ -238,19 +238,19 @@
       "tone": "explain",
       "environment": "vazio",
       "layer": "camada 2 · a conferência",
-      "narration": "Pra conferir, ele mói o que você digitou. || Não bateu? || *Errou*.",
+      "narration": "Pra conferir, ele mói o que você digitou. Não bateu? || *Errou*.",
       "hud_text": "Mói e compara",
       "camera": "prop",
       "camera_move": "push",
       "focus": "celular",
       "shots": [
         {
-          "at": 3.1,
+          "at": 2.6,
           "camera": "closeup",
           "blend": true
         },
         {
-          "at": 4.3,
+          "at": 3.95,
           "camera": "prop",
           "focus": "celular"
         }
@@ -276,7 +276,7 @@
             ]
           },
           "side": "right",
-          "at": 4.6,
+          "at": 4.2,
           "lift": 0.04
         }
       ],
@@ -324,7 +324,7 @@
                 "text"
               ],
               "size": 0.1,
-              "at": 1.5
+              "at": 1.2
             },
             {
               "kind": "text",
@@ -336,7 +336,7 @@
                 "red"
               ],
               "size": 0.1,
-              "at": 4.45
+              "at": 4.05
             }
           ]
         },
@@ -350,7 +350,7 @@
             0.5
           ],
           "count": 80,
-          "start_at": 1.4,
+          "start_at": 1.1,
           "speed": 1.2,
           "spread": 0.7,
           "floor": -0.6,
@@ -363,7 +363,7 @@
       "tone": "explain",
       "environment": "chip",
       "layer": "camada 1 · o sal",
-      "narration": "E joga *sal* antes: || um tempero diferente pra cada pessoa.",
+      "narration": "E joga *sal* antes: um tempero diferente pra cada pessoa.",
       "hud_text": "Sal na senha",
       "camera": "prop",
       "camera_move": "push",
@@ -404,7 +404,7 @@
             ]
           },
           "side": "left",
-          "at": 2.5,
+          "at": 2.9,
           "lift": 0.05
         }
       ],
@@ -451,7 +451,7 @@
                 "cyan"
               ],
               "size": 0.09,
-              "at": 2.0
+              "at": 1.8
             }
           ]
         },
@@ -493,7 +493,7 @@
           "blend": true
         },
         {
-          "at": 5.9,
+          "at": 5.2,
           "camera": "face",
           "blend": true
         }
@@ -520,9 +520,9 @@
             ]
           },
           "side": "right",
-          "at": 5.0,
+          "at": 4.2,
           "lift": 0.05,
-          "until": 5.9
+          "until": 5.2
         }
       ],
       "objects": [

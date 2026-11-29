@@ -102,6 +102,15 @@ Maior intervalo sem novidade: 2,4 s. Emenda: "...Foge. / O site não sabe tua se
      desloca um pouco pra direita;
   4. o close da cena 2 vinha numa mistura de câmera borrada → virou corte seco.
 
+## Depois do `make voice`
+
+- Com o áudio real: **96/100** (26,6 s), ritmo 2,64 palavras/s. As cenas 3 e 4 tinham pausas marcadas demais (a 4
+  ficou com 1,4 s de silêncio depois de "antes:").
+- Tirei a pausa marcada depois de "antes:" (cena 4) e depois de "digitou." (cena 3), mantendo a do "Não bateu? …
+  Errou.": **100/100** (25,5 s, 2,72 p/s).
+- Tempos da tela ajustados à fala real (senha errada no "errou", senha moída no "moída", close no "Mas tem site",
+  vermelho no "Errou", etiqueta no "não mói", rosto no "Foge").
+
 ## Riscos
 
 - **"Moída"** é a aposta: se a pessoa entende "triturada que não volta", o resto anda sozinho. Se não, a cena 3
