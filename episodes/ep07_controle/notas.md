@@ -94,6 +94,13 @@ Maior intervalo sem novidade: 2,8 s. Emenda: "...Troca a pilha. / Teu controle p
   4. etiqueta "NÚMERO 8" cobrindo o texto da TV → saiu (a TV já diz);
   5. sem plano geral na cena 3, pra tela do celular continuar legível.
 
+## Depois do `make voice`
+
+- Com o áudio real: **100/100** de primeira (26,7 s, 2,75 palavras/s).
+- Tempos da tela ajustados à fala real (rosto no "Por que teu olho não?", marca do controle no "infravermelho",
+  controle e TV no "E ele tá falando com a TV", câmera da frente no "Na câmera da frente", TV recebendo no "cada
+  botão", "PILHA FRACA" no "Troca a pilha").
+
 ## Riscos
 
 - **Quem tem celular com filtro forte nas duas câmeras** vai testar e não ver nada. O "costuma" e a "câmera da

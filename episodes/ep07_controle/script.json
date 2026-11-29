@@ -28,7 +28,7 @@
       "camera_move": "push",
       "shots": [
         {
-          "at": 3.8,
+          "at": 3.2,
           "camera": "face",
           "blend": true
         }
@@ -56,7 +56,7 @@
           },
           "side": "right",
           "at": 1.6,
-          "until": 4.1,
+          "until": 3.2,
           "lift": 0.05
         },
         {
@@ -70,8 +70,8 @@
             ]
           },
           "side": "left",
-          "at": 3.0,
-          "until": 4.1,
+          "at": 2.4,
+          "until": 3.2,
           "lift": 0.06
         }
       ],
@@ -142,7 +142,7 @@
       "focus": "celular",
       "shots": [
         {
-          "at": 4.4,
+          "at": 3.9,
           "camera": "hero",
           "blend": true
         }
@@ -182,7 +182,7 @@
           "ui": {
             "kind": "spectrum",
             "eye_at": 0.3,
-            "mark_at": 2.9
+            "mark_at": 2.5
           }
         },
         {
@@ -200,8 +200,8 @@
           ],
           "scale": 0.6,
           "float": true,
-          "appear_at": 4.4,
-          "ir_at": 4.6,
+          "appear_at": 3.9,
+          "ir_at": 4.1,
           "ir_dur": 3.0
         },
         {
@@ -218,14 +218,14 @@
             0
           ],
           "scale": 0.62,
-          "appear_at": 4.6,
+          "appear_at": 4.1,
           "ui": [
             {
               "kind": "off"
             },
             {
               "kind": "text",
-              "at": 5.3,
+              "at": 4.8,
               "text": "canal 7",
               "size": 0.16,
               "color": "text"
@@ -265,7 +265,7 @@
             ]
           },
           "side": "right",
-          "at": 3.9,
+          "at": 3.5,
           "lift": 0.05
         }
       ],
@@ -301,8 +301,8 @@
             {
               "kind": "camera",
               "subject": "remote",
-              "at": 3.4,
-              "ir_at": 3.4,
+              "at": 3.1,
+              "ir_at": 3.1,
               "ir_dur": 3.0
             }
           ]
@@ -387,7 +387,7 @@
             },
             {
               "kind": "text",
-              "at": 2.1,
+              "at": 1.9,
               "text": "recebi: 00001000\n ",
               "colors": [
                 "cyan",
@@ -447,7 +447,7 @@
             ]
           },
           "side": "left",
-          "at": 3.1,
+          "at": 2.9,
           "lift": 0.06
         }
       ],
