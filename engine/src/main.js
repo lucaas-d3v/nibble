@@ -153,7 +153,7 @@ function updateWorld(t) {
   const dur = real.end - real.start;
   const ep = state.episode, last = state.scenes[state.scenes.length - 1];
   const tr = entry.teaser
-    ? { trIn: ep.loop ? 'whip' : 'cut', trOut: 'whip', dirIn: last.dirOut, dirOut: 1, tIn: entry.start, tOut: entry.end }
+    ? { trIn: 'cut', trOut: 'whip', dirIn: last.dirOut, dirOut: 1, tIn: entry.start, tOut: entry.end } // quadro 0 parado (ver resolveTransitions)
     : { trIn: sc.trIn, trOut: sc.trOut, dirIn: si === 0 && ep.teaser ? 1 : sc.dirIn, dirOut: sc.dirOut };
   if (i !== state.current) {
     state.scenes.forEach((s, j) => { s.group.visible = j === si; });
