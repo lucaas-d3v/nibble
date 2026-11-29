@@ -118,6 +118,16 @@ Maior intervalo sem novidade: 2,0 s. Emenda: "...Por isso funciona sem internet.
      e o plano geral virou um close do Nibble no re-gancho;
   5. troca de tela sincronizada com a ênfase ("atrasada", "relógio do celular").
 
+## Depois do `make voice`
+
+- Com o áudio real: **96/100** (27,7 s), ritmo 2,69 palavras/s, logo abaixo do mínimo de 2,7. A cena 3 era a mais
+  lenta (2,36 p/s: "300 quilômetros" falado por extenso e duas pausas marcadas).
+- Tirei as duas pausas marcadas da cena 3 (o ponto final e os dois-pontos já dão o respiro da voz), sem acelerar a
+  voz: **100/100** (27,3 s, 2,72 p/s).
+- Tempos da tela ajustados à fala real: rosto do Nibble na pergunta (3,45 s), anéis de sinal no "gritam a hora"
+  (2,2 s da cena 2), a hora atrasada aparece no "atrasada" (0,75 s da cena 3), close do Nibble no "e o atraso diz
+  onde você tá" (1,75 s), relógio verde no "relógio do celular" (2,75 s da cena 4).
+
 ## Riscos
 
 - **Cena 3 (12 a 19 s)** é a mais abstrata (atraso → distância). Tem o celular o tempo todo e o Nibble falando
