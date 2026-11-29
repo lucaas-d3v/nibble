@@ -107,6 +107,12 @@ Maior intervalo sem novidade: 2,5 s. Emenda: "...Menos no Wi-Fi de cinco gigaher
   5. a janela do forno mostrava a parede do próprio corpo (o corpo era uma caixa sólida) → carcaça oca, e o
      interior aceso aparece pela grade.
 
+## Depois do `make voice`
+
+- Com o áudio real: **100/100** de primeira (27,2 s, 2,82 palavras/s).
+- Tempos da tela ajustados à fala real: close no "Mas um Wi-Fi escapa" (4,85 s da cena 2), onda dentro do forno no
+  "menor que a onda" (1,1 s da cena 3), plano geral no "Os mil watts" (2,6 s), "SINAL ABAFADO" no "abafa" (1,9 s da cena 4).
+
 ## Riscos
 
 - **"Rádio de 1000 watts"** pode soar estranho pra quem acha que rádio é o aparelho de ouvir música. É a aposta
