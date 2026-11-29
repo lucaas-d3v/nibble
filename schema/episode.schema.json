@@ -618,7 +618,8 @@
                     "gate",
                     "mem_cells",
                     "packet",
-                    "terminal"
+                    "terminal",
+                    "phone"
                   ]
                 },
                 "pos": {

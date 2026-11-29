@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Valida um roteiro antes de gastar tempo de render.
-import { ANIMS, MOODS, LOOKS, MOVES, TRANSITIONS, OUTFITS, CAMERAS, ENVIRONMENTS, TONES, PREFABS, PARTICLE_KINDS, LIMITS } from '../shared/catalog.js';
+import { ANIMS, MOODS, LOOKS, MOVES, TRANSITIONS, OUTFITS, CAMERAS, ENVIRONMENTS, TONES, PREFABS, PARTICLE_KINDS, PHONE_UI, LIMITS } from '../shared/catalog.js';
 import { buildTimeline } from '../shared/timeline.js';
 import { resolveEpisode, loadEpisode, parseArgs } from './common.mjs';
 
@@ -50,6 +50,7 @@ export function validate(ep) {
       if (!o.id) err(ow, 'falta id'); else if (objIds.has(o.id)) err(ow, 'id repetido na cena'); else objIds.add(o.id);
       oneOf(ow, 'type', o.type, PREFABS);
       if (o.type === 'particles') oneOf(ow, 'kind', o.kind, PARTICLE_KINDS);
+      if (o.type === 'phone') for (const u of [o.ui ?? []].flat()) oneOf(ow, 'ui.kind', u.kind ?? 'text', PHONE_UI);
       const x = o.pos?.[0];
       if (x !== undefined && o.type !== 'particles' && (x < LIMITS.xMin || x > LIMITS.xMax)) warns.push(`${ow}: pos[0]=${x} pode sair do quadro vertical`);
     }

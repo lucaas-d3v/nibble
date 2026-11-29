@@ -298,6 +298,181 @@
           "type_at": 0.3
         }
       ]
+    },
+    {
+      "id": "10_phone",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto celular: mapa, bateria, senha, armazenamento, câmera, código, download e texto.",
+      "hud_text": "phone",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "phone",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0,
+            -0.35,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "float_swing": 0.12,
+          "ui": [
+            {
+              "kind": "map",
+              "from": 0.05,
+              "to": 0.4,
+              "at": 0.1,
+              "dur": 0.55,
+              "card": "200 m",
+              "banner": "SEM INTERNET",
+              "status": {
+                "signal": -1
+              }
+            },
+            {
+              "kind": "battery",
+              "from": 15,
+              "to": 80,
+              "at": 0.7,
+              "dur": 0.55,
+              "charging": true
+            },
+            {
+              "kind": "login",
+              "from": 0,
+              "to": 8,
+              "at": 1.4,
+              "dur": 0.5
+            },
+            {
+              "kind": "storage",
+              "from": 0,
+              "to": 119,
+              "at": 2.1,
+              "dur": 0.5,
+              "caption": "de 128 GB"
+            },
+            {
+              "kind": "camera",
+              "at": 2.8,
+              "press_at": 3.1
+            },
+            {
+              "kind": "qr",
+              "at": 3.5,
+              "torn": 0.2,
+              "ok_at": 3.95
+            },
+            {
+              "kind": "download",
+              "from": 0,
+              "to": 99,
+              "at": 4.2,
+              "dur": 0.5,
+              "file": "jogo.zip",
+              "sub": "2 min restantes"
+            },
+            {
+              "kind": "text",
+              "at": 4.9,
+              "text": "Camada\nZero",
+              "size": 0.15,
+              "colors": [
+                "text",
+                "amber"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "11_phone_costas",
+      "tone": "explain",
+      "environment": "bancada",
+      "narration": "Este é o celular de costas, com a ilha de câmera.",
+      "hud_text": "phone (costas)",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "phone",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0.15,
+            2.7,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "float_swing": 0.12,
+          "ui": {
+            "kind": "off"
+          }
+        }
+      ]
+    },
+    {
+      "id": "12_phone_mesa",
+      "tone": "explain",
+      "environment": "bancada",
+      "narration": "E o celular em tamanho de verdade, ao lado do Nibble.",
+      "hud_text": "phone (escala real)",
+      "camera": "hero",
+      "camera_move": "static",
+      "nibble": {
+        "pos": [
+          -0.45,
+          0,
+          0.7
+        ],
+        "rotY": 0.55,
+        "anim": "point"
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "phone",
+          "pos": [
+            0.12,
+            0.27,
+            0.75
+          ],
+          "rot": [
+            -0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.55,
+          "ui": {
+            "kind": "battery",
+            "from": 15,
+            "to": 80,
+            "at": 0.4,
+            "dur": 1.6,
+            "charging": true
+          }
+        }
+      ]
     }
   ]
 }

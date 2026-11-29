@@ -1,0 +1,555 @@
+import * as THREE from 'three';
+import { PALETTE, mesh, glow, smooth, clamp01, hash } from '../util.js';
+import { surfaceMaps } from '../sim/gen.js';
+
+// Objetos do dia a dia: o que a pessoa reconhece no quadro 0 (celular, roteador, controle...).
+// Cada um com a ficha no topo, como pede a skill objetos-3d.
+
+// ---------------------------------------------------------------- formas
+
+function roundedRect(w, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  r = Math.min(r, w / 2, h / 2);
+  s.moveTo(x + r, y);
+  s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+
+/** Placa w × h × d centrada na origem, cantos de raio r, aresta chanfrada de b. Frente em +z. */
+export function slab(w, h, d, r, b = Math.min(d * 0.3, r * 0.5), curve = 14) {
+  const g = new THREE.ExtrudeGeometry(roundedRect(w - 2 * b, h - 2 * b, Math.max(1e-3, r - b)), {
+    depth: Math.max(1e-4, d - 2 * b), bevelEnabled: true, bevelThickness: b, bevelSize: b,
+    bevelSegments: 5, curveSegments: curve,
+  });
+  g.translate(0, 0, -(d - 2 * b) / 2);
+  return g; // sem computeVertexNormals: a geometria não é indexada e as normais virariam facetadas
+}
+
+/** Plano com cantos arredondados e UV de 0 a 1 (o canvas inteiro cabe nele, sem esticar). */
+function roundedPlane(w, h, r, curve = 16) {
+  const g = new THREE.ShapeGeometry(roundedRect(w, h, r), curve);
+  const p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / w + 0.5, p.getY(i) / h + 0.5);
+  uv.needsUpdate = true;
+  return g;
+}
+
+/** Canvas que só redesenha quando a chave muda (a chave tem que ser quantizada). */
+function canvasScreen(px, aspect) {
+  const cv = document.createElement('canvas'); cv.width = px; cv.height = Math.round(px * aspect);
+  const ctx = cv.getContext('2d');
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  let last = null;
+  return {
+    tex, W: cv.width, H: cv.height,
+    draw(key, paint) { if (key === last) return; last = key; paint(ctx, cv.width, cv.height); tex.needsUpdate = true; },
+  };
+}
+
+// valor animado: número fixo ou { from, to, at, dur }
+const anim = (x, lt, def) => {
+  if (x === undefined || x === null) return def;
+  if (typeof x === 'number') return x;
+  return (x.from ?? 0) + ((x.to ?? 0) - (x.from ?? 0)) * smooth((lt - (x.at ?? 0)) / Math.max(1e-3, x.dur ?? 1));
+};
+
+// ---------------------------------------------------------------- desenho da tela
+
+const C = {
+  bg: '#05080d', text: '#f1f5f9', dim: '#8d9aac', faint: '#3a4658', card: '#101824', field: '#0c131d', edge: '#26344a',
+  cyan: '#38d6ff', amber: '#ffb020', red: '#ff6b5f', green: '#4ade80',
+};
+const FONT = (w, px) => `${w} ${Math.round(px)}px "Space Grotesk", sans-serif`;
+
+function rr(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath();
+  c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+
+function cross(c, x, y, s, color, lw) {
+  c.strokeStyle = color; c.lineWidth = lw; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x - s, y - s); c.lineTo(x + s, y + s); c.moveTo(x + s, y - s); c.lineTo(x - s, y + s); c.stroke();
+}
+
+/** Ícone de Wi-Fi: leque de 3 arcos; level = quantos acesos (0..3); off = riscado. */
+function wifiIcon(c, x, y, s, level, { off = false, on = C.text, dimC = C.faint } = {}) {
+  c.lineCap = 'round';
+  for (let k = 0; k < 3; k++) {
+    c.strokeStyle = !off && k < level ? on : dimC; c.lineWidth = s * 0.16;
+    c.beginPath(); c.arc(x, y, s * (0.32 + k * 0.33), -Math.PI * 0.75, -Math.PI * 0.25); c.stroke();
+  }
+  c.fillStyle = !off && level > 0 ? on : dimC; c.beginPath(); c.arc(x, y - s * 0.04, s * 0.12, 0, 7); c.fill();
+  if (off) { c.strokeStyle = C.red; c.lineWidth = s * 0.14; c.beginPath(); c.moveTo(x - s * 0.95, y - s * 1.15); c.lineTo(x + s * 0.95, y + s * 0.15); c.stroke(); }
+}
+
+/** Barra de status: hora, câmera frontal (furo) e ícones. st: { time, signal (-1 = sem rede), wifi, airplane, bluetooth, battery } */
+function statusBar(c, W, H, st = {}) {
+  const y = H * 0.028, s = W * 0.045;
+  c.fillStyle = C.text; c.font = FONT(600, W * 0.05); c.textBaseline = 'middle'; c.textAlign = 'left';
+  c.fillText(st.time ?? '19:00', W * 0.08, y);
+  // câmera frontal no meio da tela (é ela que diz "celular" de frente)
+  c.fillStyle = '#000'; c.beginPath(); c.arc(W / 2, y, W * 0.026, 0, 7); c.fill();
+  c.strokeStyle = '#1b222c'; c.lineWidth = W * 0.005; c.beginPath(); c.arc(W / 2, y, W * 0.026, 0, 7); c.stroke();
+  c.fillStyle = '#26303d'; c.beginPath(); c.arc(W / 2 + W * 0.008, y - W * 0.008, W * 0.006, 0, 7); c.fill();
+  // da direita pra esquerda: bateria, Wi-Fi, sinal, avião, bluetooth
+  let x = W * 0.92;
+  const bat = st.battery ?? 82, bw = s * 1.5, bh = s * 0.75;
+  c.strokeStyle = C.text; c.lineWidth = W * 0.005; rr(c, x - bw, y - bh / 2, bw, bh, bh * 0.25); c.stroke();
+  c.fillStyle = C.text; c.fillRect(x + W * 0.003, y - bh * 0.18, W * 0.006, bh * 0.36);
+  c.fillStyle = bat <= 15 ? C.red : C.text; rr(c, x - bw + W * 0.007, y - bh / 2 + W * 0.007, (bw - W * 0.014) * clamp01(bat / 100), bh - W * 0.014, bh * 0.12); c.fill();
+  x -= bw + s * 0.55;
+  if (st.wifi !== undefined && st.wifi !== null && st.wifi !== false) {
+    wifiIcon(c, x - s * 0.5, y + s * 0.42, s * 0.62, st.wifi === 'off' ? 0 : st.wifi, { off: st.wifi === 'off' });
+    x -= s * 1.35;
+  }
+  if (!st.airplane) {
+    const lv = st.signal ?? 4;
+    for (let k = 0; k < 4; k++) {
+      const bh2 = s * (0.3 + k * 0.23);
+      c.fillStyle = lv >= 0 && k < lv ? C.text : C.faint;
+      rr(c, x - s * 1.1 + k * s * 0.3, y + s * 0.38 - bh2, s * 0.2, bh2, s * 0.05); c.fill();
+    }
+    if (lv < 0) cross(c, x - s * 0.06, y + s * 0.16, s * 0.2, C.red, W * 0.007);
+    x -= s * 1.5;
+  } else {
+    // avião: fuselagem, asas e cauda
+    c.fillStyle = C.text; c.save(); c.translate(x - s * 0.5, y); c.rotate(Math.PI / 4);
+    rr(c, -s * 0.09, -s * 0.5, s * 0.18, s, s * 0.09); c.fill();
+    c.beginPath(); c.moveTo(0, -s * 0.12); c.lineTo(s * 0.5, s * 0.12); c.lineTo(-s * 0.5, s * 0.12); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(0, s * 0.3); c.lineTo(s * 0.25, s * 0.48); c.lineTo(-s * 0.25, s * 0.48); c.closePath(); c.fill();
+    c.restore(); x -= s * 1.3;
+  }
+  if (st.bluetooth) {
+    c.strokeStyle = C.text; c.lineWidth = W * 0.006; c.lineJoin = 'round';
+    const bx = x - s * 0.35;
+    c.beginPath(); c.moveTo(bx - s * 0.22, y - s * 0.2); c.lineTo(bx + s * 0.22, y + s * 0.2); c.lineTo(bx, y + s * 0.42); c.lineTo(bx, y - s * 0.42);
+    c.lineTo(bx + s * 0.22, y - s * 0.2); c.lineTo(bx - s * 0.22, y + s * 0.2); c.stroke();
+  }
+}
+
+/** Pílula de aviso com ícone (sem internet, modo avião...). */
+function banner(c, W, y, text, { color = C.red, icon = 'cloud-off' } = {}) {
+  c.font = FONT(700, W * 0.074);
+  const tw = c.measureText(text).width, ih = W * 0.1, pw = Math.min(W * 0.96, tw + ih * 2.1), ph = W * 0.15, x = (W - pw) / 2;
+  c.fillStyle = 'rgba(8,11,16,0.94)'; rr(c, x, y - ph / 2, pw, ph, ph / 2); c.fill();
+  c.strokeStyle = color; c.lineWidth = W * 0.007; rr(c, x, y - ph / 2, pw, ph, ph / 2); c.stroke();
+  const ix = x + ih * 0.95, iy = y;
+  if (icon === 'cloud-off') {
+    c.fillStyle = color;
+    c.beginPath(); c.arc(ix - ih * 0.2, iy + ih * 0.06, ih * 0.24, 0, 7); c.arc(ix + ih * 0.12, iy - ih * 0.08, ih * 0.3, 0, 7); c.arc(ix + ih * 0.38, iy + ih * 0.1, ih * 0.2, 0, 7); c.fill();
+    rr(c, ix - ih * 0.44, iy + ih * 0.04, ih * 1.0, ih * 0.26, ih * 0.13); c.fill();
+    c.strokeStyle = 'rgba(8,11,16,1)'; c.lineWidth = ih * 0.2; c.beginPath(); c.moveTo(ix - ih * 0.5, iy - ih * 0.5); c.lineTo(ix + ih * 0.6, iy + ih * 0.55); c.stroke();
+    c.strokeStyle = color; c.lineWidth = ih * 0.09; c.beginPath(); c.moveTo(ix - ih * 0.5, iy - ih * 0.5); c.lineTo(ix + ih * 0.6, iy + ih * 0.55); c.stroke();
+  } else if (icon === 'wifi-off') wifiIcon(c, ix, iy + ih * 0.35, ih * 0.5, 0, { off: true, dimC: color });
+  c.fillStyle = C.text; c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillText(text, x + ih * 1.75, y + W * 0.003);
+}
+
+// --- mapa: rota em coordenadas de 0 a 1 da tela; o ponto anda nela
+const DEFAULT_ROUTE = [[0.28, 0.93], [0.28, 0.66], [0.72, 0.66], [0.72, 0.36], [0.5, 0.36], [0.5, 0.25]];
+function routeAt(pts, p) {
+  const seg = []; let L = 0;
+  for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], (pts[i][1] - pts[i - 1][1]) * 2.1); seg.push(l); L += l; }
+  let d = clamp01(p) * L;
+  for (let i = 0; i < seg.length; i++) {
+    if (d <= seg[i] || i === seg.length - 1) {
+      const u = seg[i] ? Math.min(1, d / seg[i]) : 0, a = pts[i], b = pts[i + 1];
+      return { x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, i, dir: Math.atan2((b[1] - a[1]) * 2.1, b[0] - a[0]) };
+    }
+    d -= seg[i];
+  }
+  return { x: pts[0][0], y: pts[0][1], i: 0, dir: 0 };
+}
+
+function paintMap(c, W, H, u, v, lt) {
+  c.fillStyle = '#111823'; c.fillRect(0, 0, W, H);
+  // rio e praça: manchas grandes que dizem "mapa" mesmo de longe
+  c.fillStyle = '#0f3152';
+  c.beginPath(); c.moveTo(0, H * 0.74); c.bezierCurveTo(W * 0.3, H * 0.7, W * 0.45, H * 0.86, W, H * 0.8);
+  c.lineTo(W, H * 0.87); c.bezierCurveTo(W * 0.45, H * 0.93, W * 0.3, H * 0.78, 0, H * 0.82); c.closePath(); c.fill();
+  c.fillStyle = '#1a4630'; rr(c, W * 0.06, H * 0.38, W * 0.34, H * 0.2, W * 0.03); c.fill();
+  c.fillStyle = '#1b2433'; rr(c, W * 0.8, H * 0.12, W * 0.16, H * 0.18, W * 0.02); c.fill();
+  // ruas: grade com uma avenida em diagonal
+  const street = (x0, y0, x1, y1, w, col) => {
+    c.lineCap = 'round'; c.strokeStyle = '#0a0f16'; c.lineWidth = w + W * 0.012;
+    c.beginPath(); c.moveTo(x0 * W, y0 * H); c.lineTo(x1 * W, y1 * H); c.stroke();
+    c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x0 * W, y0 * H); c.lineTo(x1 * W, y1 * H); c.stroke();
+  };
+  for (const x of [0.28, 0.5, 0.72]) street(x, 0.06, x, 1.0, W * 0.024, '#3a4860');
+  for (const y of [0.25, 0.36, 0.66]) street(-0.05, y, 1.05, y, W * 0.024, '#3a4860');
+  street(-0.1, 0.18, 1.1, 0.6, W * 0.042, '#56677f');
+  street(0.28, 0.06, 0.28, 1.0, W * 0.036, '#56677f');
+  // rota: o que falta em ciano, o que já passou apagado
+  const pts = (u.route ?? DEFAULT_ROUTE);
+  const here = routeAt(pts, v);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  c.strokeStyle = '#0a4b66'; c.lineWidth = W * 0.05;
+  c.beginPath(); c.moveTo(here.x * W, here.y * H); for (let i = here.i + 1; i < pts.length; i++) c.lineTo(pts[i][0] * W, pts[i][1] * H); c.stroke();
+  c.strokeStyle = C.cyan; c.lineWidth = W * 0.032; c.stroke();
+  c.strokeStyle = '#4b5a70'; c.lineWidth = W * 0.022;
+  c.beginPath(); c.moveTo(pts[0][0] * W, pts[0][1] * H); for (let i = 1; i <= here.i; i++) c.lineTo(pts[i][0] * W, pts[i][1] * H); c.lineTo(here.x * W, here.y * H); c.stroke();
+  // destino: alfinete âmbar
+  const d = pts[pts.length - 1], dx = d[0] * W, dy = d[1] * H, pr = W * 0.055;
+  c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.ellipse(dx, dy, pr * 0.6, pr * 0.22, 0, 0, 7); c.fill();
+  c.fillStyle = C.amber; c.beginPath(); c.moveTo(dx, dy); c.bezierCurveTo(dx - pr * 0.4, dy - pr * 0.9, dx - pr, dy - pr * 1.25, dx - pr, dy - pr * 1.85);
+  c.arc(dx, dy - pr * 1.85, pr, Math.PI, 0); c.bezierCurveTo(dx + pr, dy - pr * 1.25, dx + pr * 0.4, dy - pr * 0.9, dx, dy); c.fill();
+  c.fillStyle = '#3a2600'; c.beginPath(); c.arc(dx, dy - pr * 1.85, pr * 0.38, 0, 7); c.fill();
+  // você: ponto com halo de precisão e cone de direção
+  const hx = here.x * W, hy = here.y * H, acc = anim(u.acc, lt, 0.1) * W;
+  c.fillStyle = 'rgba(56,214,255,0.16)'; c.beginPath(); c.arc(hx, hy, acc, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(56,214,255,0.45)'; c.lineWidth = W * 0.004; c.stroke();
+  const cone = c.createRadialGradient(hx, hy, 0, hx, hy, W * 0.13);
+  cone.addColorStop(0, 'rgba(56,214,255,0.55)'); cone.addColorStop(1, 'rgba(56,214,255,0)');
+  c.fillStyle = cone; c.beginPath(); c.moveTo(hx, hy); c.arc(hx, hy, W * 0.13, here.dir - 0.5, here.dir + 0.5); c.closePath(); c.fill();
+  c.fillStyle = '#f8fafc'; c.beginPath(); c.arc(hx, hy, W * 0.036, 0, 7); c.fill();
+  c.fillStyle = u.dot_color ?? C.cyan; c.beginPath(); c.arc(hx, hy, W * 0.026, 0, 7); c.fill();
+  // cartão de instrução no alto (o que diz "navegação" de cara)
+  if (u.card) {
+    const y0 = H * 0.06, ch = H * 0.105;
+    c.fillStyle = 'rgba(14,22,34,0.96)'; rr(c, W * 0.05, y0, W * 0.9, ch, W * 0.05); c.fill();
+    c.strokeStyle = C.edge; c.lineWidth = W * 0.004; c.stroke();
+    // seta de virar à direita
+    const ax = W * 0.18, ay = y0 + ch * 0.62, s = ch * 0.34;
+    c.strokeStyle = C.text; c.lineWidth = W * 0.022; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(ax - s * 0.6, ay + s * 0.6); c.lineTo(ax - s * 0.6, ay - s * 0.25); c.lineTo(ax + s * 0.55, ay - s * 0.25); c.stroke();
+    c.fillStyle = C.text; c.beginPath(); c.moveTo(ax + s * 0.95, ay - s * 0.25); c.lineTo(ax + s * 0.35, ay - s * 0.7); c.lineTo(ax + s * 0.35, ay + s * 0.2); c.closePath(); c.fill();
+    c.font = FONT(700, W * 0.1); c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.fillText(u.card, W * 0.34, y0 + ch * 0.53);
+  }
+  if (u.banner) banner(c, W, H * 0.93, u.banner, { color: u.banner_color ?? C.red, icon: u.banner_icon ?? 'cloud-off' });
+}
+
+function paintBattery(c, W, H, u, v) {
+  c.fillStyle = C.bg; c.fillRect(0, 0, W, H);
+  const bw = W * 0.42, bh = H * 0.36, x = (W - bw) / 2, y = H * 0.22;
+  c.fillStyle = C.text; rr(c, W / 2 - bw * 0.2, y - H * 0.025, bw * 0.4, H * 0.04, W * 0.02); c.fill();
+  c.strokeStyle = C.text; c.lineWidth = W * 0.022; rr(c, x, y, bw, bh, W * 0.06); c.stroke();
+  const pad = W * 0.035, fh = (bh - 2 * pad) * clamp01(v / 100);
+  const col = v <= 15 ? C.red : u.color === 'green' ? C.green : C.amber;
+  c.fillStyle = col; rr(c, x + pad, y + bh - pad - fh, bw - 2 * pad, Math.max(fh, 1), W * 0.03); c.fill();
+  if (u.charging) {
+    const cx = W / 2, cy = y + bh / 2, s = bh * 0.2;
+    c.fillStyle = '#0a0d12'; c.strokeStyle = C.text; c.lineWidth = W * 0.012; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(cx + s * 0.2, cy - s * 1.2); c.lineTo(cx - s * 0.6, cy + s * 0.15); c.lineTo(cx, cy + s * 0.15);
+    c.lineTo(cx - s * 0.2, cy + s * 1.2); c.lineTo(cx + s * 0.6, cy - s * 0.15); c.lineTo(cx, cy - s * 0.15); c.closePath(); c.fill(); c.stroke();
+  }
+  c.fillStyle = C.text; c.font = FONT(700, W * 0.24); c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(`${Math.round(v)}%`, W / 2, H * 0.72);
+  if (u.caption) { c.fillStyle = C.dim; c.font = FONT(500, W * 0.065); c.fillText(u.caption, W / 2, H * 0.82); }
+}
+
+function paintLogin(c, W, H, u, v, lt) {
+  c.fillStyle = C.bg; c.fillRect(0, 0, W, H);
+  // cadeado
+  const lx = W / 2, ly = H * 0.21, s = W * 0.13;
+  c.strokeStyle = C.dim; c.lineWidth = W * 0.032; c.beginPath(); c.arc(lx, ly - s * 0.35, s * 0.62, Math.PI, 0); c.lineTo(lx + s * 0.62, ly + s * 0.1); c.moveTo(lx - s * 0.62, ly - s * 0.35); c.lineTo(lx - s * 0.62, ly + s * 0.1); c.stroke();
+  c.fillStyle = u.result === 'ok' && lt >= (u.result_at ?? 1e9) ? C.green : C.amber; rr(c, lx - s, ly, s * 2, s * 1.5, s * 0.28); c.fill();
+  c.fillStyle = '#1a1205'; c.beginPath(); c.arc(lx, ly + s * 0.62, s * 0.2, 0, 7); c.fill(); c.fillRect(lx - s * 0.08, ly + s * 0.65, s * 0.16, s * 0.45);
+  c.fillStyle = C.text; c.font = FONT(700, W * 0.1); c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(u.title ?? 'Entrar', W / 2, H * 0.37);
+  const field = (label, y, draw, err) => {
+    c.fillStyle = C.dim; c.font = FONT(500, W * 0.05); c.textAlign = 'left'; c.fillText(label, W * 0.09, y - H * 0.032);
+    c.fillStyle = C.field; rr(c, W * 0.08, y, W * 0.84, H * 0.075, W * 0.04); c.fill();
+    c.strokeStyle = err ? C.red : C.edge; c.lineWidth = W * 0.006; c.stroke();
+    draw(y + H * 0.0375);
+  };
+  field(u.user_label ?? 'E-mail', H * 0.46, (cy) => { c.fillStyle = C.text; c.font = FONT(500, W * 0.058); c.fillText(u.user ?? 'voce@email.com', W * 0.13, cy); });
+  const err = u.result === 'error' && lt >= (u.result_at ?? 1e9);
+  field(u.pass_label ?? 'Senha', H * 0.6, (cy) => {
+    const n = Math.round(v);
+    for (let k = 0; k < n; k++) { c.fillStyle = C.text; c.beginPath(); c.arc(W * 0.15 + k * W * 0.068, cy, W * 0.022, 0, 7); c.fill(); }
+    if (Math.floor(lt * 2.5) % 2 === 0) { c.fillStyle = C.cyan; c.fillRect(W * 0.13 + n * W * 0.068, cy - H * 0.021, W * 0.009, H * 0.042); }
+  }, err);
+  const ok = u.result === 'ok' && lt >= (u.result_at ?? 1e9);
+  c.fillStyle = ok ? C.green : err ? C.red : C.cyan; rr(c, W * 0.08, H * 0.74, W * 0.84, H * 0.075, W * 0.04); c.fill();
+  c.fillStyle = '#06121a'; c.font = FONT(700, W * 0.064); c.textAlign = 'center';
+  c.fillText(ok ? (u.ok_text ?? 'Senha certa') : err ? (u.error_text ?? 'Senha errada') : (u.button ?? 'Entrar'), W / 2, H * 0.778);
+}
+
+function paintStorage(c, W, H, u, v) {
+  c.fillStyle = C.bg; c.fillRect(0, 0, W, H);
+  c.fillStyle = C.text; c.font = FONT(700, W * 0.082); c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillText(u.title ?? 'Armazenamento', W * 0.08, H * 0.12);
+  const unit = u.unit ?? 'GB';
+  c.font = FONT(700, W * 0.2); c.fillText(`${Math.round(v)} ${unit}`, W * 0.08, H * 0.27);
+  c.fillStyle = C.dim; c.font = FONT(500, W * 0.062); c.fillText(u.caption ?? `de ${u.total ?? 128} ${unit}`, W * 0.08, H * 0.355);
+  const total = u.total ?? 128, parts = u.parts ?? [{ label: 'Sistema', gb: 14, color: 'amber' }, { label: 'Apps', gb: 38, color: 'cyan' }];
+  const bx = W * 0.08, bw = W * 0.84, by = H * 0.41, bh = H * 0.04;
+  c.fillStyle = '#1b2533'; rr(c, bx, by, bw, bh, bh / 2); c.fill();
+  c.save(); rr(c, bx, by, bw, bh, bh / 2); c.clip();
+  let x = bx;
+  for (const p of parts) { const w = bw * p.gb / total; c.fillStyle = C[p.color] ?? p.color ?? C.cyan; c.fillRect(x, by, w, bh); x += w + W * 0.006; }
+  c.restore();
+  parts.forEach((p, i) => {
+    const y = H * 0.52 + i * H * 0.075;
+    c.fillStyle = C[p.color] ?? p.color ?? C.cyan; c.beginPath(); c.arc(W * 0.11, y, W * 0.025, 0, 7); c.fill();
+    c.fillStyle = C.text; c.font = FONT(500, W * 0.062); c.textAlign = 'left'; c.fillText(p.label, W * 0.17, y);
+    c.fillStyle = C.dim; c.textAlign = 'right'; c.fillText(`${p.gb} ${unit}`, W * 0.92, y);
+  });
+}
+
+function paintDownload(c, W, H, u, v) {
+  c.fillStyle = C.bg; c.fillRect(0, 0, W, H);
+  c.fillStyle = C.text; c.font = FONT(700, W * 0.082); c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillText(u.title ?? 'Baixando', W * 0.08, H * 0.12);
+  // ícone do arquivo
+  const ix = W * 0.08, iy = H * 0.19, is = W * 0.17;
+  c.fillStyle = C.card; rr(c, ix, iy, is, is, W * 0.03); c.fill();
+  c.strokeStyle = C.cyan; c.lineWidth = W * 0.018; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(ix + is / 2, iy + is * 0.22); c.lineTo(ix + is / 2, iy + is * 0.68); c.moveTo(ix + is * 0.3, iy + is * 0.5); c.lineTo(ix + is / 2, iy + is * 0.7); c.lineTo(ix + is * 0.7, iy + is * 0.5); c.stroke();
+  c.beginPath(); c.moveTo(ix + is * 0.25, iy + is * 0.82); c.lineTo(ix + is * 0.75, iy + is * 0.82); c.stroke();
+  c.fillStyle = C.text; c.font = FONT(500, W * 0.062); c.fillText(u.file ?? 'arquivo.zip', W * 0.3, iy + is * 0.36);
+  c.fillStyle = C.dim; c.font = FONT(500, W * 0.05); c.fillText(u.size ?? '1,2 GB', W * 0.3, iy + is * 0.72);
+  c.fillStyle = C.text; c.font = FONT(700, W * 0.22); c.textAlign = 'center'; c.fillText(`${Math.floor(v)}%`, W / 2, H * 0.46);
+  const bx = W * 0.08, bw = W * 0.84, by = H * 0.54, bh = H * 0.032;
+  c.fillStyle = '#1b2533'; rr(c, bx, by, bw, bh, bh / 2); c.fill();
+  c.fillStyle = u.color ? C[u.color] ?? u.color : C.cyan; rr(c, bx, by, Math.max(bh, bw * clamp01(v / 100)), bh, bh / 2); c.fill();
+  if (u.sub) { c.fillStyle = C.dim; c.font = FONT(500, W * 0.062); c.fillText(u.sub, W / 2, H * 0.62); }
+}
+
+function paintText(c, W, H, u, lt) {
+  c.fillStyle = u.bg ?? C.bg; c.fillRect(0, 0, W, H);
+  const lines = String(u.text ?? '').split('\n');
+  const n = u.type_at === undefined ? Infinity : Math.max(0, Math.floor((lt - u.type_at) / (u.char_time ?? 0.06)) + 1);
+  const size = W * (u.size ?? 0.11);
+  c.font = FONT(700, size); c.textAlign = 'center'; c.textBaseline = 'middle';
+  let left = n;
+  lines.forEach((l, i) => {
+    const shown = l.slice(0, Math.max(0, left)); left -= l.length;
+    c.fillStyle = (u.colors?.[i] && (C[u.colors[i]] ?? u.colors[i])) ?? (u.color ? C[u.color] ?? u.color : C.text);
+    c.fillText(shown, W / 2, H * (u.y ?? 0.5) + (i - (lines.length - 1) / 2) * size * 1.22);
+  });
+}
+
+// --- QR: módulos gerados (não é um código de verdade), com os 3 quadrados de canto
+function qrModules(n = 25, seed = 3) {
+  const m = [];
+  const finder = (r, c) => { for (let i = -1; i < 8; i++) for (let j = -1; j < 8; j++) { const rr2 = r + i, cc = c + j; if (rr2 < 0 || cc < 0 || rr2 >= n || cc >= n) continue; const ring = Math.max(Math.abs(i - 3), Math.abs(j - 3)); m[rr2 * n + cc] = ring === 3 || ring <= 1 ? 1 : 0; } };
+  for (let i = 0; i < n * n; i++) m[i] = hash(i * 7.31 + seed * 13.7) > 0.52 ? 1 : 0;
+  finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+  for (let k = 8; k < n - 8; k++) { m[6 * n + k] = k % 2 ? 0 : 1; m[k * n + 6] = k % 2 ? 0 : 1; }
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const ring = Math.max(Math.abs(i), Math.abs(j)); m[(n - 7 + i) * n + (n - 7 + j)] = ring === 1 ? 0 : 1; }
+  return m;
+}
+const QR = qrModules();
+
+function paintQr(c, W, H, u, lt) {
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#20262f'); g.addColorStop(1, '#0c0f14');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const n = 25, size = W * 0.62, x0 = (W - size) / 2, y0 = H * 0.42 - size / 2, m = size / (n + 4);
+  c.fillStyle = '#e6ebf0'; c.fillRect(x0, y0, size, size);
+  c.fillStyle = '#0b0f14';
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (QR[i * n + j]) c.fillRect(x0 + (j + 2) * m, y0 + (i + 2) * m, m + 0.6, m + 0.6);
+  // rasgo no canto de baixo à direita (o único canto sem quadrado de posição)
+  const torn = u.torn ?? 0;
+  if (torn > 0) {
+    const t = Math.sqrt(torn) * size * 1.15, cx = x0 + size, cy = y0 + size;
+    c.fillStyle = g; c.beginPath(); c.moveTo(cx + 2, cy - t - 2);
+    for (let k = 0; k <= 12; k++) { const a = k / 12, j = (hash(k * 3.7 + 1) - 0.5) * size * 0.06; c.lineTo(cx - t * a + j, cy - t * (1 - a) + j); }
+    c.lineTo(cx + 2, cy + 2); c.closePath(); c.fill();
+    c.strokeStyle = '#f6f8fa'; c.lineWidth = W * 0.006; c.beginPath();
+    for (let k = 0; k <= 12; k++) { const a = k / 12, j = (hash(k * 3.7 + 1) - 0.5) * size * 0.06; k ? c.lineTo(cx - t * a + j, cy - t * (1 - a) + j) : c.moveTo(cx - t * a + j, cy - t * (1 - a) + j); }
+    c.stroke();
+  }
+  if (u.scribble) {
+    c.strokeStyle = '#1d4ed8'; c.lineWidth = W * 0.02; c.lineCap = 'round'; c.beginPath();
+    for (let k = 0; k < 9; k++) { const yy = y0 + size * (0.25 + k * 0.05), xx = x0 + size * (0.15 + hash(k) * 0.1); k ? c.lineTo(xx + size * 0.55, yy) : c.moveTo(xx, yy); c.lineTo(xx, yy + size * 0.025); }
+    c.stroke();
+  }
+  const ok = lt >= (u.ok_at ?? 1e9);
+  // cantoneiras de mira
+  const pad = W * 0.05, bx = x0 - pad, by = y0 - pad, bs = size + 2 * pad, arm = bs * 0.16;
+  c.strokeStyle = ok ? C.green : C.cyan; c.lineWidth = W * 0.016; c.lineCap = 'round';
+  for (const [sx, sy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+    const px = bx + sx * bs, py = by + sy * bs, dx = sx ? -1 : 1, dy = sy ? -1 : 1;
+    c.beginPath(); c.moveTo(px, py + dy * arm); c.lineTo(px, py); c.lineTo(px + dx * arm, py); c.stroke();
+  }
+  if (!ok) {
+    const k = (Math.floor(lt * 24) / 24) % 1.4 / 1.4, ly = by + bs * (0.5 - 0.5 * Math.cos(k * Math.PI * 2));
+    const lg = c.createLinearGradient(0, ly - H * 0.03, 0, ly); lg.addColorStop(0, 'rgba(56,214,255,0)'); lg.addColorStop(1, 'rgba(56,214,255,0.55)');
+    c.fillStyle = lg; c.fillRect(bx, ly - H * 0.03, bs, H * 0.03);
+    c.fillStyle = C.cyan; c.fillRect(bx, ly, bs, W * 0.008);
+  }
+  c.fillStyle = C.text; c.font = FONT(600, W * 0.058); c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(u.hint ?? 'Aponte para o código', W / 2, H * 0.1);
+  if (ok) {
+    const y = H * 0.8;
+    c.fillStyle = 'rgba(16,24,36,0.96)'; rr(c, W * 0.08, y, W * 0.84, H * 0.1, W * 0.05); c.fill();
+    c.strokeStyle = C.green; c.lineWidth = W * 0.006; c.stroke();
+    c.fillStyle = C.text; c.font = FONT(700, W * 0.068); c.fillText(u.result ?? 'Código lido', W / 2, y + H * 0.05);
+  }
+}
+
+function paintCamera(c, W, H, u, lt) {
+  c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+  const vy = H * 0.09, vh = H * 0.69;
+  c.save(); c.beginPath(); c.rect(0, vy, W, vh); c.clip();
+  if (u.subject === 'remote') {
+    // quarto escuro e o controle apontado pra câmera; o LED pisca roxo quando aperta
+    const g = c.createLinearGradient(0, vy, 0, vy + vh); g.addColorStop(0, '#191c22'); g.addColorStop(1, '#0b0d11');
+    c.fillStyle = g; c.fillRect(0, vy, W, vh);
+    const rx = W / 2, ry = vy + vh * 0.62, rw = W * 0.36, rh = vh * 0.62;
+    c.fillStyle = '#23272e'; rr(c, rx - rw / 2, ry - rh * 0.42, rw, rh, rw * 0.3); c.fill();
+    c.strokeStyle = '#3a404a'; c.lineWidth = W * 0.008; c.stroke();
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { c.fillStyle = '#383e48'; c.beginPath(); c.arc(rx + (j - 1) * rw * 0.27, ry + rh * 0.05 + i * rh * 0.13, rw * 0.075, 0, 7); c.fill(); }
+    c.fillStyle = '#b3261e'; c.beginPath(); c.arc(rx, ry - rh * 0.2, rw * 0.1, 0, 7); c.fill();
+    const lx = rx, ly = ry - rh * 0.38;
+    c.fillStyle = '#121418'; c.beginPath(); c.ellipse(lx, ly, rw * 0.11, rw * 0.06, 0, 0, 7); c.fill();
+    const ir = u.ir_at !== undefined && lt >= u.ir_at && lt < u.ir_at + (u.ir_dur ?? 1.6) && hash(Math.floor(lt * 14)) > 0.3;
+    if (ir) {
+      const rg = c.createRadialGradient(lx, ly, 0, lx, ly, W * 0.2);
+      rg.addColorStop(0, 'rgba(255,240,255,1)'); rg.addColorStop(0.18, 'rgba(214,150,255,0.95)'); rg.addColorStop(0.5, 'rgba(150,80,255,0.35)'); rg.addColorStop(1, 'rgba(120,60,255,0)');
+      c.fillStyle = rg; c.beginPath(); c.arc(lx, ly, W * 0.2, 0, 7); c.fill();
+    }
+  } else {
+    // cena genérica: céu, sol e morros (lê como "foto" em qualquer tamanho)
+    const g = c.createLinearGradient(0, vy, 0, vy + vh); g.addColorStop(0, '#24457a'); g.addColorStop(0.6, '#d9875b'); g.addColorStop(1, '#f2b66d');
+    c.fillStyle = g; c.fillRect(0, vy, W, vh);
+    c.fillStyle = '#ffe3a3'; c.beginPath(); c.arc(W * 0.66, vy + vh * 0.52, W * 0.1, 0, 7); c.fill();
+    c.fillStyle = '#3b2a3a'; c.beginPath(); c.moveTo(0, vy + vh * 0.75); c.lineTo(W * 0.3, vy + vh * 0.55); c.lineTo(W * 0.55, vy + vh * 0.72); c.lineTo(W * 0.8, vy + vh * 0.6); c.lineTo(W, vy + vh * 0.7); c.lineTo(W, vy + vh); c.lineTo(0, vy + vh); c.closePath(); c.fill();
+    c.fillStyle = '#21182a'; c.beginPath(); c.moveTo(0, vy + vh * 0.86); c.lineTo(W * 0.45, vy + vh * 0.76); c.lineTo(W, vy + vh * 0.88); c.lineTo(W, vy + vh); c.lineTo(0, vy + vh); c.closePath(); c.fill();
+  }
+  c.strokeStyle = 'rgba(255,255,255,0.22)'; c.lineWidth = W * 0.003;
+  for (const k of [1, 2]) { c.beginPath(); c.moveTo((W * k) / 3, vy); c.lineTo((W * k) / 3, vy + vh); c.moveTo(0, vy + (vh * k) / 3); c.lineTo(W, vy + (vh * k) / 3); c.stroke(); }
+  const flash = u.press_at !== undefined ? clamp01(1 - (lt - u.press_at - 0.05) / 0.18) * (lt >= u.press_at + 0.05 ? 1 : 0) : 0;
+  if (flash > 0) { c.fillStyle = `rgba(255,255,255,${(flash * 0.85).toFixed(2)})`; c.fillRect(0, vy, W, vh); }
+  c.restore();
+  if (u.badge) {
+    c.font = FONT(700, W * 0.06); const tw = c.measureText(u.badge).width;
+    c.fillStyle = 'rgba(0,0,0,0.6)'; rr(c, W / 2 - tw / 2 - W * 0.04, vy + H * 0.025, tw + W * 0.08, W * 0.1, W * 0.05); c.fill();
+    c.fillStyle = C.amber; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(u.badge, W / 2, vy + H * 0.025 + W * 0.05);
+  }
+  c.font = FONT(600, W * 0.048); c.textAlign = 'center'; c.textBaseline = 'middle';
+  [['VÍDEO', 0.26], ['FOTO', 0.5], ['RETRATO', 0.76]].forEach(([t, x]) => { c.fillStyle = t === 'FOTO' ? C.amber : C.dim; c.fillText(t, W * x, H * 0.815); });
+  const sx = W / 2, sy = H * 0.9, down = u.press_at !== undefined ? smooth((lt - u.press_at) / 0.08) * (1 - smooth((lt - u.press_at - (u.hold ?? 0.15)) / 0.15)) : 0;
+  c.strokeStyle = '#f1f5f9'; c.lineWidth = W * 0.014; c.beginPath(); c.arc(sx, sy, W * 0.105, 0, 7); c.stroke();
+  c.fillStyle = down > 0.5 ? '#b8c0cc' : '#f1f5f9'; c.beginPath(); c.arc(sx, sy, W * (0.085 - 0.015 * down), 0, 7); c.fill();
+  c.fillStyle = '#2a3442'; rr(c, W * 0.13, sy - W * 0.06, W * 0.12, W * 0.12, W * 0.03); c.fill();
+  c.strokeStyle = '#d7dde5'; c.lineWidth = W * 0.01; c.beginPath(); c.arc(W * 0.81, sy, W * 0.05, 0.3, 2.6); c.stroke(); c.beginPath(); c.arc(W * 0.81, sy, W * 0.05, 3.4, 5.8); c.stroke();
+}
+
+// ---------------------------------------------------------------- celular
+
+/**
+ * Celular genérico (sem marca).
+ * Onde aparece: quase toda a semana 1 (ep03_gps, ep05_senha, ep06_armazenamento, ep07_controle, ep11_qrcode,
+ *   ep12_foto, ep13_touch...), no quadro 0 (plano hero com o Nibble, flutuando como peça em exibição) e nos
+ *   planos prop e macro, onde a tela tem que ler.
+ * Identidade (de frente, que é como a câmera vê): retângulo alto 2:1, cantos bem arredondados, tela preta
+ *   brilhante que toma quase toda a frente, câmera frontal num furo no alto da tela, barra de status com hora,
+ *   borda fina de metal escovado que pega a luz de contorno, botões na lateral direita. De costas: ilha de
+ *   câmera com duas lentes e flash.
+ * Medidas de referência (celular de 6,1"): ~147 × 71 × 8 mm, raio de canto ~11 mm, borda da tela ~2,3 mm
+ *   (fichas de aparelhos comuns: 146–151 × 70–72 × 7,6–8,9 mm). Maior lado = 1: 0,484 × 1 × 0,06
+ *   (espessura arredondada pra cima, ~8,8 mm, pra borda ler no plano hero).
+ * Centro na origem, frente (tela) pra +z. Botões em +x (aparecem com rot[1] negativo, o padrão do canal).
+ * Campos:
+ *   ui: estado da tela, objeto ou lista. Na lista, o primeiro vale desde o início e cada um dos seguintes
+ *       entra no seu `at`. Todos aceitam `status` (sobrepõe o do celular).
+ *     { kind: 'battery', from, to, at, dur, charging, caption }
+ *     { kind: 'map', from, to, at, dur (andamento do ponto na rota, 0 a 1), card ("200 m"), banner ("SEM INTERNET"),
+ *       banner_icon ('cloud-off' | 'wifi-off'), acc (raio do halo, fração da largura; aceita {from,to,at,dur}), route }
+ *     { kind: 'login', from, to, at, dur (pontinhos da senha), user, result ('ok' | 'error'), result_at, ok_text, error_text }
+ *     { kind: 'storage', from, to, at, dur (o número grande), total, unit, caption, parts: [{ label, gb, color }] }
+ *     { kind: 'camera', press_at, hold, subject ('remote'), ir_at, ir_dur, badge }
+ *     { kind: 'qr', torn (0 a 0,3: fração rasgada), scribble, ok_at, result, hint }
+ *     { kind: 'download', from, to, at, dur, file, size, sub, color }
+ *     { kind: 'text', text, size, color, colors, y, bg, type_at, char_time }
+ *     { kind: 'off' } (tela apagada)
+ *   status: { time, signal (0..4; -1 = sem rede), wifi (0..3, 'off' ou ausente), airplane, bluetooth, battery }
+ *   color: cor da traseira; brightness: intensidade da tela (padrão 1,1, abaixo do limiar do bloom).
+ * Âncoras: centro da tela [0, 0, 0.034]; barra de status [0.15, 0.46, 0.034]; topo da tela [0, 0.42, 0.034];
+ *   botão lateral [0.245, 0.2, 0]; ilha de câmera (atrás) [-0.12, 0.33, -0.045].
+ */
+export function phone(o) {
+  const W = 0.484, H = 1, D = 0.06, R = 0.08, bz = 0.016;
+  const root = new THREE.Group();
+  const wear = surfaceMaps('rubber', o.seed ?? 23);
+  const rep = (t, r = [1.6, 1.6]) => { const x = t.clone(); x.repeat.set(...r); x.needsUpdate = true; return x; };
+  // aro de alumínio escovado: a aresta chanfrada pega a luz de contorno e desenha o celular no escuro
+  const alu = new THREE.MeshPhysicalMaterial({
+    color: o.frame ?? 0xb3bdc9, metalness: 1, roughness: 0.42, roughnessMap: rep(wear.rm), anisotropy: 0.6,
+    normalMap: rep(wear.normalMap), normalScale: new THREE.Vector2(0.15, 0.15),
+  });
+  root.add(mesh(slab(W, H, D, R, 0.012), alu));
+  // vidro da frente, um pouco saltado do aro
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x06080b, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.04, metalness: 0 });
+  root.add(mesh(slab(W - 0.01, H - 0.01, 0.008, R - 0.005, 0.0025), glass, { pos: [0, 0, D / 2 - 0.002] }));
+  // traseira de vidro fosco com marca de dedo
+  const back = new THREE.MeshStandardMaterial({
+    color: o.color ?? 0x55657a, roughness: 0.62, roughnessMap: rep(wear.rm, [1.2, 1.2]), metalness: 0.15,
+    normalMap: rep(wear.normalMap, [1.2, 1.2]), normalScale: new THREE.Vector2(0.08, 0.08),
+  });
+  root.add(mesh(slab(W - 0.01, H - 0.01, 0.006, R - 0.005, 0.002), back, { pos: [0, 0, -D / 2 + 0.001] }));
+  // ilha de câmera: duas lentes e flash
+  const islandMat = new THREE.MeshPhysicalMaterial({ color: 0x2a313b, metalness: 0.6, roughness: 0.3, clearcoat: 0.6 });
+  const ix = -W / 2 + 0.115, iy = H / 2 - 0.17;
+  root.add(mesh(slab(0.17, 0.3, 0.016, 0.06, 0.005), islandMat, { pos: [ix, iy, -D / 2 - 0.009] }));
+  const lensProfile = [[0, 0], [0.05, 0], [0.056, 0.004], [0.056, 0.012], [0.046, 0.016], [0.03, 0.013], [0, 0.011]].map(([x, y]) => new THREE.Vector2(x, y));
+  const ring = new THREE.LatheGeometry(lensProfile, 40);
+  const ringMat = new THREE.MeshPhysicalMaterial({ color: 0x9aa5b2, metalness: 1, roughness: 0.25 });
+  const lensGlass = new THREE.MeshPhysicalMaterial({ color: 0x0a0d14, roughness: 0.05, clearcoat: 1, metalness: 0.2, emissive: 0x1a2440, emissiveIntensity: 0.25 });
+  for (const ly of [0.07, -0.05]) {
+    root.add(mesh(ring, ringMat, { pos: [ix, iy + ly, -D / 2 - 0.017], rot: [-Math.PI / 2, 0, 0] }));
+    root.add(mesh(new THREE.CircleGeometry(0.031, 32), lensGlass, { pos: [ix, iy + ly, -D / 2 - 0.0285], rot: [0, Math.PI, 0], shadow: false }));
+  }
+  root.add(mesh(new THREE.CircleGeometry(0.014, 20), new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.3, emissive: 0x2a2418, emissiveIntensity: 0.4 }), { pos: [ix + 0.05, iy - 0.115, -D / 2 - 0.0175], rot: [0, Math.PI, 0], shadow: false }));
+  // botões na lateral direita: volume (comprido) e liga/desliga
+  const btn = (len, y) => mesh(slab(0.022, len, 0.014, 0.007, 0.003), alu, { pos: [W / 2 + 0.0005, y, 0], rot: [0, Math.PI / 2, 0] });
+  root.add(btn(0.13, 0.22), btn(0.075, 0.05));
+
+  // tela: canvas no emissivo de um plano de cantos redondos logo à frente do vidro
+  const sw = W - 2 * bz, sh = H - 2 * bz;
+  const scr = canvasScreen(720, sh / sw);
+  // vidro de tela: reflexo fraco (specularIntensity) pra luz de preenchimento não virar mancha em cima do conteúdo
+  const screenMat = new THREE.MeshPhysicalMaterial({
+    color: 0x000000, emissive: 0xffffff, emissiveMap: scr.tex, emissiveIntensity: o.brightness ?? 1.1,
+    roughness: 0.24, roughnessMap: rep(wear.rm, [0.9, 0.9]), metalness: 0, specularIntensity: 0.3, envMapIntensity: 0.8,
+  });
+  root.add(mesh(roundedPlane(sw, sh, R - bz * 0.9), screenMat, { pos: [0, 0, D / 2 + 0.0026], shadow: false }));
+
+  const states = (Array.isArray(o.ui) ? o.ui : [o.ui ?? { kind: 'text', text: '' }]).map((u, k) => ({ ...u, show: k === 0 ? -1e9 : u.at ?? 0 }));
+  return {
+    root,
+    update(ltRaw) {
+      // a tela de verdade atualiza a 60 Hz: o desenho anda em degraus de 1/60 s, e os sub-quadros
+      // do motion blur dentro do mesmo degrau reaproveitam o canvas (redesenhar é o que custa)
+      const lt = Math.floor(ltRaw * 60) / 60;
+      let k = 0;
+      for (let i = 0; i < states.length; i++) if (lt >= states[i].show) k = i;
+      const u = states[k], kind = u.kind ?? 'text';
+      const st = { ...(o.status ?? {}), ...(u.status ?? {}) };
+      const v = (u.from ?? 0) + ((u.to ?? u.from ?? 0) - (u.from ?? 0)) * smooth((lt - (u.at ?? 0)) / Math.max(1e-3, u.dur ?? 1));
+      // chave quantizada: só o que muda o desenho
+      let q;
+      switch (kind) {
+        case 'map': q = `${Math.round(v * 600)}|${Math.round(anim(u.acc, lt, 0.1) * 400)}`; break;
+        case 'login': q = `${Math.round(v)}|${Math.floor(lt * 2.5) % 2}|${lt >= (u.result_at ?? 1e9)}`; break;
+        case 'qr': q = `${lt >= (u.ok_at ?? 1e9) ? 'ok' : Math.floor(lt * 24)}`; break;
+        case 'camera': q = `${u.press_at !== undefined ? Math.round(clamp01((lt - u.press_at) / 0.5) * 30) : 0}|${u.ir_at !== undefined && lt >= u.ir_at && lt < u.ir_at + (u.ir_dur ?? 1.6) ? Math.floor(lt * 14) : -1}`; break;
+        case 'text': q = u.type_at === undefined ? '' : `${Math.max(0, Math.floor((lt - u.type_at) / (u.char_time ?? 0.06)))}`; break;
+        case 'off': q = ''; break;
+        default: q = `${Math.floor(v)}`;
+      }
+      scr.draw(`${k}|${kind}|${q}`, (c, w, h) => {
+        if (kind === 'off') { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); return; }
+        if (kind === 'map') paintMap(c, w, h, u, v, lt);
+        else if (kind === 'battery') paintBattery(c, w, h, u, v);
+        else if (kind === 'login') paintLogin(c, w, h, u, v, lt);
+        else if (kind === 'storage') paintStorage(c, w, h, u, v);
+        else if (kind === 'download') paintDownload(c, w, h, u, v);
+        else if (kind === 'qr') paintQr(c, w, h, u, lt);
+        else if (kind === 'camera') paintCamera(c, w, h, u, lt);
+        else paintText(c, w, h, u, lt);
+        // a barra de status vai por cima de tudo (o mapa ocupa a tela inteira)
+        if (kind === 'map') { const gr = c.createLinearGradient(0, 0, 0, h * 0.06); gr.addColorStop(0, 'rgba(5,8,13,0.95)'); gr.addColorStop(1, 'rgba(5,8,13,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h * 0.06); }
+        statusBar(c, w, h, st);
+      });
+    },
+  };
+}

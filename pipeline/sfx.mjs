@@ -86,6 +86,22 @@ export function sfxEvents(episode, timeline) {
       }
       if (o.type === 'particles' && (o.kind ?? 'sparks') === 'sparks') add('crackle', at(o.start_at ?? 0), -8);
       if (o.type === 'screen') { const n = (o.text ?? 'A').length; for (let k = 0; k < n; k++) add('tick', at((o.type_at ?? 1) + k * (o.char_time ?? 0.12)), -10); }
+      if (o.type === 'phone') for (const u of [o.ui ?? []].flat()) {
+        if (u.kind === 'camera' && u.press_at !== undefined) add('click', at(u.press_at), -6);
+        if (u.kind === 'qr' && u.ok_at !== undefined) add('pop', at(u.ok_at), -8);
+        if (u.kind === 'login' && u.result_at !== undefined) add('pop', at(u.result_at), -9);
+        if (u.kind === 'login' && u.to !== undefined) {
+          // um toque por pontinho, no instante em que ele aparece (mesma curva do prefab)
+          const from = u.from ?? 0, to = u.to, a0 = u.at ?? 0, d = u.dur ?? 1;
+          for (let n = Math.floor(from) + 1; n <= to; n++) {
+            const x = (n - 0.5 - from) / (to - from), lo = Math.max(0, Math.min(1, x));
+            // inverte smooth(): acha s com 3s² - 2s³ = lo
+            let sv = lo; for (let k = 0; k < 8; k++) sv -= (3 * sv * sv - 2 * sv ** 3 - lo) / Math.max(1e-3, 6 * sv - 6 * sv * sv);
+            add('tick', at(a0 + d * Math.max(0, Math.min(1, sv))), -12);
+          }
+        }
+        if (u.kind === 'text' && u.type_at !== undefined) { const n = String(u.text ?? '').replace(/\n/g, '').length; for (let k = 0; k < n; k++) add('tick', at(u.type_at + k * (u.char_time ?? 0.06)), -12); }
+      }
     }
   });
   // loop: chicote na emenda do fim com o começo

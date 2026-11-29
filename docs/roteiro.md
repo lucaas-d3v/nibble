@@ -135,6 +135,7 @@ Comuns a todos: `id`, `pos`, `rot`, `scale`, `float` (flutua e gira devagar), `a
 | `mem_cells` | `rows`, `cols`, `pattern`, `write_at`, `row_time`, `leak` (carga vaza; DRAM), `refresh` |
 | `packet` | `label`, `color` (use `keys` para mover) |
 | `terminal` | `lines` (`$` verde, `!` vermelho), `type_at`, `char_time` |
+| `phone` | celular genérico, sem marca (147 × 71 mm, maior lado = 1, centro na origem, tela pra +z). `ui`: estado da tela, objeto ou lista (o primeiro vale desde o início, os seguintes entram no `at`): `battery`, `map`, `login`, `storage`, `camera`, `qr`, `download`, `text`, `off`. Os numéricos animam com `from`, `to`, `at`, `dur` (bateria e download em %, pontinhos da senha, GB, andamento do ponto no mapa de 0 a 1). Extras: `map` (`card` "200 m", `banner` "SEM INTERNET", `acc` halo), `login` (`result` "ok"/"error", `result_at`), `camera` (`press_at`, `subject: "remote"`, `ir_at`), `qr` (`torn` 0–0,3, `ok_at`, `result`), `download` (`file`, `sub`), `text` (`text`, `size`, `color`, `type_at`). `status`: `{ time, signal (-1 = sem rede), wifi, airplane, bluetooth, battery }`. `color` (traseira). Âncoras: centro da tela `[0, 0, 0.034]`, topo da tela `[0, 0.42, 0.034]`, botão lateral `[0.245, 0.2, 0]`, ilha de câmera (atrás) `[-0.12, 0.33, -0.045]`. Escala: na mesa ao lado do Nibble ~0,55; em exibição 0,9 a 1,3 |
 | `box`, `sphere`, `cylinder`, `arrow` | `color`, `metal`, `emissive`, `intensity` |
 
 ### Ênfase e sobreposições
