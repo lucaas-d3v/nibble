@@ -158,3 +158,37 @@ export function beam(o) {
     },
   };
 }
+
+/**
+ * Onda senoidal brilhante (frequência, luz, campo): bolinhas instanciadas coladas, numa linha ao longo de x.
+ * Campos: length (comprimento, padrão 1,6), wavelength (comprimento de onda, padrão 0,4), amplitude (0,08),
+ *   speed (ciclos por segundo da onda andando; negativo anda pra esquerda), start_at (a onda se desenha da
+ *   esquerda pra direita), draw (s pra desenhar inteira), stop (fração de 0 a 1 onde a onda para, como numa
+ *   parede), color, intensity, radius.
+ * Âncoras: começo [-length/2, 0, 0]; fim [length/2, 0, 0].
+ */
+export function wave(o) {
+  const L = o.length ?? 1.6, lam = o.wavelength ?? 0.4, A = o.amplitude ?? 0.08, rad = o.radius ?? 0.012;
+  const n = Math.max(8, Math.ceil(L / (rad * 0.7)));
+  const root = new THREE.Group();
+  const im = new THREE.InstancedMesh(new THREE.SphereGeometry(rad, 8, 6), glow(o.color ?? PALETTE.amber, o.intensity ?? 2.4), n);
+  im.castShadow = false; im.frustumCulled = false; im.userData.noProbe = true;
+  root.add(im);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
+  return {
+    root,
+    update(lt) {
+      const draw = o.start_at === undefined ? 1 : clamp01((lt - o.start_at) / (o.draw ?? 0.6));
+      const stop = o.stop ?? 1, ph = (o.speed ?? 1) * lt;
+      for (let i = 0; i < n; i++) {
+        const u = i / (n - 1), on = u <= draw && u <= stop;
+        const x = -L / 2 + L * u;
+        // pontas afinam (a onda nasce e some, sem corte seco)
+        const taper = Math.min(1, u * 12, (Math.min(draw, stop) - u) * 12 + 0.15);
+        p.set(x, A * Math.sin(2 * Math.PI * (x / lam - ph)), 0); s.setScalar(on ? Math.max(0.0001, taper) : 0.0001);
+        im.setMatrixAt(i, m4.compose(p, q, s));
+      }
+      im.instanceMatrix.needsUpdate = true;
+    },
+  };
+}

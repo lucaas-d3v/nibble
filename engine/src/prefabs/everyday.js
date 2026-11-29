@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { PALETTE, mesh, glow, smooth, clamp01, hash } from '../util.js';
-import { surfaceMaps } from '../sim/gen.js';
+import { PALETTE, mat, mesh, glow, smooth, clamp01, hash } from '../util.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { surfaceMaps, wornMaterial } from '../sim/gen.js';
 
 // Objetos do dia a dia: o que a pessoa reconhece no quadro 0 (celular, roteador, controle...).
 // Cada um com a ficha no topo, como pede a skill objetos-3d.
@@ -451,6 +452,38 @@ function paintCamera(c, W, H, u, lt) {
   c.strokeStyle = '#d7dde5'; c.lineWidth = W * 0.01; c.beginPath(); c.arc(W * 0.81, sy, W * 0.05, 0.3, 2.6); c.stroke(); c.beginPath(); c.arc(W * 0.81, sy, W * 0.05, 3.4, 5.8); c.stroke();
 }
 
+// vídeo vertical (o jeito que a pessoa vê vídeo no celular): cena, barra de progresso e, travado, a rodinha
+function paintVideo(c, W, H, u, v, lt) {
+  const g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#1f3b63'); g.addColorStop(0.55, '#b9654a'); g.addColorStop(1, '#2a1c2c');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // cena: sol, prédios e uma pessoa andando (o que muda de quadro a quadro quando o vídeo anda)
+  const walk = u.buffering ? 0.4 : (v % 1);
+  c.fillStyle = '#ffd59a'; c.beginPath(); c.arc(W * 0.7, H * 0.36, W * 0.12, 0, 7); c.fill();
+  c.fillStyle = '#251a2b';
+  [[0.0, 0.5, 0.22], [0.2, 0.42, 0.16], [0.38, 0.55, 0.2], [0.6, 0.47, 0.18], [0.8, 0.52, 0.22]].forEach(([x, y, w]) => c.fillRect(W * x, H * y, W * w, H));
+  c.fillStyle = 'rgba(255,214,150,0.55)';
+  for (let i = 0; i < 18; i++) c.fillRect(W * (0.03 + (i % 6) * 0.16), H * (0.58 + Math.floor(i / 6) * 0.06), W * 0.035, H * 0.018);
+  const px = W * (0.2 + 0.6 * walk), py = H * 0.78;
+  c.fillStyle = '#0d0a12'; c.beginPath(); c.arc(px, py - H * 0.075, W * 0.035, 0, 7); c.fill();
+  rr(c, px - W * 0.03, py - H * 0.06, W * 0.06, H * 0.07, W * 0.02); c.fill();
+  if (u.buffering) {
+    c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(0, 0, W, H);
+    const a0 = Math.floor(lt * 14) / 14 * Math.PI * 2.4, R = W * 0.12;
+    c.lineCap = 'round'; c.lineWidth = W * 0.028;
+    c.strokeStyle = 'rgba(255,255,255,0.2)'; c.beginPath(); c.arc(W / 2, H * 0.47, R, 0, 7); c.stroke();
+    c.strokeStyle = '#f1f5f9'; c.beginPath(); c.arc(W / 2, H * 0.47, R, a0, a0 + 1.9); c.stroke();
+    c.fillStyle = C.text; c.font = FONT(700, W * 0.07); c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(u.label ?? 'carregando', W / 2, H * 0.47 + R + W * 0.1);
+  }
+  // barra de progresso: vermelho o que já passou, cinza o que já baixou
+  const by = H * 0.93, bx = W * 0.06, bw = W * 0.88, played = clamp01(u.buffering ? (u.progress ?? 0.35) : v % 1);
+  c.fillStyle = 'rgba(255,255,255,0.25)'; rr(c, bx, by, bw, H * 0.007, H * 0.004); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.5)'; rr(c, bx, by, bw * Math.min(1, played + (u.buffering ? 0.02 : 0.15)), H * 0.007, H * 0.004); c.fill();
+  c.fillStyle = '#ff3b3b'; rr(c, bx, by, bw * played, H * 0.007, H * 0.004); c.fill();
+  c.beginPath(); c.arc(bx + bw * played, by + H * 0.0035, W * 0.022, 0, 7); c.fill();
+}
+
 // ---------------------------------------------------------------- celular
 
 /**
@@ -478,6 +511,8 @@ function paintCamera(c, W, H, u, lt) {
  *     { kind: 'qr', torn (0 a 0,3: fração rasgada), scribble, ok_at, result, hint }
  *     { kind: 'download', from, to, at, dur, file, size, sub, color }
  *     { kind: 'text', text, size, color, colors, y, bg, type_at, char_time }
+ *     { kind: 'video', buffering (rodinha de carregando), progress (0 a 1, onde parou), from, to, at, dur (andamento
+ *       quando toca), label }
  *     { kind: 'off' } (tela apagada)
  *   status: { time, signal (0..4; -1 = sem rede), wifi (0..3, 'off' ou ausente), airplane, bluetooth, battery }
  *   color: cor da traseira; brightness: intensidade da tela (padrão 1,1, abaixo do limiar do bloom).
@@ -552,6 +587,7 @@ export function phone(o) {
         case 'camera': q = `${u.press_at !== undefined ? Math.round(clamp01((lt - u.press_at) / 0.5) * 30) : 0}|${u.ir_at !== undefined && lt >= u.ir_at && lt < u.ir_at + (u.ir_dur ?? 1.6) ? Math.floor(lt * 14) : -1}`; break;
         case 'text': q = u.type_at === undefined ? '' : `${Math.max(0, Math.floor((lt - u.type_at) / (u.char_time ?? 0.06)))}`; break;
         case 'off': q = ''; break;
+        case 'video': q = u.buffering ? `b${Math.floor(lt * 14)}` : `${Math.round(v * 300)}`; break;
         default: q = `${Math.floor(v)}`;
       }
       scr.draw(`${k}|${kind}|${q}`, (c, w, h) => {
@@ -563,9 +599,10 @@ export function phone(o) {
         else if (kind === 'download') paintDownload(c, w, h, u, v);
         else if (kind === 'qr') paintQr(c, w, h, u, lt);
         else if (kind === 'camera') paintCamera(c, w, h, u, lt);
+        else if (kind === 'video') paintVideo(c, w, h, u, v, lt);
         else paintText(c, w, h, u, lt);
         // a barra de status vai por cima de tudo (o mapa ocupa a tela inteira)
-        if (kind === 'map') { const gr = c.createLinearGradient(0, 0, 0, h * 0.06); gr.addColorStop(0, 'rgba(5,8,13,0.95)'); gr.addColorStop(1, 'rgba(5,8,13,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h * 0.06); }
+        if (kind === 'map' || kind === 'video') { const gr = c.createLinearGradient(0, 0, 0, h * 0.06); gr.addColorStop(0, 'rgba(5,8,13,0.95)'); gr.addColorStop(1, 'rgba(5,8,13,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h * 0.06); }
         statusBar(c, w, h, st);
       });
     },
@@ -673,6 +710,206 @@ export function satellite(o) {
         r.position.y = -0.2 - k * 0.9;
         const rad = 0.06 + k * 0.42; r.scale.set(rad, rad, rad * 0.6 + 0.4);
         m.opacity = Math.sin(Math.PI * Math.min(1, ph * 1.3)) * 0.9;
+      });
+    },
+  };
+}
+
+// ---------------------------------------------------------------- micro-ondas
+
+// porta: moldura preta opaca e janela com a grade de furinhos (a luz passa, a onda de 12 cm não)
+let doorTex = null;
+function doorTexture() {
+  if (doorTex) return doorTex;
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 768;
+  const c = cv.getContext('2d');
+  c.fillStyle = 'rgba(12,14,18,1)'; c.fillRect(0, 0, 1024, 768);
+  const x0 = 110, y0 = 120, w = 760, h = 520;
+  c.clearRect(x0, y0, w, h);
+  c.fillStyle = 'rgba(8,10,14,0.22)'; c.fillRect(x0, y0, w, h);
+  c.fillStyle = 'rgba(10,12,16,0.6)';
+  for (let y = y0 + 6; y < y0 + h; y += 14) for (let x = x0 + 6 + ((y / 14) % 2) * 7; x < x0 + w; x += 14) { c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); }
+  c.strokeStyle = 'rgba(70,78,90,1)'; c.lineWidth = 6; c.strokeRect(x0, y0, w, h);
+  doorTex = new THREE.CanvasTexture(cv); doorTex.colorSpace = THREE.SRGBColorSpace; doorTex.anisotropy = 8;
+  return doorTex;
+}
+
+/**
+ * Micro-ondas de bancada genérico (sem marca).
+ * Onde aparece: ep04_microondas, plano hero (na mesa, ao lado do Nibble) e prop/macro (a porta e a grade).
+ * Identidade: caixa larga e baixa, porta com janela escura e grade de furinhos ocupando dois terços da frente,
+ *   painel à direita com visor de tempo e teclas, puxador, luz amarela por dentro e o prato girando com a caneca.
+ *   Sem o painel vira forno; sem a janela, um cofre.
+ * Medidas de referência (20 a 25 L): ~45 × 26 × 34 cm; janela ~28 × 17 cm. Maior lado = 1: 1 × 0,58 × 0,74.
+ * Base em y = 0, frente pra +z. Dobradiça da porta à esquerda.
+ * Campos: on_at (liga: luz, prato girando, visor contando), off_at, timer (s no visor, padrão 30), open_at (abre a
+ *   porta), food ('mug' | 'none'), color (corpo), leak_at (anéis âmbar fracos saindo da porta: o vazamento),
+ *   leak_period, leak_strength (opacidade, padrão 0,5).
+ * Âncoras: janela [-0.14, 0.3, 0.38]; visor [0.36, 0.47, 0.38]; grade (canto da janela) [-0.3, 0.42, 0.38];
+ *   painel [0.36, 0.25, 0.38].
+ */
+export function microwave(o) {
+  const W = 1, H = 0.58, D = 0.74, z = D / 2;
+  const root = new THREE.Group();
+  const body = wornMaterial(o.color ?? 0xd3d8de, 'rubber', { seed: o.seed ?? 17, metalness: 0.15, roughness: 0.62, normalScale: 0.08 });
+  // carcaça oca: tampa, fundo, lateral esquerda, fundo de trás e o bloco do painel à direita. A frente fica
+  // aberta atrás da porta, pra janela mostrar o interior aceso
+  const t = 0.035, y0 = 0.02, PW = 0.31;
+  root.add(mesh(new RoundedBoxGeometry(W, t, D, 3, 0.014), body, { pos: [0, H - t / 2, 0] }));
+  root.add(mesh(new RoundedBoxGeometry(W, t, D, 3, 0.014), body, { pos: [0, y0 + t / 2, 0] }));
+  root.add(mesh(new RoundedBoxGeometry(t, H - y0, D, 3, 0.014), body, { pos: [-W / 2 + t / 2, y0 + (H - y0) / 2, 0] }));
+  root.add(mesh(new RoundedBoxGeometry(W, H - y0, t, 3, 0.014), body, { pos: [0, y0 + (H - y0) / 2, -D / 2 + t / 2] }));
+  root.add(mesh(new RoundedBoxGeometry(PW, H - y0, D, 3, 0.02), body, { pos: [W / 2 - PW / 2, y0 + (H - y0) / 2, 0] }));
+  for (const [x, zz] of [[-0.42, -0.3], [0.42, -0.3], [-0.42, 0.3], [0.42, 0.3]]) root.add(mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.025, 16), mat(0x15181d, { roughness: 0.9 }), { pos: [x, 0.0125, zz] }));
+  // frestas de ventilação na lateral direita
+  const vent = mat(0x1a1d22, { roughness: 0.8 });
+  for (let i = 0; i < 7; i++) root.add(mesh(new THREE.BoxGeometry(0.004, 0.012, 0.22), vent, { pos: [W / 2 + 0.001, 0.36 + i * 0.025, -0.12], shadow: false }));
+  // interior: paredes claras que acendem quando liga
+  const cav = { x0: -W / 2 + 0.036, x1: W / 2 - 0.311, y0: y0 + t + 0.001, y1: H - t - 0.001, z0: -z + t + 0.001, z1: z - 0.002 };
+  const cw = cav.x1 - cav.x0, ch = cav.y1 - cav.y0, cd = cav.z1 - cav.z0, cx = (cav.x0 + cav.x1) / 2;
+  const inner = new THREE.MeshStandardMaterial({ color: 0xbfc3b8, roughness: 0.7, side: THREE.BackSide, emissive: 0xffc46b, emissiveIntensity: 0 });
+  root.add(mesh(new THREE.BoxGeometry(cw, ch, cd), inner, { pos: [cx, (cav.y0 + cav.y1) / 2, (cav.z0 + cav.z1) / 2], shadow: false }));
+  // prato giratório de vidro e a caneca
+  const plateGroup = new THREE.Group(); plateGroup.position.set(cx, cav.y0 + 0.02, -0.03);
+  plateGroup.add(mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.012, 48), new THREE.MeshStandardMaterial({ color: 0xd8e2e8, roughness: 0.15, transparent: true, opacity: 0.55, emissive: 0xffc46b, emissiveIntensity: 0 }), { shadow: false }));
+  const mugMat = new THREE.MeshStandardMaterial({ color: 0xc8463a, roughness: 0.4, emissive: 0xffb050, emissiveIntensity: 0 });
+  if ((o.food ?? 'mug') === 'mug') {
+    const prof = [[0, 0], [0.055, 0], [0.06, 0.01], [0.062, 0.12], [0.055, 0.12], [0.053, 0.02], [0, 0.02]].map(([x, y]) => new THREE.Vector2(x, y));
+    const mug = new THREE.Group();
+    mug.add(mesh(new THREE.LatheGeometry(prof, 32), mugMat));
+    mug.add(mesh(new THREE.TorusGeometry(0.03, 0.009, 8, 20, Math.PI * 1.2), mugMat, { pos: [0.064, 0.065, 0], rot: [0, 0, -Math.PI * 0.6] }));
+    mug.add(mesh(new THREE.CircleGeometry(0.053, 24), mat(0x3b2416, { roughness: 0.25 }), { pos: [0, 0.1, 0], rot: [-Math.PI / 2, 0, 0], shadow: false }));
+    mug.position.set(0.05, 0.006, 0.02);
+    plateGroup.add(mug);
+  }
+  root.add(plateGroup);
+  // porta na dobradiça da esquerda
+  const hinge = new THREE.Group(); hinge.position.set(-W / 2 + 0.02, 0, z + 0.004);
+  const dw = 0.66, dh = H - 0.08;
+  const doorFrame = new THREE.MeshPhysicalMaterial({ color: 0x0c0e12, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.22, transparent: true, opacity: 1, map: doorTexture(), depthWrite: false });
+  hinge.add(mesh(new THREE.PlaneGeometry(dw, dh), doorFrame, { pos: [dw / 2, 0.04 + dh / 2, 0.012], shadow: false }));
+  const edgeMat = new THREE.MeshStandardMaterial({ color: 0x15181d, roughness: 0.5 });
+  for (const [x, y, w, h] of [[dw / 2, 0.04 + 0.006, dw, 0.012], [dw / 2, 0.04 + dh - 0.006, dw, 0.012], [0.006, 0.04 + dh / 2, 0.012, dh], [dw - 0.006, 0.04 + dh / 2, 0.012, dh]]) {
+    hinge.add(mesh(new THREE.BoxGeometry(w, h, 0.024), edgeMat, { pos: [x, y, 0] }));
+  }
+  const handle = new THREE.MeshPhysicalMaterial({ color: 0xc3cad3, metalness: 1, roughness: 0.3 });
+  hinge.add(mesh(new RoundedBoxGeometry(0.03, dh * 0.7, 0.04, 3, 0.012), handle, { pos: [dw - 0.035, 0.04 + dh / 2, 0.035] }));
+  root.add(hinge);
+  // painel: vidro preto, visor e teclas
+  const panel = new THREE.MeshPhysicalMaterial({ color: 0x0d1014, roughness: 0.3, clearcoat: 0.7 });
+  root.add(mesh(new RoundedBoxGeometry(0.27, H - 0.08, 0.02, 2, 0.008), panel, { pos: [W / 2 - 0.165, 0.04 + (H - 0.08) / 2, z + 0.004] }));
+  const disp = canvasScreen(256, 0.42);
+  root.add(mesh(new THREE.PlaneGeometry(0.2, 0.084), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: disp.tex, emissiveIntensity: 1.2 }), { pos: [W / 2 - 0.165, 0.47, z + 0.0155], shadow: false }));
+  const keys = new THREE.InstancedMesh(new RoundedBoxGeometry(0.05, 0.034, 0.012, 2, 0.005), new THREE.MeshStandardMaterial({ color: 0x3a414b, roughness: 0.5 }), 12);
+  const dd = new THREE.Object3D();
+  for (let i = 0; i < 12; i++) { dd.position.set(W / 2 - 0.235 + (i % 3) * 0.07, 0.385 - Math.floor(i / 3) * 0.048, z + 0.017); dd.updateMatrix(); keys.setMatrixAt(i, dd.matrix); }
+  keys.instanceMatrix.needsUpdate = true; keys.castShadow = keys.receiveShadow = true; keys.userData.noProbe = true;
+  root.add(keys);
+  const startMat = new THREE.MeshStandardMaterial({ color: 0x2e7d4f, roughness: 0.4, emissive: 0x4ade80, emissiveIntensity: 0 });
+  root.add(mesh(new RoundedBoxGeometry(0.2, 0.05, 0.014, 2, 0.008), startMat, { pos: [W / 2 - 0.165, 0.1, z + 0.017] }));
+  // vazamento: anéis âmbar fracos saindo da janela pra frente (o tiquinho que a grade não segura)
+  const leaks = [];
+  if (o.leak_at !== undefined) for (let i = 0; i < 4; i++) {
+    const m = new THREE.MeshBasicMaterial({ color: o.leak_color ?? PALETTE.amber, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    const r = mesh(new THREE.TorusGeometry(1, 0.012, 8, 72), m, { pos: [cx, (cav.y0 + cav.y1) / 2, z + 0.05], shadow: false });
+    root.add(r); leaks.push({ r, m });
+  }
+  const onAt = o.on_at, offAt = o.off_at ?? 1e9, timer = o.timer ?? 30;
+  return {
+    root,
+    update(lt) {
+      leaks.forEach(({ r, m }, i) => {
+        const u = (lt - o.leak_at) / (o.leak_period ?? 0.6) - i, alive = lt < offAt;
+        if (u < 0 || !alive) { r.visible = false; return; }
+        const ph = (u % leaks.length) / leaks.length;
+        r.visible = true;
+        const rad = 0.12 + smooth(ph) * 0.9; r.scale.set(rad, rad * 0.8, 1);
+        r.position.z = z + 0.05 + smooth(ph) * 0.5;
+        m.opacity = Math.sin(Math.PI * Math.min(1, ph * 1.2)) * (o.leak_strength ?? 0.5);
+      });
+      const on = onAt !== undefined && lt >= onAt && lt < offAt;
+      const k = on ? smooth((lt - onAt) / 0.15) : 0;
+      inner.emissiveIntensity = 0.85 * k;
+      plateGroup.children[0].material.emissiveIntensity = 0.25 * k;
+      mugMat.emissiveIntensity = 0.18 * k;
+      startMat.emissiveIntensity = on ? 0.9 : 0;
+      // o prato gira a ~6 rpm; o ângulo é a integral do tempo ligado (não acumula estado)
+      const run = onAt === undefined ? 0 : Math.max(0, Math.min(lt, offAt) - onAt);
+      plateGroup.rotation.y = run * 0.63;
+      const left = on ? Math.max(0, Math.ceil(timer - (lt - onAt))) : timer;
+      disp.draw(`${on}|${left}`, (c, w, h) => {
+        c.fillStyle = '#040506'; c.fillRect(0, 0, w, h);
+        c.fillStyle = on ? '#4de2ff' : '#1d4a57'; c.font = '600 82px "JetBrains Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(`${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, w / 2, h / 2 + 4);
+      });
+      const open = o.open_at !== undefined ? smooth((lt - o.open_at) / 0.5) : 0;
+      hinge.rotation.y = -open * 1.6;
+    },
+  };
+}
+
+// ---------------------------------------------------------------- roteador
+
+/**
+ * Roteador Wi-Fi genérico (sem marca).
+ * Onde aparece: ep04_microondas e ep17_wifi, planos hero e prop.
+ * Identidade: caixa preta baixa e larga, 2 a 4 antenas pra cima atrás, fileira de LEDs na frente, pés de borracha.
+ *   Sem as antenas vira um decodificador; sem os LEDs, uma caixa.
+ * Medidas de referência: ~23 × 15 × 3,5 cm, antenas ~16 cm. Maior lado = 1: 1 × 0,15 × 0,65; antenas 0,68.
+ * Base em y = 0, frente pra +z.
+ * Campos: antennas (2..4, padrão 3), on_at (LEDs acendem; ausente = ligado), traffic (0..1, pisca mais rápido),
+ *   wave_at (ondas de Wi-Fi saindo em anéis), period, color (cor das ondas).
+ * Âncoras: LEDs [0, 0.1, 0.33]; ponta da antena do meio [0, 0.86, -0.26]; topo [0, 0.17, 0].
+ */
+export function router(o) {
+  const root = new THREE.Group();
+  const shell = wornMaterial(0x1e232b, 'rubber', { seed: o.seed ?? 29, roughness: 0.8, normalScale: 0.3 });
+  root.add(mesh(new RoundedBoxGeometry(1, 0.13, 0.65, 4, 0.05), shell, { pos: [0, 0.025 + 0.065, 0] }));
+  // tampa com frestas (relevo raso e largo, que lê de longe)
+  const slot = mat(0x0c0f13, { roughness: 0.9 });
+  for (let i = 0; i < 6; i++) root.add(mesh(new THREE.BoxGeometry(0.5, 0.004, 0.02), slot, { pos: [0, 0.156, -0.15 + i * 0.05], shadow: false }));
+  for (const [x, zz] of [[-0.42, -0.25], [0.42, -0.25], [-0.42, 0.25], [0.42, 0.25]]) root.add(mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.025, 14), mat(0x0e1014, { roughness: 0.95 }), { pos: [x, 0.0125, zz] }));
+  // LEDs na frente
+  const leds = [];
+  for (let i = 0; i < 5; i++) {
+    const m = glow(i === 0 ? PALETTE.amber : PALETTE.cyan, 0);
+    root.add(mesh(new THREE.SphereGeometry(0.012, 12, 8), m, { pos: [-0.16 + i * 0.08, 0.1, 0.326], shadow: false }));
+    leds.push(m);
+  }
+  // antenas: articulação e haste arredondada
+  const ant = wornMaterial(0x171b21, 'rubber', { seed: (o.seed ?? 29) + 3, roughness: 0.7, normalScale: 0.2 });
+  const n = Math.max(2, Math.min(4, o.antennas ?? 3));
+  for (let i = 0; i < n; i++) {
+    const x = n === 1 ? 0 : -0.38 + (0.76 * i) / (n - 1);
+    const g = new THREE.Group(); g.position.set(x, 0.15, -0.26);
+    g.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.05, 20), ant, { rot: [0, 0, Math.PI / 2] }));
+    g.add(mesh(new THREE.CapsuleGeometry(0.028, 0.6, 6, 16), ant, { pos: [0, 0.33, 0] }));
+    g.rotation.z = (x === 0 ? 0 : -Math.sign(x)) * 0.12;
+    root.add(g);
+  }
+  // ondas de Wi-Fi: anéis que saem do roteador e abrem
+  const rings = [];
+  if (o.wave_at !== undefined) for (let i = 0; i < 4; i++) {
+    const m = new THREE.MeshBasicMaterial({ color: o.color ?? PALETTE.cyan, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    const r = mesh(new THREE.TorusGeometry(1, 0.016, 8, 72), m, { rot: [Math.PI / 2, 0, 0], pos: [0, 0.35, -0.1], shadow: false });
+    root.add(r); rings.push({ r, m });
+  }
+  return {
+    root,
+    update(lt) {
+      const on = o.on_at === undefined || lt >= o.on_at;
+      leds.forEach((m, i) => {
+        const blink = i === 0 ? 1 : Math.floor(lt * (3 + 9 * (o.traffic ?? 0.3)) + hash(i) * 7) % 2;
+        m.emissiveIntensity = on ? (i === 0 ? 2.2 : 1.5 + 2.5 * blink) : 0;
+      });
+      const per = o.period ?? 0.8;
+      rings.forEach(({ r, m }, i) => {
+        const u = (lt - o.wave_at) / per - i;
+        if (u < 0) { r.visible = false; return; }
+        const ph = (u % rings.length) / rings.length;
+        r.visible = true;
+        const rad = 0.15 + smooth(ph) * 1.6; r.scale.set(rad, rad, 1);
+        m.opacity = Math.sin(Math.PI * Math.min(1, ph * 1.2)) * 0.45;
       });
     },
   };

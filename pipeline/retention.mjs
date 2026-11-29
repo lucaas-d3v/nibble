@@ -72,7 +72,7 @@ export function retention(episode, timeline) {
     for (const o of sc.objects ?? []) {
       if (o.appear_at !== undefined) ev.push(at(o.appear_at));
       (o.keys ?? []).forEach((k) => ev.push(at(k.t)));
-      for (const f of ['press_at', 'start_at', 'type_at', 'open_at', 'hit_at', 'seek_at', 'spin_at', 'write_at', 'on_at']) if (o[f] !== undefined) ev.push(at(o[f]));
+      for (const f of ['press_at', 'start_at', 'type_at', 'open_at', 'hit_at', 'seek_at', 'spin_at', 'write_at', 'on_at', 'off_at', 'broadcast_at', 'wave_at', 'leak_at']) if (o[f] !== undefined) ev.push(at(o[f]));
       // tela do celular: cada estado (ou animação) que entra no "at", e os eventos dentro dele
       for (const u of [o.ui ?? []].flat()) for (const f of ['at', 'press_at', 'ok_at', 'result_at', 'ir_at', 'type_at']) if (u[f] !== undefined) ev.push(at(u[f]));
     }

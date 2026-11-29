@@ -621,7 +621,10 @@
                     "terminal",
                     "phone",
                     "satellite",
-                    "beam"
+                    "beam",
+                    "microwave",
+                    "router",
+                    "wave"
                   ]
                 },
                 "pos": {

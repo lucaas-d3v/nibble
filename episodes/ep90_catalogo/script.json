@@ -584,6 +584,167 @@
           }
         }
       ]
+    },
+    {
+      "id": "15_microwave",
+      "tone": "explain",
+      "environment": "bancada",
+      "narration": "Este é o objeto micro-ondas, ligado, com a porta abrindo no fim.",
+      "hud_text": "microwave",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "focus": [
+        0.15,
+        1.65,
+        0.2
+      ],
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "microwave",
+          "pos": [
+            0.15,
+            1.35,
+            0
+          ],
+          "rot": [
+            0.1,
+            -0.35,
+            0
+          ],
+          "scale": 1.0,
+          "on_at": 0.2,
+          "off_at": 3.0,
+          "open_at": 3.3,
+          "leak_at": 0.6
+        }
+      ]
+    },
+    {
+      "id": "16_router",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto roteador, com as ondas de Wi-Fi saindo.",
+      "hud_text": "router",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "router",
+          "pos": [
+            0.15,
+            1.35,
+            0
+          ],
+          "rot": [
+            0.3,
+            -0.4,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "float_swing": 0.12,
+          "wave_at": 0.3,
+          "traffic": 0.7
+        }
+      ]
+    },
+    {
+      "id": "17_wave",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "E a onda, que se desenha e anda, em âmbar e em ciano.",
+      "hud_text": "wave",
+      "camera": "hero",
+      "camera_move": "static",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "a",
+          "type": "wave",
+          "pos": [
+            0,
+            1.9,
+            0
+          ],
+          "length": 1.4,
+          "wavelength": 0.35,
+          "amplitude": 0.08,
+          "start_at": 0.2
+        },
+        {
+          "id": "c",
+          "type": "wave",
+          "pos": [
+            0,
+            1.45,
+            0
+          ],
+          "length": 1.4,
+          "wavelength": 0.18,
+          "amplitude": 0.06,
+          "start_at": 0.8,
+          "speed": 2,
+          "color": 3725055
+        }
+      ]
+    },
+    {
+      "id": "18_phone_video",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "E a tela de vídeo do celular: travada, depois tocando.",
+      "hud_text": "phone (video)",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "phone",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0,
+            -0.35,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "float_swing": 0.12,
+          "status": {
+            "wifi": 1
+          },
+          "ui": [
+            {
+              "kind": "video",
+              "buffering": true,
+              "progress": 0.4
+            },
+            {
+              "kind": "video",
+              "at": 2.0,
+              "from": 0.4,
+              "to": 0.7,
+              "dur": 2.5
+            }
+          ]
+        }
+      ]
     }
   ]
 }
