@@ -201,6 +201,24 @@ function paintMap(c, W, H, u, v, lt) {
   c.fillStyle = '#3a2600'; c.beginPath(); c.arc(dx, dy - pr * 1.85, pr * 0.38, 0, 7); c.fill();
   // você: ponto com halo de precisão e cone de direção
   const hx = here.x * W, hy = here.y * H, acc = anim(u.acc, lt, 0.1) * W;
+  // círculos de distância (um por satélite) abrindo até se cruzarem no ponto
+  if (u.rings) {
+    const R = u.rings, k = smooth((lt - (R.at ?? 0)) / (R.dur ?? 1.2)), n = R.n ?? 3;
+    const centers = [[0.12, 0.2], [0.9, 0.26], [0.5, 0.93], [0.1, 0.9]].slice(0, n);
+    centers.forEach(([cx, cy], i) => {
+      const dx = cx * W - hx, dy = cy * H - hy, dist = Math.hypot(dx, dy), ki = smooth((lt - (R.at ?? 0) - i * 0.15) / (R.dur ?? 1.2));
+      if (ki <= 0) return;
+      c.strokeStyle = 'rgba(5,8,13,0.85)'; c.lineWidth = W * 0.03;
+      c.beginPath(); c.arc(cx * W, cy * H, dist * ki, 0, 7); c.stroke();
+      c.strokeStyle = `rgba(56,214,255,${0.45 + 0.55 * ki})`; c.lineWidth = W * 0.016;
+      c.beginPath(); c.arc(cx * W, cy * H, dist * ki, 0, 7); c.stroke();
+      // o satélite de cada círculo: ponto ciano com anel
+      c.fillStyle = '#05080d'; c.beginPath(); c.arc(cx * W, cy * H, W * 0.042, 0, 7); c.fill();
+      c.strokeStyle = C.cyan; c.lineWidth = W * 0.01; c.beginPath(); c.arc(cx * W, cy * H, W * 0.042, 0, 7); c.stroke();
+      c.fillStyle = C.cyan; c.beginPath(); c.arc(cx * W, cy * H, W * 0.018, 0, 7); c.fill();
+    });
+    if (k >= 1) { c.strokeStyle = C.amber; c.lineWidth = W * 0.014; c.beginPath(); c.arc(hx, hy, W * 0.06, 0, 7); c.stroke(); }
+  }
   c.fillStyle = 'rgba(56,214,255,0.16)'; c.beginPath(); c.arc(hx, hy, acc, 0, 7); c.fill();
   c.strokeStyle = 'rgba(56,214,255,0.45)'; c.lineWidth = W * 0.004; c.stroke();
   const cone = c.createRadialGradient(hx, hy, 0, hx, hy, W * 0.13);
@@ -528,7 +546,7 @@ export function phone(o) {
       // chave quantizada: só o que muda o desenho
       let q;
       switch (kind) {
-        case 'map': q = `${Math.round(v * 600)}|${Math.round(anim(u.acc, lt, 0.1) * 400)}`; break;
+        case 'map': q = `${Math.round(v * 600)}|${Math.round(anim(u.acc, lt, 0.1) * 400)}|${u.rings ? Math.round(clamp01((lt - (u.rings.at ?? 0)) / ((u.rings.dur ?? 1.2) + 0.5)) * 90) : ''}`; break;
         case 'login': q = `${Math.round(v)}|${Math.floor(lt * 2.5) % 2}|${lt >= (u.result_at ?? 1e9)}`; break;
         case 'qr': q = `${lt >= (u.ok_at ?? 1e9) ? 'ok' : Math.floor(lt * 24)}`; break;
         case 'camera': q = `${u.press_at !== undefined ? Math.round(clamp01((lt - u.press_at) / 0.5) * 30) : 0}|${u.ir_at !== undefined && lt >= u.ir_at && lt < u.ir_at + (u.ir_dur ?? 1.6) ? Math.floor(lt * 14) : -1}`; break;
@@ -549,6 +567,112 @@ export function phone(o) {
         // a barra de status vai por cima de tudo (o mapa ocupa a tela inteira)
         if (kind === 'map') { const gr = c.createLinearGradient(0, 0, 0, h * 0.06); gr.addColorStop(0, 'rgba(5,8,13,0.95)'); gr.addColorStop(1, 'rgba(5,8,13,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h * 0.06); }
         statusBar(c, w, h, st);
+      });
+    },
+  };
+}
+
+// ---------------------------------------------------------------- satélite
+
+// painel solar: células azuis com fio prateado (lê como "satélite" de longe)
+let solarTex = null;
+function solarTexture() {
+  if (solarTex) return solarTex;
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#c3ccd8'; c.fillRect(0, 0, 512, 256);
+  const cols = 8, rows = 4, pad = 10, gap = 5, cw = (512 - 2 * pad - (cols - 1) * gap) / cols, ch = (256 - 2 * pad - (rows - 1) * gap) / rows;
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    const x = pad + i * (cw + gap), y = pad + j * (ch + gap);
+    const g = c.createLinearGradient(x, y, x + cw, y + ch);
+    const k = hash(i * 7 + j * 13) * 0.25;
+    g.addColorStop(0, `rgb(${24 + k * 40},${52 + k * 50},${118 + k * 60})`); g.addColorStop(1, `rgb(${14 + k * 20},${30 + k * 30},${78 + k * 40})`);
+    c.fillStyle = g; c.fillRect(x, y, cw, ch);
+    c.strokeStyle = 'rgba(190,205,225,0.35)'; c.lineWidth = 1.5;
+    for (let s = 1; s < 4; s++) { c.beginPath(); c.moveTo(x + (cw * s) / 4, y); c.lineTo(x + (cw * s) / 4, y + ch); c.stroke(); }
+  }
+  solarTex = new THREE.CanvasTexture(cv); solarTex.colorSpace = THREE.SRGBColorSpace; solarTex.anisotropy = 8;
+  return solarTex;
+}
+
+/**
+ * Satélite de navegação genérico (inspirado nos de GPS, sem marca nem bandeira).
+ * Onde aparece: ep03_gps, plano hero e low (no céu, acima do celular) e prop.
+ * Identidade: caixa coberta de manta dourada amassada, duas asas de painel solar azul com fio prateado,
+ *   antenas apontando pra Terra (pra baixo). Sem as asas vira uma caixa; sem o dourado, um poste.
+ * Medidas: o de GPS tem corpo de ~2 m e asas abertas de mais de 10 m; aqui o corpo foi engordado pra ler
+ *   no celular (o canal estiliza peça em exibição, como a tecla gigante do ep01). Maior lado (asas) = 1.
+ * Centro na origem, antenas pra -y (a Terra), painéis de frente pra +z.
+ * Campos: broadcast_at (começa a "gritar": anéis de sinal descendo; ausente = não emite), period (s entre anéis),
+ *   color (cor do sinal, padrão ciano).
+ * Âncoras: corpo [0, 0, 0.11]; antenas [0, -0.17, 0]; ponta da asa direita [0.5, 0, 0].
+ */
+export function satellite(o) {
+  const root = new THREE.Group();
+  const wear = surfaceMaps('rubber', o.seed ?? 41);
+  const rep = (t, r) => { const x = t.clone(); x.repeat.set(...r); x.needsUpdate = true; return x; };
+  // corpo: manta térmica dourada (o relevo do mapa de desgaste vira o amassado da manta)
+  // metal puro some no ambiente fraco do motor (fica marrom no vazio): meio metal, pra luz difusa dar o dourado
+  const foil = new THREE.MeshStandardMaterial({
+    color: 0xf0ae3c, metalness: 0.55, roughness: 0.36, roughnessMap: rep(wear.rm, [2, 2]),
+    normalMap: rep(wear.normalMap, [3, 3]), normalScale: new THREE.Vector2(1.6, 1.6),
+  });
+  const bus = new THREE.Group();
+  bus.add(mesh(slab(0.24, 0.26, 0.2, 0.025, 0.01, 6), foil));
+  // radiadores brancos nas laterais e a tampa de cima
+  const white = new THREE.MeshStandardMaterial({ color: 0xdfe3e8, roughness: 0.55, metalness: 0.1, roughnessMap: rep(wear.rm, [1, 1]) });
+  for (const s of [-1, 1]) bus.add(mesh(slab(0.14, 0.2, 0.012, 0.01, 0.003), white, { pos: [s * 0.121, 0, 0], rot: [0, Math.PI / 2, 0] }));
+  bus.add(mesh(slab(0.2, 0.17, 0.012, 0.012, 0.003), white, { pos: [0, 0.131, 0], rot: [Math.PI / 2, 0, 0] }));
+  root.add(bus);
+  // antenas pra Terra: prato com hélices
+  const plate = new THREE.MeshStandardMaterial({ color: 0xb9c2cc, metalness: 0.8, roughness: 0.3 });
+  root.add(mesh(new THREE.CylinderGeometry(0.095, 0.1, 0.018, 40), plate, { pos: [0, -0.138, 0] }));
+  const helix = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.011, 0.013, 0.07, 14), new THREE.MeshStandardMaterial({ color: 0xe8ecf0, roughness: 0.4, metalness: 0.2 }), 10);
+  const d = new THREE.Object3D();
+  for (let i = 0; i < 10; i++) {
+    const inner = i < 4, a = (i / (inner ? 4 : 6)) * Math.PI * 2 + (inner ? 0.4 : 0), r = inner ? 0.035 : 0.075;
+    d.position.set(Math.cos(a) * r, -0.18, Math.sin(a) * r); d.updateMatrix(); helix.setMatrixAt(i, d.matrix);
+  }
+  helix.instanceMatrix.needsUpdate = true; helix.castShadow = helix.receiveShadow = true; helix.userData.noProbe = true;
+  root.add(helix);
+  // asas: haste, dobradiça e dois painéis de cada lado
+  const boom = new THREE.MeshStandardMaterial({ color: 0x9aa5b2, metalness: 0.9, roughness: 0.3 });
+  const cells = new THREE.MeshStandardMaterial({ map: solarTexture(), metalness: 0.35, roughness: 0.28, roughnessMap: rep(wear.rm, [1, 1]) });
+  const backMat = new THREE.MeshStandardMaterial({ color: 0xd5dbe2, roughness: 0.6 });
+  for (const s of [-1, 1]) {
+    root.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.06, 12), boom, { pos: [s * 0.15, 0, 0], rot: [0, 0, Math.PI / 2] }));
+    for (const k of [0, 1]) {
+      const cx = s * (0.205 + k * 0.155);
+      const panel = new THREE.Group();
+      panel.add(mesh(new THREE.BoxGeometry(0.15, 0.17, 0.008), backMat));
+      panel.add(mesh(new THREE.PlaneGeometry(0.146, 0.166), cells, { pos: [0, 0, 0.0045], shadow: false }));
+      panel.position.set(cx, 0, 0); panel.rotation.x = -0.12;
+      root.add(panel);
+    }
+  }
+  // sinal: anéis descendo e abrindo, como quem grita pra todo mundo embaixo
+  const N = 4, rings = [];
+  if (o.broadcast_at !== undefined) {
+    for (let i = 0; i < N; i++) {
+      const m = new THREE.MeshBasicMaterial({ color: o.color ?? PALETTE.cyan, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+      const r = mesh(new THREE.TorusGeometry(1, 0.03, 8, 64), m, { rot: [Math.PI / 2, 0, 0], shadow: false });
+      root.add(r); rings.push({ r, m });
+    }
+  }
+  return {
+    root,
+    update(lt) {
+      if (!rings.length) return;
+      const per = o.period ?? 0.7, t0 = o.broadcast_at;
+      rings.forEach(({ r, m }, i) => {
+        const u = (lt - t0) / per - i; // anel i nasce em t0 + i*per e se repete a cada N*per
+        const ph = u < 0 ? -1 : (u % N) / N; // 0..1 ao longo da vida
+        if (ph < 0) { r.visible = false; return; }
+        r.visible = true;
+        const k = smooth(ph);
+        r.position.y = -0.2 - k * 0.9;
+        const rad = 0.06 + k * 0.42; r.scale.set(rad, rad, rad * 0.6 + 0.4);
+        m.opacity = Math.sin(Math.PI * Math.min(1, ph * 1.3)) * 0.9;
       });
     },
   };

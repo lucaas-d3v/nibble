@@ -129,3 +129,32 @@ export function packet(o) {
   root.add(mesh(new THREE.PlaneGeometry(0.4, 0.2), mat(0xffffff, { map: labelTexture(o.label ?? 'TCP', { fg: '#e8edf5', bg: '#1d2738', font: 90 }), roughness: 0.5 }), { pos: [0.07, 0, 0.151], shadow: false }));
   return { root, update() {} };
 }
+
+/**
+ * Feixe reto de sinal de rádio entre dois pontos (locais ao objeto): linha fina e pulsos que andam de from pra to.
+ * Campos: from, to, start_at (a linha acende e os pulsos saem), speed (voltas por segundo), pulses, loop, color, radius, opacity.
+ */
+export function beam(o) {
+  const from = new THREE.Vector3(...(o.from ?? [0, 1, 0])), to = new THREE.Vector3(...(o.to ?? [0, 0, 0]));
+  const dir = to.clone().sub(from), len = dir.length(), rad = o.radius ?? 0.006, col = o.color ?? PALETTE.cyan;
+  const root = new THREE.Group();
+  const lineMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  const line = mesh(new THREE.CylinderGeometry(rad, rad, len, 8, 1, true), lineMat, { shadow: false });
+  line.position.copy(from.clone().lerp(to, 0.5));
+  line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+  root.add(line);
+  const n = o.pulses ?? 3, pm = glow(col, o.intensity ?? 4);
+  const pulses = Array.from({ length: n }, () => { const p = mesh(new THREE.SphereGeometry(rad * 3.4, 12, 8), pm, { shadow: false }); root.add(p); return p; });
+  return {
+    root,
+    update(lt) {
+      const at = o.start_at ?? 0, k = smooth((lt - at) / 0.3);
+      lineMat.opacity = k * (o.opacity ?? 0.35); line.visible = k > 0;
+      pulses.forEach((p, i) => {
+        const u = (lt - at) * (o.speed ?? 0.8) - i / n;
+        p.visible = u >= 0 && (o.loop === false ? u <= 1 : true);
+        if (p.visible) p.position.copy(from).lerp(to, o.loop === false ? clamp01(u) : u % 1);
+      });
+    },
+  };
+}

@@ -473,6 +473,117 @@
           }
         }
       ]
+    },
+    {
+      "id": "13_satellite",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto satélite, gritando o sinal pra baixo.",
+      "hud_text": "satellite",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "satellite",
+          "pos": [
+            0.15,
+            1.6,
+            0
+          ],
+          "rot": [
+            0.25,
+            -0.4,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "float_swing": 0.12,
+          "broadcast_at": 0.3
+        }
+      ]
+    },
+    {
+      "id": "14_beam",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "E o feixe de sinal, do satélite até o celular.",
+      "hud_text": "beam",
+      "camera": "hero",
+      "camera_move": "static",
+      "nibble": {
+        "pos": [
+          -0.5,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "point"
+      },
+      "objects": [
+        {
+          "id": "s",
+          "type": "satellite",
+          "pos": [
+            -0.2,
+            2.4,
+            -0.6
+          ],
+          "rot": [
+            0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.6,
+          "float": true,
+          "broadcast_at": 0.2
+        },
+        {
+          "id": "f",
+          "type": "beam",
+          "from": [
+            -0.2,
+            2.25,
+            -0.6
+          ],
+          "to": [
+            0.32,
+            1.07,
+            0.45
+          ],
+          "start_at": 0.4,
+          "speed": 0.9
+        },
+        {
+          "id": "cel",
+          "type": "phone",
+          "pos": [
+            0.32,
+            0.95,
+            0.45
+          ],
+          "rot": [
+            -0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.5,
+          "status": {
+            "signal": -1
+          },
+          "ui": {
+            "kind": "map",
+            "from": 0.2,
+            "to": 0.5,
+            "at": 0,
+            "dur": 3.5,
+            "banner": "SEM INTERNET"
+          }
+        }
+      ]
     }
   ]
 }
