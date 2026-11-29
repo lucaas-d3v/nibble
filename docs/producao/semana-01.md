@@ -6,7 +6,7 @@ Este arquivo é uma tarefa pro Claude Code. Pra rodar: `claude`, e "lê docs/pro
 
 Quinze roteiros prontos pra `make episodio`, um por item da lista abaixo, pesquisados e conferidos, com
 foco total em retenção. Dois vídeos por dia, 12h e 19h. O primeiro (ep03_gps) vai ao ar **hoje às 19h**,
-então ele vem antes de tudo.
+então ele vem antes de tudo, e depois dele tem um ponto de parada (ver abaixo).
 
 ## Regras desta tarefa
 
@@ -81,6 +81,17 @@ O `references/receitas.md` dela já tem um celular testado no motor como ponto d
    Tem que parecer o objeto de verdade ao lado do Nibble e dos cenários, não um placeholder.
 4. Rode `make validate` em todos os episódios existentes e `node pipeline/golden.mjs` (nesta máquina ele pula
    por falta de SwiftShader; o CI confere). Commit e push do prefab antes de começar o ep03.
+
+## Ponto de parada
+
+Depois do prefab `phone` e do roteiro do ep03_gps, **pare e espere meu ok**. Me mande:
+- os stills do celular (bancada e vazio, plano `hero` e `prop`) com a nota de cada critério da skill
+  `objetos-3d`;
+- o quadro 0 e um quadro por cena do ep03;
+- a nota do `make retention`.
+
+Eu renderizo, assisto e digo o que mudar. Só depois tu segue pros outros 14: o que eu corrigir no
+primeiro vale pra todos, e é bem mais barato corrigir em 1 do que em 15.
 
 ## A lista
 

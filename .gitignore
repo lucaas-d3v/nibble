@@ -10,3 +10,4 @@ zig-out/
 .env.*
 .cache/
 brand/out/
+/music.*
