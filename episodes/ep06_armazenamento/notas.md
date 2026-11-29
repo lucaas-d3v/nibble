@@ -104,6 +104,16 @@ Maior intervalo sem novidade: 2,8 s. Emenda: "...medidos com outra régua. / Teu
   2. etiqueta "NO PC" em cima do número → saiu (o número e a pílula já dizem);
   3. contador da cena 2 em cima do HD → desceu pra direita.
 
+## Depois do `make voice`
+
+- Com o áudio real: **96/100** (28,5 s), ritmo 2,37 palavras/s. O avaliador conta palavra escrita, e o roteiro tem
+  muito número em algarismo ("931" vira "novecentos e trinta e um" na voz).
+- Escrevi por extenso os números que ficam legíveis na legenda ("sessenta e nove", "sete por cento", e o
+  "novecentos e trinta e um" da cena 4, onde o contador grande mostra 931) e tirei as pausas marcadas de vírgula e
+  de dois-pontos das cenas 3 a 5. O "931" da primeira frase e o "1024 em 1024" ficaram em algarismo. Resultado:
+  **100/100** (28,1 s, 2,78 p/s).
+- Tempos da tela ajustados à fala real.
+
 ## Riscos
 
 - **Pra quem usa Mac**, o vídeo não acontece ("aqui aparece 1 TB"). É minoria no Brasil e a fala diz "Windows".

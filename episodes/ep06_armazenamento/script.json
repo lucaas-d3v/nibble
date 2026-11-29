@@ -22,7 +22,7 @@
       "tone": "hook",
       "environment": "bancada",
       "layer": "camada 4 · você",
-      "narration": "Teu HD de 1 tera aparece com *931 gigas*. || Sumiram 69. || Quem levou?",
+      "narration": "Teu HD de 1 tera aparece com *931 gigas*. || Sumiram sessenta e nove. || Quem levou?",
       "hud_text": "1 tera, 931 gigas",
       "camera": {
         "pos": [
@@ -40,7 +40,7 @@
       "camera_move": "push",
       "shots": [
         {
-          "at": 4.7,
+          "at": 5.0,
           "camera": "face",
           "blend": true
         }
@@ -75,7 +75,7 @@
       "overlays": [
         {
           "type": "counter",
-          "at": 3.6,
+          "at": 3.4,
           "dur": 0.8,
           "from": 0,
           "to": 69,
@@ -161,7 +161,7 @@
             0.62,
             0.47
           ],
-          "until": 3.6
+          "until": 3.3
         }
       ],
       "objects": [
@@ -186,7 +186,7 @@
       ],
       "shots": [
         {
-          "at": 3.6,
+          "at": 3.3,
           "camera": "closeup",
           "blend": true
         }
@@ -197,7 +197,7 @@
       "tone": "explain",
       "environment": "bancada",
       "layer": "camada 2 · o Windows",
-      "narration": "Já o Windows conta de *1024 em 1024*: || o giga dele é *7% maior*.",
+      "narration": "Já o Windows conta de *1024 em 1024*: o giga dele é *sete por cento maior*.",
       "hud_text": "Giga do Windows",
       "camera": "prop",
       "camera_move": "push",
@@ -234,7 +234,7 @@
             ]
           },
           "side": "right",
-          "at": 4.5,
+          "at": 4.3,
           "lift": 0.05
         }
       ],
@@ -282,7 +282,7 @@
       "tone": "explain",
       "environment": "chip",
       "layer": "camada 1 · a conta",
-      "narration": "Mil bilhões de bytes, || em giga maior, || dão só *931*.",
+      "narration": "Mil bilhões de bytes, em giga maior, dão só *novecentos e trinta e um*.",
       "hud_text": "A conta",
       "camera": "hero",
       "camera_move": "push",
@@ -308,7 +308,7 @@
         },
         {
           "type": "counter",
-          "at": 3.1,
+          "at": 2.7,
           "dur": 0.6,
           "from": 0,
           "to": 931,
@@ -345,13 +345,13 @@
       "tone": "payoff",
       "environment": "bancada",
       "layer": "camada 4 · de volta",
-      "narration": "Ninguém levou nada: || os 69 gigas tão lá, || medidos com *outra régua*.",
+      "narration": "Ninguém levou nada: os sessenta e nove gigas tão lá, || medidos com *outra régua*.",
       "hud_text": "Outra régua",
       "camera": "hero",
       "camera_move": "pull",
       "shots": [
         {
-          "at": 2.4,
+          "at": 1.5,
           "camera": {
             "pos": [
               0.3,
@@ -391,7 +391,7 @@
             ]
           },
           "side": "right",
-          "at": 3.0,
+          "at": 2.2,
           "lift": 0.05
         }
       ],
