@@ -137,7 +137,25 @@ Regras de ritmo, sem exceção:
   "crucial", "fundamental", "essencial", "basicamente", "não é apenas… é", lista de três, travessão.
 - Leia em voz alta (ou conte: ~2,8 palavras por segundo). Se tropeça, reescreve.
 
-## 5. Encenação
+## 5. Lista de modelos (antes de escrever a encenação)
+
+Todo objeto que vai aparecer precisa existir e estar bom. Abra `docs/modelos.md` e monte, no `notas.md`,
+a seção **Modelos** com uma linha por objeto: o que é, o tipo, se já existe, a nota e o estado.
+
+| Situação | O que fazer |
+|---|---|
+| existe e está `ok` | use |
+| existe, está `melhorar` e vai aparecer no quadro 0, em `prop` ou em `macro` | melhore com a skill `objetos-3d` antes de seguir |
+| existe e está `refazer` | refaça com a skill `objetos-3d` antes de seguir, ou troque a encenação pra não precisar dele |
+| não existe | crie com a skill `objetos-3d` (entra na biblioteca e serve pros próximos episódios) |
+
+- **Objeto do dia a dia nunca é feito de `box`, `sphere` ou `cylinder`.** Primitiva só pra coisa abstrata
+  (átomo, bloco de dado, vaga).
+- Prefira encenação que reaproveita modelo `ok` da biblioteca quando ela conta a mesma coisa.
+- Escolha a gramática de escala de cada cena ("mundo do Nibble" ou "vitrine") e não misture na mesma cena.
+- Modelo novo ou melhorado é commit separado, antes do commit do roteiro.
+
+## 6. Encenação
 
 - Cada frase tem uma imagem. Monte uma tabela no `notas.md`: tempo aproximado, frase, o que muda
   na tela. Se uma linha não tem nada mudando, conserte antes de escrever o JSON.
@@ -146,7 +164,7 @@ Regras de ritmo, sem exceção:
 - Ênfase e evento visual no mesmo instante: a peça acende quando a palavra em âmbar aparece.
 - A numeração da `layer` desce ao longo do vídeo ("camada 5 · você" até "camada 1 · o silício").
 
-## 6. Validar e iterar
+## 7. Validar e iterar
 
 Rode, nesta ordem, até passar:
 
@@ -165,14 +183,14 @@ make retention EP=<id>
 - Depois do `make voice`, rode `make retention` de novo: o ritmo e a duração passam a ser medidos
   com o áudio real.
 
-## 7. Entrega
+## 8. Entrega
 
 Antes de entregar, rode a skill `fala-elevenlabs` na narração (`make fala`, riscos, testes de pronúncia).
 Errar uma sigla na voz custa crédito e uma cena refeita.
 
 - `episodes/<id>/script.json` válido.
-- `episodes/<id>/notas.md` com: as fontes, os 5 ganchos com notas, a tabela de encenação e a nota
-  do `make retention` antes e depois das correções.
+- `episodes/<id>/notas.md` com: as fontes, os 5 ganchos com notas, a lista de modelos, a tabela de
+  encenação e a nota do `make retention` antes e depois das correções.
 - No `notas.md`, a parte de publicação:
   - **Título do YouTube:** diferente do título na tela, com as palavras que a pessoa pesquisa
     ("bateria", "celular", "teclado"). O título traz a pergunta; a thumbnail, a contradição.
@@ -183,7 +201,7 @@ Errar uma sigla na voz custa crédito e uma cena refeita.
 - Resposta curta pro Lucas: tema, gancho escolhido, duração estimada, nota, e o que ainda é risco
   (por exemplo, "a camada 3 é a mais abstrata, é onde eu esperaria queda").
 
-## 8. Depois de publicar: aprender com a curva
+## 9. Depois de publicar: aprender com a curva
 
 Quando o Lucas mandar os números do YouTube Studio (print, texto do assistente do Studio ou CSV de "Retenção do público"):
 

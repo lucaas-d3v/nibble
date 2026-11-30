@@ -1,7 +1,7 @@
 EP ?= ep01_tecla
 ZIG ?= zig
 
-.PHONY: help install episodio fala fala-teste dev gpu-check brand new schema thumb thumb-vertical retention validate stills preview render render60 smooth master voice voices video wasm
+.PHONY: help install episodio fala fala-teste modelos dev gpu-check brand new schema thumb thumb-vertical retention validate stills preview render render60 smooth master voice voices video wasm
 
 help:
 	@echo "make install             instala dependências"
@@ -10,6 +10,7 @@ help:
 	@echo "make episodio EP=...      tudo: valida, voz, render 60 fps, thumbs, vídeo com e sem voz"
 	@echo "make fala EP=...          mostra o texto que vai pra voz (com o dicionário), sem gastar"
 	@echo "make fala-teste TEXTO=..  gera só a frase em voice/teste.mp3 pra ouvir a pronúncia"
+	@echo "make modelos [TIPO=..]    foto de catálogo de cada modelo em docs/modelos/"
 	@echo "make brand [PECA=perfil]  foto de perfil e banners (brand/out/)"
 	@echo "make gpu-check           testa os caminhos até a GPU"
 	@echo "make retention EP=...    nota de retenção do roteiro e o que corrigir"
@@ -114,3 +115,7 @@ fala:
 fala-teste:
 	@[ -f $(HOME)/.config/camada-zero/env ] && . $(HOME)/.config/camada-zero/env; \
 	node pipeline/voice.mjs --test "$(TEXTO)" && (command -v mpv >/dev/null && mpv --really-quiet voice/teste.mp3 || true)
+
+# Catálogo visual dos modelos (docs/modelos/<tipo>.jpg); TIPO="key phone" faz só esses
+modelos:
+	node pipeline/modelos.mjs $(TIPO)

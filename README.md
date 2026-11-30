@@ -148,6 +148,8 @@ Pra ajustar só a vertical: `"thumb": { "vertical": { "at": 2.0, "camera": { ...
 - `docs/ideias.md`: banco de ideias (publicadas, na fila, descartadas). Tema publicado não volta.
 - `docs/producao/ciclo.md`: a cada 48 h, aprende com os vídeos publicados e escreve os próximos 4 roteiros.
 - `docs/producao/ideias-do-mes.md`: enche a fila com 60 ideias conferidas.
+- `docs/modelos.md`: biblioteca de modelos 3D com foto, nota e estado (`make modelos` gera as fotos).
+  `docs/producao/remodelagem.md` refaz os modelos fracos, em ordem.
 - Skills do Claude Code em `.claude/skills/`: `roteiro-retencao` (roteiro), `objetos-3d` (prefabs e cenários)
   e `fala-elevenlabs` (pronúncia). O dicionário de pronúncia fica em `voice/pronuncia.json`:
   `make fala EP=...` mostra o que a voz vai receber, `make fala-teste TEXTO="..."` testa uma frase.

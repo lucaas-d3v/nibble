@@ -282,6 +282,15 @@ async function boot() {
       }));
       return out;
     },
+    /** Caixa de mundo de um objeto da cena no instante t (pra enquadrar automático: make modelos). */
+    bounds(t, id) {
+      const { sc } = updateWorld(t);
+      scene.updateMatrixWorld(true);
+      const o = sc.objects[id];
+      if (!o) return null;
+      const b = new THREE.Box3().setFromObject(o.root, true);
+      return { min: b.min.toArray(), max: b.max.toArray() };
+    },
     ready: true,
   };
 

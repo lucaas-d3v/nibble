@@ -1,6 +1,6 @@
 ---
 name: objetos-3d
-description: Cria, melhora ou conserta objetos 3D (prefabs), materiais e peças de cenário do motor Camada Zero em Three.js. Use sempre que um roteiro pedir um objeto que ainda não existe (celular, roteador, micro-ondas...), quando um objeto parecer placeholder nos stills, ou ao mexer em material, luz ou cenário.
+description: Cria, melhora ou conserta objetos 3D (prefabs), materiais e peças de cenário do motor Camada Zero em Three.js, no maior nível de detalhe que o motor permite, e mantém a biblioteca de modelos (docs/modelos.md). Use sempre que um roteiro pedir um objeto que não existe ou que está marcado melhorar/refazer, quando um objeto parecer tosco nos stills, ou ao mexer em material, luz ou cenário.
 ---
 
 # Objetos 3D do Camada Zero
@@ -10,8 +10,14 @@ tatu-bola bem acabado. Se ele parece caixa cinza, o vídeo inteiro parece amador
 se a pessoa fica) depende disso. O padrão é: quem vê sabe o que é na hora, e o objeto parece pertencer
 ao mesmo mundo do Nibble.
 
-Receitas de código prontas (forma arredondada, tela em canvas, dobradiça, LED, instâncias, materiais):
-`references/receitas.md`. Leia antes de escrever a primeira linha.
+Antes de tudo, abra `docs/modelos.md`: é a biblioteca, com foto, nota e estado de cada modelo, e o
+diagnóstico do que deixa os vídeos com cara estranha. O exemplo de referência de modelo bem feito é o
+`router` em `engine/src/prefabs/everyday.js` (foto em `docs/modelos/router.jpg`): leia o código inteiro
+antes de escrever o seu.
+
+Receitas de código (forma arredondada, relevo em mapa normal, tela em canvas, dobradiça, LED, instâncias,
+materiais): `references/receitas.md`. As ferramentas já estão prontas em `engine/src/prefabs/detail.js`:
+importe, não copie.
 
 ## O motor, antes de tudo
 
@@ -24,7 +30,9 @@ Leia estes arquivos antes de criar qualquer coisa. Não reimplemente o que eles 
 | `engine/src/sim/gen.js` | `wornMaterial(cor, 'wood' \| 'paint' \| 'rubber', …)` (desgaste gerado em Zig) e `boardMaterial` (placa com trilhas) |
 | `engine/src/prefabs/common.js` | `labelTexture`, `pcb` |
 | `engine/src/prefabs/display.js` | `screen`: tela em canvas que só redesenha quando o estado muda |
-| `engine/src/prefabs/hardware.js` | `key`: o melhor exemplo de peça com partes móveis, contato e versão `cutaway` |
+| `engine/src/prefabs/detail.js` | `slab` (placa arredondada com chanfro), `planarUV`, `canvasScreen`, `normalFromHeight` (relevo desenhado em canvas), `roughnessCanvas` |
+| `engine/src/prefabs/everyday.js` | `router`: o exemplo de referência de acabamento |
+| `engine/src/prefabs/hardware.js` | `key`: exemplo de partes móveis, contato e `cutaway` (o visual dele é fraco, ver `docs/modelos.md`) |
 | `engine/src/render/pipeline.js` | a imagem: média de 16 a 24 sub-quadros, ACES, bloom com limiar 1,25, oclusão de ambiente, mapa de ambiente fraco (0,32) |
 
 O que isso obriga:
@@ -51,6 +59,30 @@ O que isso obriga:
   em exibição, o padrão do canal é exagerar (0,8 a 1,5), como a tecla gigante do ep01.
 - O espaço local tem que ser legível, porque as etiquetas usam `anchor: { obj, local: [x, y, z] }` nele.
   Anote no catálogo os pontos úteis (centro da tela, ponta da antena).
+- **Uma gramática de escala por cena.** Ou "mundo do Nibble" (objeto em tamanho real na mesa, o Nibble
+  pequeno perto dele) ou "vitrine" (objeto grande flutuando, girando devagar, como peça em exposição).
+  Misturar as duas na mesma cena é uma das coisas que deixam a imagem estranha.
+
+## Nível de detalhe
+
+O alvo é o mesmo acabamento do Nibble: forma macia, relevo, desgaste. Pense em três camadas:
+
+| Camada | O que é | Como fazer |
+|---|---|---|
+| **Primária** | a silhueta e as massas grandes | geometria: `slab`, `RoundedBoxGeometry`, `LatheGeometry`, `ExtrudeGeometry`, `TubeGeometry` |
+| **Secundária** | peças que dão escala: botões, pés, antenas, conectores, tampa, lente | geometria pequena, com chanfro também |
+| **Terciária** | frestas, parafusos, grade, texto em relevo, costura, marca de dedo, risco | **textura**, não geometria: `normalFromHeight` pro relevo, `roughnessCanvas` pras marcas, `wornMaterial` pro desgaste, canvas pra serigrafia |
+
+Quanto detalhe cada plano pede:
+- **`hero`** (objeto ao lado do Nibble): primária perfeita, secundária completa, terciária visível nas
+  áreas grandes.
+- **`prop`** (objeto ocupa o quadro): as três camadas. É aqui que objeto tosco aparece.
+- **`macro`** (close de uma parte): a parte do close ganha geometria extra (curvas com mais segmentos,
+  borda com mais segmentos de chanfro) e textura de 2048.
+- **Quadro 0 do vídeo:** só modelo com estado `ok` na biblioteca.
+
+Mais detalhe não é mais peça: é a peça certa. Três detalhes que contam (a ilha de câmera, a grade de
+ventilação, o LED) valem mais que vinte parafusos.
 
 ## O processo
 
@@ -108,6 +140,8 @@ Escolha pela tabela de `references/receitas.md`. Regras:
 
 ### 6. Integração (sem isso o objeto não existe pro resto do canal)
 
+0. Objeto do dia a dia vai em `engine/src/prefabs/everyday.js`.
+
 1. Função na família certa (`hardware.js`, `signal.js`, `display.js`, `fx.js` ou um arquivo novo, como
    `everyday.js` pros objetos do dia a dia) e registro no `REGISTRY` de `engine/src/prefabs/index.js`.
 2. Nome no `PREFABS` de `shared/catalog.js` e `make schema`.
@@ -115,8 +149,11 @@ Escolha pela tabela de `references/receitas.md`. Regras:
 4. Evento com som (porta, bipe, clique): adicione em `pipeline/sfx.mjs`. Campo de evento novo (`beep_at`,
    `open_at`...): adicione na lista de campos de `pipeline/retention.mjs`, senão o avaliador não vê a novidade
    na tela.
-5. Uma cena no `ep90_catalogo` mostrando o objeto e cada estado.
-6. `make validate` em todos os episódios. Se mexeu em helper compartilhado, rode `node pipeline/golden.mjs`.
+5. Uma demo em `DEMOS` de `pipeline/modelos.mjs` (os campos e o instante que mostram o objeto no estado mais
+   revelador) e `make modelos TIPO=<tipo>`: a foto vai pra `docs/modelos/<tipo>.jpg`.
+6. **Uma linha em `docs/modelos.md`**: foto, o que é, nota, estado, problema principal, episódios que usam.
+   Modelo sem linha na biblioteca não existe pro roteiro.
+7. `make validate` em todos os episódios. Se mexeu em helper compartilhado, rode `node pipeline/golden.mjs`.
 
 ### 7. Conferir (a parte que faz a diferença)
 
@@ -153,10 +190,21 @@ Se depois de 3 rodadas ainda não chegar, diga isso ao Lucas com as imagens e um
 enquadramento, mostrar só a parte que importa, ou trocar por um corte (`cutaway`) mais estilizado.
 Objeto mediano não entra no vídeo.
 
+### 7b. Melhorar um modelo que já existe
+
+1. `make modelos TIPO=<tipo>` e guarde a foto de antes.
+2. **Os campos de hoje continuam funcionando**: episódio antigo tem que renderizar sem mudar o roteiro.
+   Campo novo pode entrar; campo velho não sai nem muda de sentido.
+3. Mesmo espaço local e mesmas âncoras, ou o mais perto possível (etiquetas antigas apontam pra elas).
+4. Refaça a ficha (passo 1) e siga o processo inteiro. Melhorar não é só pôr chanfro: confira primeiro se a
+   silhueta lê como o objeto.
+5. Foto de antes e depois lado a lado (`ffmpeg -i antes.jpg -i depois.jpg -filter_complex hstack ...`), nota
+   nova na biblioteca, `golden.mjs --update` se o modelo aparece no ep00 ou ep01.
+
 ### 8. Entrega
 
-Um commit por objeto, em português, com as notas da tabela e as imagens que conferiu. Diga em uma linha onde
-o objeto ficou mais fraco.
+Um commit por objeto, em português, com as notas da tabela e as imagens que conferiu (inclusive a foto do
+catálogo). Diga em uma linha onde o objeto ficou mais fraco.
 
 ## Cara de placeholder: confira antes de entregar
 

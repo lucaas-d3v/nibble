@@ -45,8 +45,9 @@ retenção. Os outros 14 temas da lista saem depois, de 4 em 4, pelo ciclo de 48
 O quadro 0 depende de a pessoa reconhecer o objeto em 1 s. No ep02 o celular foi montado com caixas e não
 convenceu. Quase todos os episódios da semana precisam de um celular, então ele vem primeiro.
 
-**Use a skill `objetos-3d` pra cada objeto** (ficha, bloqueio, acabamento, conferência com nota mínima).
-O `references/receitas.md` dela já tem um celular testado no motor como ponto de partida.
+**Use a skill `objetos-3d` pra cada objeto** (ficha, bloqueio, acabamento, conferência com nota mínima,
+registro em `docs/modelos.md`). O `references/receitas.md` dela tem um celular testado no motor como ponto de
+partida, e o `router` em `everyday.js` é o exemplo de acabamento. O roteador da lista já existe.
 
 1. **Prefab `phone`**, em `engine/src/prefabs/`:
    - corpo com cantos arredondados e borda de metal escovado;
@@ -65,7 +66,6 @@ O `references/receitas.md` dela já tem um celular testado no motor como ponto d
    - ícones da barra de status opcionais (sem rede, modo avião, Wi-Fi, bluetooth).
    Nada de marca real: sem maçã, sem logo, sem nome de fabricante.
 2. **Os outros objetos, só quando o episódio precisar** (não faça todos antes):
-   - `router`: caixa com antenas e LEDs;
    - `microwave`: porta de vidro, luz interna, prato girando;
    - `remote`: controle com LED na ponta;
    - `card` e `card_reader`: cartão com chip e maquininha genéricos, sem bandeira;

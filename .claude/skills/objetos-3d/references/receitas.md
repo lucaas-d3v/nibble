@@ -1,6 +1,9 @@
 # Receitas
 
 Código testado no Three.js da versão do projeto (r187). Imports relativos a `engine/src/prefabs/`.
+`slab`, `roundedRect`, `planarUV`, `canvasScreen`, `normalFromHeight` e `roughnessCanvas` já existem em
+`detail.js`: importe de lá (`import { slab, normalFromHeight } from './detail.js'`). As versões abaixo são
+pra entender o que elas fazem. Exemplo completo de modelo bem acabado: `router` em `everyday.js`.
 
 ## Esqueleto de um prefab
 
@@ -77,6 +80,31 @@ const island = mesh(slab(0.17, 0.17, 0.02, 0.05), metal(0x2a3038), { pos: [-0.12
 ```
 
 Para caixas simples (roteador, micro-ondas): `new RoundedBoxGeometry(w, h, d, 4, raio)`.
+
+## Relevo sem geometria: frestas, parafusos, grade, texto
+
+O detalhe terciário vai na textura. Desenhe a altura em canvas (cinza 50% é plano, preto é fundo, branco é
+alto) e `normalFromHeight` transforma em mapa normal. Testado no `router`:
+
+```js
+const normal = normalFromHeight(1024, (g, s) => {
+  g.fillStyle = '#000';
+  for (let i = 0; i < 14; i++) g.fillRect(s * 0.12 + i * s * 0.054, s * 0.2, s * 0.022, s * 0.3); // grade
+  g.fillRect(0, s * 0.62, s, s * 0.008);                                                        // fresta
+  g.fillStyle = '#fff';
+  g.beginPath(); g.arc(s * 0.08, s * 0.08, s * 0.018, 0, 7); g.fill();                          // parafuso
+}, 4);
+const rough = roughnessCanvas(512, 0.6, (g, s) => {                                             // marca de dedo
+  g.fillStyle = 'rgba(60,60,60,0.35)'; g.beginPath(); g.ellipse(s * 0.6, s * 0.4, s * 0.12, s * 0.07, 0.4, 0, 7); g.fill();
+});
+const body = new THREE.MeshPhysicalMaterial({ color: 0x1d222b, roughness: 1, roughnessMap: rough, normalMap: normal,
+  normalScale: new THREE.Vector2(1.2, 1.2), clearcoat: 0.25, clearcoatRoughness: 0.4 });
+```
+
+- Gere os mapas **uma vez por tipo** (variável no módulo, como `routerMaps` no `router`), não por objeto.
+- O `RoundedBoxGeometry` repete o UV em cada face: o relevo aparece em todas. Pra relevo só em cima, use
+  uma tampa separada (`slab` deitado) com o mapa só nela, ou `planarUV`.
+- Texto em relevo: `g.font = ...; g.fillText(...)` em branco no mesmo canvas de altura.
 
 ## Revolução (botão, lente, fone, pé de borracha)
 

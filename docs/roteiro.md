@@ -113,6 +113,8 @@ marca o ritmo, o filete âmbar da carapaça pulsa com a voz e os braços fazem g
 
 ### Objetos (`objects[].type`)
 
+Foto, nota de qualidade e estado de cada um: `docs/modelos.md`. Objeto marcado `refazer` não entra em vídeo.
+
 Comuns a todos: `id`, `pos`, `rot`, `scale`, `float` (flutua e gira devagar), `appear_at` (entra com pop).
 
 | type | Opções |
@@ -135,6 +137,7 @@ Comuns a todos: `id`, `pos`, `rot`, `scale`, `float` (flutua e gira devagar), `a
 | `mem_cells` | `rows`, `cols`, `pattern`, `write_at`, `row_time`, `leak` (carga vaza; DRAM), `refresh` |
 | `packet` | `label`, `color` (use `keys` para mover) |
 | `terminal` | `lines` (`$` verde, `!` vermelho), `type_at`, `char_time` |
+| `router` | `antennas` (2 a 4), `on_at`, `traffic` (0 a 1: LEDs piscam mais rápido), `tilt`, `color`. Base em y = 0; LEDs em `local: [0, 0.1, 0.34]` |
 | `box`, `sphere`, `cylinder`, `arrow` | `color`, `metal`, `emissive`, `intensity` |
 
 ### Ênfase e sobreposições
