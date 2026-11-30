@@ -128,7 +128,7 @@ Comuns a todos: `id`, `pos`, `rot`, `scale`, `float` (flutua e gira devagar), `a
 | `screen` | monitor de moldura fina, aresta chanfrada, pescoço de metal e base oval (painel 1,48 de largura, centro do painel na origem, frente pra +z). `text`, `type_at`, `char_time` (a letra aparece com o cursor ciano). Âncoras: centro da tela `[0, 0.02, 0.03]`, canto de cima à direita `[0.7, 0.44, 0.03]`, base `[0, -0.82, 0]` |
 | `particles` | `kind`: `sparks`, `flow`, `dust`; `count`, `speed`, `spread`, `length`, `floor`, `size`, `color`, `start_at` |
 | `ssd` | `active` (chips piscam) |
-| `fan` | `rpm`, `spin_at`, `blades`, `glow` (cor do anel; 0 desliga) |
+| `fan` | ventoinha de gabinete de 120 mm: moldura quadrada com abas e furos nos cantos, 7 pás curvas, cubo com adesivo (1 × 0,21 × 1, eixo em y, frente pra +y). `rpm`, `spin_at`, `blades`, `color` (pás), `glow` (cor do anel fino na borda; 0 desliga), `frame` (false: só o rotor). Âncoras: adesivo `[0, 0.105, 0]`, furo do canto `[0.4375, 0.105, -0.4375]`. Pra ver de frente, `rot[0]` ≈ 1,1 |
 | `gpu` | `rpm`, `spin_at`, `glow` |
 | `hdd` | `rpm`, `seek_at` (o braço passa a buscar trilhas) |
 | `gate` | `gate`: `and`, `or`, `xor`, `nand`, `nor`, `not`; `inputs` (ex.: `["00","01","10","11"]`), `step`, `start_at` |

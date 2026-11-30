@@ -4,7 +4,7 @@ import { createEmitter } from '../sim/sim.js';
 import { boardMaterial, wornMaterial } from '../sim/gen.js';
 import { pcb, labelTexture, nandLabel } from './common.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { squircleLathe, squircleRadius, springGeometry } from './detail.js';
+import { squircleLathe, squircleRadius, springGeometry, roundedRect } from './detail.js';
 
 export function cpu(o) {
   const root = new THREE.Group();
@@ -237,29 +237,103 @@ export function ssd(o) {
   return { root, update(lt) { chips.forEach((m, i) => { m.emissiveIntensity = o.active ? Math.max(0, Math.sin(lt * 9 + i * 2)) ** 6 * 1.15 : 0; }); } };
 }
 
-export function fanBlades(radius, n, color) {
-  const g = new THREE.Group();
-  g.add(mesh(new THREE.CylinderGeometry(radius * 0.32, radius * 0.32, 0.08, 32), mat(0x1a1d22, { roughness: 0.4 })));
-  g.add(mesh(new THREE.CircleGeometry(radius * 0.2, 24), mat(0xc9d1dc, { roughness: 0.5 }), { pos: [0, 0.041, 0], rot: [-Math.PI / 2, 0, 0], shadow: false }));
-  for (let i = 0; i < n; i++) {
-    const b = mesh(new THREE.BoxGeometry(radius * 0.62, 0.012, radius * 0.3), mat(color, { roughness: 0.45, transparent: true, opacity: 0.95 }));
-    b.position.set(Math.cos((i / n) * Math.PI * 2) * radius * 0.6, 0, Math.sin((i / n) * Math.PI * 2) * radius * 0.6);
-    b.rotation.set(0.35, -(i / n) * Math.PI * 2, 0);
-    g.add(b);
+// adesivo do cubo: disco escuro com aro e "12V" (sem marca)
+let fanSticker = null;
+function fanStickerTexture() {
+  fanSticker ??= canvasTexture(256, (c, s) => {
+    c.fillStyle = '#20252d'; c.fillRect(0, 0, s, s);
+    c.strokeStyle = '#8d99aa'; c.lineWidth = s * 0.035; c.beginPath(); c.arc(s / 2, s / 2, s * 0.4, 0, 7); c.stroke();
+    c.strokeStyle = '#4d5868'; c.lineWidth = s * 0.012; c.beginPath(); c.arc(s / 2, s / 2, s * 0.32, 0, 7); c.stroke();
+    c.fillStyle = '#c3ccd8'; c.font = `600 ${s * 0.16}px "JetBrains Mono", monospace`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('12V', s / 2, s * 0.5);
+  });
+  return fanSticker;
+}
+
+/**
+ * Pás curvas de ventoinha (todas numa geometria só), em volta do eixo y, entre r0 e r1, com altura axial h.
+ * Cada pá é uma superfície fina: varrida pra trás (curva) e torcida (ângulo de ataque), dos dois lados.
+ */
+function fanBladeGeometry(n, r0, r1, h, { sweep = 0.55, span = [0.55, 0.8], camber = 0.018 } = {}) {
+  const S = 14, T = 10, pos = [], idx = [];
+  for (let k = 0; k < n; k++) {
+    const base = (k / n) * Math.PI * 2, o = pos.length / 3;
+    for (let i = 0; i <= S; i++) {
+      const s = i / S, r = r0 + (r1 - r0) * s, w = span[0] + (span[1] - span[0]) * s;
+      for (let j = 0; j <= T; j++) {
+        const t = j / T, a = base + sweep * s * s + (t - 0.5) * w;
+        const y = (t - 0.5) * h * (1 - 0.25 * s) + camber * (1 - (2 * t - 1) ** 2);
+        pos.push(Math.cos(a) * r, y, Math.sin(a) * r);
+      }
+    }
+    for (let i = 0; i < S; i++) for (let j = 0; j < T; j++) {
+      const a = o + i * (T + 1) + j, b = a + T + 1;
+      idx.push(a, b, a + 1, a + 1, b, b + 1);
+    }
   }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx); g.computeVertexNormals();
   return g;
 }
 
+export function fanBlades(radius, n, color) {
+  const g = new THREE.Group();
+  // fosco: pá brilhante espelha a luz principal e vira um clarão em cima do cubo
+  const bladeMat = new THREE.MeshStandardMaterial({ color, roughness: 0.55, side: THREE.DoubleSide });
+  g.add(mesh(fanBladeGeometry(n, radius * 0.36, radius * 0.97, radius * 0.3), bladeMat));
+  // cubo: copo do rotor com o adesivo em cima
+  const hubMat = wornMaterial(0x1c2027, 'rubber', { seed: 95, roughness: 0.55, normalScale: 0.15 });
+  const cup = squircleLathe([[0, -radius * 0.17], [radius * 0.37, -radius * 0.17], [radius * 0.37, radius * 0.14], [radius * 0.355, radius * 0.165], [radius * 0.33, radius * 0.17], [0, radius * 0.17]], { n: 2, segments: 48 });
+  g.add(mesh(cup, hubMat));
+  g.add(mesh(new THREE.CircleGeometry(radius * 0.3, 40), new THREE.MeshStandardMaterial({ map: fanStickerTexture(), roughness: 0.35 }), { pos: [0, radius * 0.171, 0], rot: [-Math.PI / 2, 0, 0], shadow: false }));
+  return g;
+}
+
+/**
+ * Ventoinha de gabinete (120 mm, genérica).
+ * Onde aparece: catálogo (cena 3), dentro da placa de vídeo (`gpu`, só o rotor). Planos prop e hero.
+ * Identidade: moldura quadrada com as duas abas (em cima e embaixo) e os quatro furos de parafuso nos cantos, o
+ *   anel em volta das pás, sete pás curvas e torcidas, cubo redondo com adesivo, e atrás os quatro braços que
+ *   seguram o motor. Sem a moldura vira hélice de brinquedo; sem as pás curvas, um ralo.
+ * Medidas de referência: 120 × 120 × 25 mm, furos a 105 mm, cubo de ~40 mm. Maior lado = 1 (1 × 0,21 × 1).
+ * Centro na origem, eixo em y; a frente (o lado do adesivo, que sopra pra dentro do gabinete) pra +y.
+ * Campos: rpm, spin_at (gira com aceleração a partir daí), blades (padrão 7), color (pás), glow (cor do anel de luz
+ *   fino na borda de dentro; 0 desliga), frame (false: só o rotor, pra ventoinha embutida).
+ * Âncoras: adesivo [0, 0.105, 0]; furo de cima à direita [0.4375, 0.105, -0.4375].
+ */
 export function fan(o) {
   const root = new THREE.Group();
-  const frame = mat(0x14171c, { roughness: 0.5 });
-  root.add(mesh(new THREE.TorusGeometry(0.47, 0.03, 10, 48), frame, { rot: [Math.PI / 2, 0, 0] }));
-  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) root.add(mesh(new THREE.BoxGeometry(0.16, 0.1, 0.16), frame, { pos: [x * 0.44, 0, z * 0.44] }));
-  for (let i = 0; i < 4; i++) root.add(mesh(new THREE.BoxGeometry(0.42, 0.02, 0.03), frame, { pos: [Math.cos(i * Math.PI / 2 + 0.785) * 0.25, -0.04, Math.sin(i * Math.PI / 2 + 0.785) * 0.25], rot: [0, -(i * Math.PI / 2 + 0.785), 0] }));
-  const rotor = fanBlades(0.45, o.blades ?? 7, o.color ?? 0x2a2f38);
+  const R = 0.485, Ht = 0.21;
+  if (o.frame !== false) {
+    const frame = wornMaterial(0x1d2128, 'rubber', { seed: 93, roughness: 0.6, normalScale: 0.2, repeat: [2, 2] });
+    // abas de cima e de baixo: quadrado de canto redondo com o furo grande e os quatro de parafuso
+    const flangeShape = roundedRect(1, 1, 0.06), hp = 0.4375;
+    flangeShape.holes.push(new THREE.Path().absarc(0, 0, R, 0, Math.PI * 2, true));
+    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) flangeShape.holes.push(new THREE.Path().absarc(x * hp, z * hp, 0.022, 0, Math.PI * 2, true));
+    const t = 0.03, flange = new THREE.ExtrudeGeometry(flangeShape, { depth: t - 0.012, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3, curveSegments: 40 });
+    flange.rotateX(-Math.PI / 2); flange.translate(0, -(t - 0.012) / 2, 0);
+    for (const s of [-1, 1]) root.add(mesh(flange, frame, { pos: [0, s * (Ht / 2 - t / 2), 0] }));
+    // parede redonda em volta das pás, entre as abas
+    const wall = new THREE.LatheGeometry([[R, -Ht / 2 + t], [R + 0.012, -Ht / 2 + t], [R + 0.012, Ht / 2 - t], [R, Ht / 2 - t], [R, -Ht / 2 + t]].map(([x, y]) => new THREE.Vector2(x, y)), 72);
+    root.add(mesh(wall, frame));
+    // colunas dos parafusos nos cantos (o vão entre as abas é o que dá o perfil de ventoinha de lado)
+    const post = new THREE.LatheGeometry([[0.022, -Ht / 2 + t], [0.045, -Ht / 2 + t], [0.045, Ht / 2 - t], [0.022, Ht / 2 - t], [0.022, -Ht / 2 + t]].map(([x, y]) => new THREE.Vector2(x, y)), 24);
+    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) root.add(mesh(post, frame, { pos: [x * hp, 0, z * hp] }));
+    // atrás: os quatro braços e o suporte do motor
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + Math.PI / 4 + 0.25, arm = mesh(new RoundedBoxGeometry(R - 0.17, 0.03, 0.035, 2, 0.01), frame);
+      arm.position.set(Math.cos(a) * (R + 0.17) / 2, -Ht / 2 + 0.03, Math.sin(a) * (R + 0.17) / 2); arm.rotation.y = -a;
+      root.add(arm);
+    }
+    root.add(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.03, 40), frame, { pos: [0, -Ht / 2 + 0.03, 0] }));
+  }
+  const rotor = fanBlades(0.5, o.blades ?? 7, o.color ?? 0x2a2f38);
   root.add(rotor);
-  const ring = mesh(new THREE.TorusGeometry(0.45, 0.012, 8, 64), glow(o.glow ?? PALETTE.cyan, o.glow === 0 ? 0 : 1.0), { rot: [Math.PI / 2, 0, 0], pos: [0, 0.05, 0], shadow: false });
-  root.add(ring);
+  // anel de luz opcional e sutil: filete fino na borda de dentro da aba da frente
+  if (o.glow !== 0 && o.frame !== false) {
+    root.add(mesh(new THREE.TorusGeometry(R - 0.004, 0.006, 8, 96), glow(o.glow ?? PALETTE.cyan, 0.9), { rot: [Math.PI / 2, 0, 0], pos: [0, Ht / 2 - 0.004, 0], shadow: false }));
+  }
   const rps = (o.rpm ?? 900) / 60, spin = o.spin_at ?? 0;
   // gira com aceleração suave a partir de spin_at (ângulo = integral da velocidade)
   return { root, update(lt) { const u = Math.max(0, lt - spin), ramp = 0.6; const ang = u < ramp ? 0.5 * u * u / ramp : u - ramp / 2; rotor.rotation.y = -ang * rps * Math.PI * 2; } };
@@ -270,7 +344,7 @@ export function gpu(o) {
   root.add(mesh(new THREE.BoxGeometry(2.0, 0.05, 0.9), pcb(21, { repeat: [1, 0.45] })));
   root.add(mesh(new THREE.BoxGeometry(1.95, 0.22, 0.86), mat(0x1b1f26, { roughness: 0.4, metalness: 0.5 }), { pos: [0, 0.14, 0] }));
   root.add(mesh(new THREE.BoxGeometry(1.95, 0.012, 0.06), glow(o.glow ?? PALETTE.amber, 1.1), { pos: [0, 0.25, 0.4], shadow: false }));
-  const fans = [-0.48, 0.48].map((x) => { const f = fan({ rpm: o.rpm ?? 1400, glow: 0, spin_at: o.spin_at }); f.root.scale.setScalar(0.82); f.root.position.set(x, 0.27, 0); root.add(f.root); return f; });
+  const fans = [-0.48, 0.48].map((x) => { const f = fan({ rpm: o.rpm ?? 1400, glow: 0, spin_at: o.spin_at, frame: false }); f.root.scale.setScalar(0.82); f.root.position.set(x, 0.27, 0); root.add(f.root); return f; });
   for (let i = 0; i < 16; i++) if (Math.abs(i - 6) > 0.5) root.add(mesh(new THREE.BoxGeometry(0.05, 0.051, 0.06), metal(PALETTE.gold), { pos: [-0.8 + i * 0.07, 0, -0.47], shadow: false }));
   return { root, update(lt) { fans.forEach((f) => f.update(lt)); } };
 }
