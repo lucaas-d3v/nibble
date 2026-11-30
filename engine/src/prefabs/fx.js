@@ -33,7 +33,7 @@ export const simple = (geoFn) => (o) => ({
 });
 
 export function arrow(o) {
-  const root = new THREE.Group(), m = glow(o.color ?? PALETTE.amber, 3.5);
+  const root = new THREE.Group(), m = glow(o.color ?? PALETTE.amber, 2.2); // filete: brilha sem virar mancha
   root.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 12), m, { pos: [0, 0.25, 0], shadow: false }));
   root.add(mesh(new THREE.ConeGeometry(0.07, 0.16, 16), m, { pos: [0, 0.58, 0], shadow: false }));
   return { root, update(lt) { root.position.y = (o.pos?.[1] ?? 0) + Math.sin(lt * 4) * 0.03; root.scale.setScalar(easeOutBack(ramp(lt, o.at ?? 0, 0.35)) * (o.scale?.[0] ?? 1) || 0.0001); } };

@@ -52,7 +52,7 @@ export function ram(o) {
   return {
     root,
     update(lt) {
-      chips.forEach((m, i) => { m.emissiveIntensity = o.active ? Math.max(0, Math.sin(lt * 5 - i * 0.8)) ** 4 * 3 : 0; });
+      chips.forEach((m, i) => { m.emissiveIntensity = o.active ? Math.max(0, Math.sin(lt * 5 - i * 0.8)) ** 4 * 1.1 : 0; }); // chip inteiro: abaixo do bloom
     },
   };
 }
@@ -160,7 +160,7 @@ export function ssd(o) {
   root.add(mesh(new THREE.BoxGeometry(0.22, 0.045, 0.22), mat(0x1a1f27, { roughness: 0.35 }), { pos: [0.52, 0.037, 0] }));
   for (let i = 0; i < 18; i++) if (i !== 4) root.add(mesh(new THREE.BoxGeometry(0.02, 0.031, 0.1), metal(PALETTE.gold), { pos: [-0.79, 0, -0.17 + i * 0.02], shadow: false }));
   root.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.032, 20, 1, false, Math.PI / 2, Math.PI), metal(PALETTE.gold), { pos: [0.8, 0, 0], rot: [0, 0, 0] }));
-  return { root, update(lt) { chips.forEach((m, i) => { m.emissiveIntensity = o.active ? Math.max(0, Math.sin(lt * 9 + i * 2)) ** 6 * 3 : 0; }); } };
+  return { root, update(lt) { chips.forEach((m, i) => { m.emissiveIntensity = o.active ? Math.max(0, Math.sin(lt * 9 + i * 2)) ** 6 * 1.15 : 0; }); } };
 }
 
 export function fanBlades(radius, n, color) {
@@ -184,7 +184,7 @@ export function fan(o) {
   for (let i = 0; i < 4; i++) root.add(mesh(new THREE.BoxGeometry(0.42, 0.02, 0.03), frame, { pos: [Math.cos(i * Math.PI / 2 + 0.785) * 0.25, -0.04, Math.sin(i * Math.PI / 2 + 0.785) * 0.25], rot: [0, -(i * Math.PI / 2 + 0.785), 0] }));
   const rotor = fanBlades(0.45, o.blades ?? 7, o.color ?? 0x2a2f38);
   root.add(rotor);
-  const ring = mesh(new THREE.TorusGeometry(0.45, 0.012, 8, 64), glow(o.glow ?? PALETTE.cyan, o.glow === 0 ? 0 : 2.5), { rot: [Math.PI / 2, 0, 0], pos: [0, 0.05, 0], shadow: false });
+  const ring = mesh(new THREE.TorusGeometry(0.45, 0.012, 8, 64), glow(o.glow ?? PALETTE.cyan, o.glow === 0 ? 0 : 1.0), { rot: [Math.PI / 2, 0, 0], pos: [0, 0.05, 0], shadow: false });
   root.add(ring);
   const rps = (o.rpm ?? 900) / 60, spin = o.spin_at ?? 0;
   // gira com aceleração suave a partir de spin_at (ângulo = integral da velocidade)
@@ -195,7 +195,7 @@ export function gpu(o) {
   const root = new THREE.Group();
   root.add(mesh(new THREE.BoxGeometry(2.0, 0.05, 0.9), pcb(21, { repeat: [1, 0.45] })));
   root.add(mesh(new THREE.BoxGeometry(1.95, 0.22, 0.86), mat(0x1b1f26, { roughness: 0.4, metalness: 0.5 }), { pos: [0, 0.14, 0] }));
-  root.add(mesh(new THREE.BoxGeometry(1.95, 0.012, 0.06), glow(o.glow ?? PALETTE.amber, 2.6), { pos: [0, 0.25, 0.4], shadow: false }));
+  root.add(mesh(new THREE.BoxGeometry(1.95, 0.012, 0.06), glow(o.glow ?? PALETTE.amber, 1.1), { pos: [0, 0.25, 0.4], shadow: false }));
   const fans = [-0.48, 0.48].map((x) => { const f = fan({ rpm: o.rpm ?? 1400, glow: 0, spin_at: o.spin_at }); f.root.scale.setScalar(0.82); f.root.position.set(x, 0.27, 0); root.add(f.root); return f; });
   for (let i = 0; i < 16; i++) if (Math.abs(i - 6) > 0.5) root.add(mesh(new THREE.BoxGeometry(0.05, 0.051, 0.06), metal(PALETTE.gold), { pos: [-0.8 + i * 0.07, 0, -0.47], shadow: false }));
   return { root, update(lt) { fans.forEach((f) => f.update(lt)); } };

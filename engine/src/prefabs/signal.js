@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { PALETTE, mat, metal, glow, mesh, canvasTexture, lerp, smooth, ramp, clamp01, hash, easeOutBack } from '../util.js';
 import { createEmitter } from '../sim/sim.js';
 import { boardMaterial } from '../sim/gen.js';
@@ -45,7 +46,7 @@ export function bit_grid(o) {
       cells.forEach(({ c, m, on, i }) => {
         const k = on ? easeOutBack(ramp(lt, (o.start_at ?? 0.3) + i * (o.stagger ?? 0.09), 0.3)) : 0;
         c.position.z = k * 0.07; c.scale.setScalar(1 + k * 0.08);
-        m.emissiveIntensity = k * (3 + Math.sin(lt * 5 + i) * 0.5);
+        m.emissiveIntensity = k * (1.05 + Math.sin(lt * 5 + i) * 0.1); // cubo inteiro aceso: abaixo do limiar do bloom
       });
     },
   };
@@ -53,19 +54,24 @@ export function bit_grid(o) {
 
 export function transistor(o) {
   const root = new THREE.Group();
-  root.add(mesh(new THREE.BoxGeometry(1.2, 0.2, 0.6), mat(PALETTE.silicon, { roughness: 0.3, metalness: 0.5 }), { pos: [0, -0.1, 0] }));
-  root.add(mesh(new THREE.BoxGeometry(0.34, 0.1, 0.5), metal(PALETTE.copper), { pos: [-0.38, 0.03, 0] }));  // fonte
-  root.add(mesh(new THREE.BoxGeometry(0.34, 0.1, 0.5), metal(PALETTE.copper), { pos: [0.38, 0.03, 0] }));   // dreno
+  // cobre e óxido foscos e com aresta arredondada: face grande de metal liso espelha a luz principal e
+  // estoura no bloom mesmo com o transistor desligado
+  const rb = (w, h, d, r = 0.02) => new RoundedBoxGeometry(w, h, d, 3, r);
+  root.add(mesh(rb(1.2, 0.2, 0.6, 0.03), mat(PALETTE.silicon, { roughness: 0.5, metalness: 0.4 }), { pos: [0, -0.1, 0] }));
+  const cu = metal(PALETTE.copper, { roughness: 0.62, metalness: 0.8 });
+  root.add(mesh(rb(0.34, 0.1, 0.5), cu, { pos: [-0.38, 0.03, 0] }));  // fonte
+  root.add(mesh(rb(0.34, 0.1, 0.5), cu, { pos: [0.38, 0.03, 0] }));   // dreno
   const channel = glow(PALETTE.cyan, 0);
   root.add(mesh(new THREE.BoxGeometry(0.42, 0.03, 0.46), channel, { pos: [0, -0.005, 0], shadow: false }));
-  root.add(mesh(new THREE.BoxGeometry(0.4, 0.02, 0.5), mat(0xdfe7f2, { roughness: 0.2 }), { pos: [0, 0.03, 0] })); // óxido
-  const gate = new THREE.MeshStandardMaterial({ color: 0x8a5a16, emissive: PALETTE.amber, emissiveIntensity: 0, metalness: 0.7, roughness: 0.3 });
-  root.add(mesh(new THREE.BoxGeometry(0.36, 0.14, 0.5), gate, { pos: [0, 0.11, 0] }));
+  root.add(mesh(rb(0.4, 0.02, 0.5, 0.008), mat(0xb9c3cf, { roughness: 0.45 }), { pos: [0, 0.03, 0] })); // óxido
+  const gate = new THREE.MeshStandardMaterial({ color: 0x6e4a18, emissive: PALETTE.amber, emissiveIntensity: 0, metalness: 0.6, roughness: 0.5 });
+  root.add(mesh(rb(0.36, 0.14, 0.5), gate, { pos: [0, 0.11, 0] }));
   return {
     root,
     update(lt) {
       const period = o.period ?? 0, on = period ? ((lt - (o.on_at ?? 0.8)) % period) < period / 2 && lt > (o.on_at ?? 0.8) : lt > (o.on_at ?? 0.8);
-      gate.emissiveIntensity = on ? 3 : 0; channel.emissiveIntensity = on ? 4.5 : 0;
+      // área grande: abaixo do limiar do bloom (1,25), senão vira mancha
+      gate.emissiveIntensity = on ? 0.9 : 0; channel.emissiveIntensity = on ? 1.15 : 0;
     },
   };
 }
@@ -116,7 +122,7 @@ export function mem_cells(o) {
         const w = smooth((lt - wAt - c.r * rowT) / 0.12);
         let q = c.on ? w : 0;
         if (o.leak && q > 0) { const since = (lt - wAt - c.r * rowT) % period; q *= 1 - 0.75 * clamp01(since / period); }
-        c.m.emissiveIntensity = q * 4;
+        c.m.emissiveIntensity = q * 1.15; // o bloco de células acesas não pode virar mancha
       }
     },
   };
@@ -125,7 +131,7 @@ export function mem_cells(o) {
 export function packet(o) {
   const root = new THREE.Group();
   root.add(mesh(new THREE.BoxGeometry(0.62, 0.3, 0.3), mat(0x1d2738, { roughness: 0.35, metalness: 0.4 })));
-  root.add(mesh(new THREE.BoxGeometry(0.16, 0.31, 0.31), glow(o.color ?? PALETTE.amber, 2.8), { pos: [-0.24, 0, 0], shadow: false }));
+  root.add(mesh(new THREE.BoxGeometry(0.16, 0.31, 0.31), glow(o.color ?? PALETTE.amber, 1.1), { pos: [-0.24, 0, 0], shadow: false }));
   root.add(mesh(new THREE.PlaneGeometry(0.4, 0.2), mat(0xffffff, { map: labelTexture(o.label ?? 'TCP', { fg: '#e8edf5', bg: '#1d2738', font: 90 }), roughness: 0.5 }), { pos: [0.07, 0, 0.151], shadow: false }));
   return { root, update() {} };
 }

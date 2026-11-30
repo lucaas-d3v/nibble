@@ -21,12 +21,12 @@ close ou do quadro 0) · `refazer` (não use em plano nenhum até ser refeito).
 | `key` | [foto](modelos/key.jpg) | tecla mecânica com contatos | 6 | **refazer** | carcaça é caixa crua e a tampa é um tronco de pirâmide de 4 lados: lê como casinha, não como tecla | ep00, ep01 (quadro 0) |
 | `screen` | [foto](modelos/screen.jpg) | monitor com texto | 11 | melhorar | caixa sem chanfro, sem moldura, base de bloco | ep01 |
 | `cpu` | [foto](modelos/cpu.jpg) | processador, tampa abre | 12 | ok | tampa metálica sem chanfro | ep00, ep01 |
-| `ram` | [foto](modelos/ram.jpg) | pente de memória | 10 | melhorar | chips ativos estouram no bloom | |
+| `ram` | [foto](modelos/ram.jpg) | pente de memória | 11 | melhorar | chips são caixas cruas, sem chanfro (o brilho já não estoura) | |
 | `chip` | [foto](modelos/chip.jpg) | circuito integrado | 9 | melhorar | pernas são blocos retos (parecem dentes), corpo sem chanfro | ep01 |
 | `ssd` | [foto](modelos/ssd.jpg) | SSD M.2 | 13 | ok | | |
-| `gpu` | [foto](modelos/gpu.jpg) | placa de vídeo | 8 | melhorar | bordas emissivas estouram; ventoinhas sem detalhe | |
+| `gpu` | [foto](modelos/gpu.jpg) | placa de vídeo | 9 | melhorar | ventoinhas sem detalhe, carcaça de caixa crua (a borda acesa já não estoura) | |
 | `hdd` | [foto](modelos/hdd.jpg) | HD com prato e braço | 6 | **refazer** | lê como toca-discos: falta carcaça de alumínio, prato espelhado, braço triangular | |
-| `fan` | [foto](modelos/fan.jpg) | ventoinha | 3 | **refazer** | anel brilhante flutuando sem moldura nem pás visíveis: parece um portal | |
+| `fan` | [foto](modelos/fan.jpg) | ventoinha | 4 | **refazer** | anel flutuando sem moldura nem pás visíveis: parece um portal (já não estoura) | |
 | `cable` | [foto](modelos/cable.jpg) | cabo com pulsos | 7 | **refazer** | fio fino com pontas de cubo: lê como cordão de luz; falta conector (USB) | ep01 |
 | `terminal` | [foto](modelos/terminal.jpg) | janela de terminal | 10 | melhorar | painel cru, sem moldura | |
 | `router` | [foto](modelos/router.jpg) | roteador Wi-Fi, com anéis de Wi-Fi (`wave_at`) | 13 | ok | a grade de ventilação do mapa normal aparece também nas laterais | ep04 (v1) |
@@ -46,11 +46,11 @@ close ou do quadro 0) · `refazer` (não use em plano nenhum até ser refeito).
 | Tipo | Foto | O que é | Nota | Estado | Problema principal | Usado em |
 |---|---|---|---|---|---|---|
 | `key_matrix` | [foto](modelos/key_matrix.jpg) | matriz de teclas | 11 | ok | | ep01 |
-| `bit_grid` | [foto](modelos/bit_grid.jpg) | fileira de bits | 9 | melhorar | cubos crus | ep01 |
-| `transistor` | [foto](modelos/transistor.jpg) | transistor liga/desliga | 2 | **refazer** | o corpo inteiro brilha acima do limiar: vira uma mancha de luz | |
+| `bit_grid` | [foto](modelos/bit_grid.jpg) | fileira de bits | 10 | melhorar | cubos crus (o bit aceso já não estoura) | ep01, ep02 |
+| `transistor` | [foto](modelos/transistor.jpg) | transistor liga/desliga | 9 | melhorar | lê como corte de transistor, mas o canal aceso é um filete escondido sob o óxido; sem rótulo de fonte/porta/dreno | |
 | `gate` | [foto](modelos/gate.jpg) | porta lógica | 5 | **refazer** | não lê como porta lógica: use o símbolo clássico (formato D, OU curvo) | |
-| `mem_cells` | [foto](modelos/mem_cells.jpg) | células de DRAM | 8 | melhorar | células acesas estouram | ep00 |
-| `packet` | [foto](modelos/packet.jpg) | pacote de rede | 7 | melhorar | caixa com face estourada; não lê como pacote | |
+| `mem_cells` | [foto](modelos/mem_cells.jpg) | células de DRAM | 10 | melhorar | base de caixa crua, cilindros sem chanfro (as células acesas já não estouram) | ep00 |
+| `packet` | [foto](modelos/packet.jpg) | pacote de rede | 8 | melhorar | não lê como pacote: caixa crua com uma face amarela (já não estoura) | ep10 (v1) |
 | `particles` | [foto](modelos/particles.jpg) | faísca, fluxo, poeira | 12 | ok | | ep01 |
 | `arrow` | [foto](modelos/arrow.jpg) | seta | 11 | ok | | |
 | `beam` | [foto](modelos/beam.jpg) | feixe de rádio entre dois pontos | 11 | ok | | ep03, ep10 (v1) |
