@@ -619,7 +619,20 @@
                     "mem_cells",
                     "packet",
                     "terminal",
-                    "router"
+                    "phone",
+                    "satellite",
+                    "beam",
+                    "microwave",
+                    "router",
+                    "wave",
+                    "external_hd",
+                    "monitor",
+                    "remote",
+                    "subpixels",
+                    "card",
+                    "card_reader",
+                    "earbuds",
+                    "qr_paper"
                   ]
                 },
                 "pos": {

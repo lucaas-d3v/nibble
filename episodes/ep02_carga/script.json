@@ -1,0 +1,1512 @@
+{
+  "$schema": "../../schema/episode.schema.json",
+  "episode_id": "ep02_carga",
+  "title": "O que acontece quando o celular carrega",
+  "thumb_title": "O celular *freia* de propósito",
+  "hook": {
+    "text": "Por que os *últimos 20%* demoram?",
+    "until": 2.8
+  },
+  "teaser": {
+    "scene": "sc02_litio",
+    "at": 1.3,
+    "dur": 0.8
+  },
+  "loop": true,
+  "outfit": "goggles",
+  "scenes": [
+    {
+      "id": "sc01_hook",
+      "tone": "hook",
+      "environment": "bancada",
+      "layer": "camada 4 · você",
+      "narration": "Os últimos 20% demoram *de propósito*. || Mas o que tá enchendo ali dentro?",
+      "hud_text": "Por que freia no fim?",
+      "camera": "hero",
+      "camera_move": "push",
+      "shots": [
+        {
+          "at": 3,
+          "camera": "prop",
+          "focus": "celular",
+          "camera_move": "push",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.45,
+          0,
+          0.7
+        ],
+        "rotY": 0.55,
+        "anim": "think",
+        "mood": "confused"
+      },
+      "objects": [
+        {
+          "id": "celular",
+          "type": "box",
+          "pos": [
+            0.22,
+            1.62,
+            0
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": [
+            0.46,
+            0.92,
+            0.05
+          ],
+          "color": 1448740
+        },
+        {
+          "id": "tela",
+          "type": "box",
+          "pos": [
+            0.2108,
+            1.62,
+            0.0296
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": [
+            0.4,
+            0.84,
+            0.01
+          ],
+          "emissive": 397854,
+          "intensity": 1
+        },
+        {
+          "id": "trilho",
+          "type": "box",
+          "pos": [
+            0.2091,
+            1.59,
+            0.0353
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": [
+            0.2,
+            0.68,
+            0.004
+          ],
+          "emissive": 1585738,
+          "intensity": 0.9
+        },
+        {
+          "id": "polo",
+          "type": "box",
+          "pos": [
+            0.2091,
+            1.95,
+            0.0353
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": [
+            0.08,
+            0.035,
+            0.004
+          ],
+          "emissive": 1585738,
+          "intensity": 0.9
+        },
+        {
+          "id": "carga",
+          "type": "box",
+          "pos": [
+            0.2082,
+            1.3095,
+            0.0382
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": [
+            0.16,
+            0.099,
+            0.006
+          ],
+          "emissive": 16756768,
+          "intensity": 1.4,
+          "keys": [
+            {
+              "t": 0,
+              "pos": [
+                0.2082,
+                1.3095,
+                0.0382
+              ],
+              "scale": [
+                0.16,
+                0.099,
+                0.006
+              ]
+            },
+            {
+              "t": 1.5,
+              "pos": [
+                0.2082,
+                1.524,
+                0.0382
+              ],
+              "scale": [
+                0.16,
+                0.528,
+                0.006
+              ]
+            },
+            {
+              "t": 5.6,
+              "pos": [
+                0.2082,
+                1.5504,
+                0.0382
+              ],
+              "scale": [
+                0.16,
+                0.5808,
+                0.006
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cabo",
+          "type": "cable",
+          "pos": [
+            0.22,
+            1.15,
+            0
+          ],
+          "from": [
+            0.6,
+            -1.05,
+            0.3
+          ],
+          "to": [
+            0,
+            0,
+            0
+          ],
+          "sag": 0.15,
+          "radius": 0.025,
+          "pulses": 4,
+          "speed": 0.9,
+          "start_at": 0
+        }
+      ],
+      "overlays": [
+        {
+          "type": "counter",
+          "at": 2.05,
+          "dur": 3.5,
+          "from": 80,
+          "to": 88,
+          "label": "bateria (%)",
+          "pos": [
+            0.5,
+            0.235
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "O QUE ENCHE?",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.25,
+              0.05,
+              0.6
+            ]
+          },
+          "side": "right",
+          "at": 3.9,
+          "lift": 0.05
+        }
+      ]
+    },
+    {
+      "id": "sc02_litio",
+      "tone": "explain",
+      "environment": "vazio",
+      "layer": "camada 3 · a bateria",
+      "narration": "O que enche é *lítio*: || *bilhões de trilhões* de átomos mudando de lado. || E os últimos é que dão trabalho.",
+      "hud_text": "Lítio mudando de lado",
+      "camera": "hero",
+      "camera_move": "drift",
+      "shots": [
+        {
+          "at": 3.6,
+          "camera": "prop",
+          "focus": "negativo",
+          "camera_move": "push",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.5,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "shock",
+        "mood": "excited"
+      },
+      "objects": [
+        {
+          "id": "positivo",
+          "type": "box",
+          "pos": [
+            -0.08,
+            1.7,
+            0
+          ],
+          "scale": [
+            0.1,
+            0.85,
+            0.55
+          ],
+          "color": 3099246
+        },
+        {
+          "id": "separador",
+          "type": "box",
+          "pos": [
+            0.25,
+            1.7,
+            0
+          ],
+          "scale": [
+            0.015,
+            0.85,
+            0.55
+          ],
+          "color": 14015976,
+          "appear_at": 0.6
+        },
+        {
+          "id": "negativo",
+          "type": "box",
+          "pos": [
+            0.58,
+            1.7,
+            0
+          ],
+          "scale": [
+            0.1,
+            0.85,
+            0.55
+          ],
+          "color": 3817288,
+          "appear_at": 0.4
+        },
+        {
+          "id": "fluxo",
+          "type": "particles",
+          "kind": "flow",
+          "pos": [
+            -0.03,
+            1.7,
+            0
+          ],
+          "length": 0.56,
+          "spread": 0.7,
+          "count": 160,
+          "speed": 0.3,
+          "size": 0.016,
+          "color": 16756768,
+          "intensity": 6,
+          "start_at": 1.13,
+          "keys": [
+            {
+              "t": 5.3,
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "t": 5.8,
+              "scale": [
+                0.0001,
+                0.0001,
+                0.0001
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ultimo1",
+          "type": "sphere",
+          "pos": [
+            0.05,
+            1.92,
+            0.2
+          ],
+          "scale": 0.09,
+          "emissive": 16756768,
+          "intensity": 4,
+          "appear_at": 5.6,
+          "keys": [
+            {
+              "t": 5.6,
+              "pos": [
+                0.05,
+                1.92,
+                0.2
+              ]
+            },
+            {
+              "t": 6.5,
+              "pos": [
+                0.46,
+                1.92,
+                0.2
+              ]
+            },
+            {
+              "t": 6.85,
+              "pos": [
+                0.36,
+                1.95,
+                0.2
+              ]
+            },
+            {
+              "t": 7.3999999999999995,
+              "pos": [
+                0.47,
+                1.92,
+                0.2
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ultimo2",
+          "type": "sphere",
+          "pos": [
+            0.05,
+            1.72,
+            0.2
+          ],
+          "scale": 0.09,
+          "emissive": 16756768,
+          "intensity": 4,
+          "appear_at": 5.85,
+          "keys": [
+            {
+              "t": 5.85,
+              "pos": [
+                0.05,
+                1.72,
+                0.2
+              ]
+            },
+            {
+              "t": 6.75,
+              "pos": [
+                0.46,
+                1.72,
+                0.2
+              ]
+            },
+            {
+              "t": 7.1,
+              "pos": [
+                0.36,
+                1.75,
+                0.2
+              ]
+            },
+            {
+              "t": 7.6499999999999995,
+              "pos": [
+                0.47,
+                1.72,
+                0.2
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ultimo3",
+          "type": "sphere",
+          "pos": [
+            0.05,
+            1.52,
+            0.2
+          ],
+          "scale": 0.09,
+          "emissive": 16756768,
+          "intensity": 4,
+          "appear_at": 6.1,
+          "keys": [
+            {
+              "t": 6.1,
+              "pos": [
+                0.05,
+                1.52,
+                0.2
+              ]
+            },
+            {
+              "t": 7,
+              "pos": [
+                0.46,
+                1.52,
+                0.2
+              ]
+            },
+            {
+              "t": 7.35,
+              "pos": [
+                0.36,
+                1.55,
+                0.2
+              ]
+            },
+            {
+              "t": 7.8999999999999995,
+              "pos": [
+                0.47,
+                1.52,
+                0.2
+              ]
+            }
+          ]
+        }
+      ],
+      "overlays": [
+        {
+          "type": "counter",
+          "at": 1.94,
+          "dur": 1.2,
+          "from": 0,
+          "to": 100,
+          "label": "bilhões de trilhões de átomos",
+          "pos": [
+            0.5,
+            0.27
+          ],
+          "until": 4.2
+        }
+      ],
+      "labels": [
+        {
+          "text": "LÍTIO",
+          "anchor": {
+            "obj": "fluxo",
+            "local": [
+              0.28,
+              0.3,
+              0
+            ]
+          },
+          "side": "right",
+          "at": 1.2,
+          "until": 1.85
+        },
+        {
+          "text": "OUTRO LADO",
+          "anchor": {
+            "obj": "negativo",
+            "local": [
+              0,
+              0.45,
+              0
+            ]
+          },
+          "side": "right",
+          "at": 4.4,
+          "until": 5.9,
+          "lift": 0.06
+        },
+        {
+          "text": "OS ÚLTIMOS",
+          "anchor": {
+            "obj": "ultimo1",
+            "local": [
+              0,
+              0.6,
+              0
+            ]
+          },
+          "side": "left",
+          "at": 6.1,
+          "lift": 0.06
+        }
+      ]
+    },
+    {
+      "id": "sc03_grafite",
+      "tone": "explain",
+      "environment": "vazio",
+      "layer": "camada 2 · o grafite",
+      "narration": "Eles se enfiam no *grafite*, o do lápis: || uma vaga a cada *seis carbonos*.",
+      "hud_text": "Vaga no grafite",
+      "camera": "hero",
+      "shots": [
+        {
+          "at": 2.9,
+          "camera": "prop",
+          "focus": "vagas2",
+          "camera_move": "push",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.5,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "point",
+        "mood": "happy"
+      },
+      "objects": [
+        {
+          "id": "folha1",
+          "type": "box",
+          "pos": [
+            0.15,
+            1.3522,
+            -0.0359
+          ],
+          "rot": [
+            0.12,
+            0,
+            0
+          ],
+          "scale": [
+            0.85,
+            0.02,
+            0.4
+          ],
+          "color": 5660783,
+          "appear_at": 0.1
+        },
+        {
+          "id": "folha2",
+          "type": "box",
+          "pos": [
+            0.15,
+            1.5507,
+            -0.012
+          ],
+          "rot": [
+            0.12,
+            0,
+            0
+          ],
+          "scale": [
+            0.85,
+            0.02,
+            0.4
+          ],
+          "color": 5660783,
+          "appear_at": 0.25
+        },
+        {
+          "id": "folha3",
+          "type": "box",
+          "pos": [
+            0.15,
+            1.7493,
+            0.012
+          ],
+          "rot": [
+            0.12,
+            0,
+            0
+          ],
+          "scale": [
+            0.85,
+            0.02,
+            0.4
+          ],
+          "color": 5660783,
+          "appear_at": 0.4
+        },
+        {
+          "id": "folha4",
+          "type": "box",
+          "pos": [
+            0.15,
+            1.9478,
+            0.0359
+          ],
+          "rot": [
+            0.12,
+            0,
+            0
+          ],
+          "scale": [
+            0.85,
+            0.02,
+            0.4
+          ],
+          "color": 5660783,
+          "appear_at": 0.55
+        },
+        {
+          "id": "vagas1",
+          "type": "bit_grid",
+          "pos": [
+            0.15,
+            1.4097,
+            0.0717
+          ],
+          "rot": [
+            -1.4508,
+            0,
+            0
+          ],
+          "scale": 0.55,
+          "cols": 8,
+          "pattern": "11111111",
+          "start_at": 0.8,
+          "stagger": 0.1
+        },
+        {
+          "id": "vagas2",
+          "type": "bit_grid",
+          "pos": [
+            0.15,
+            1.6082,
+            0.0957
+          ],
+          "rot": [
+            -1.4508,
+            0,
+            0
+          ],
+          "scale": 0.55,
+          "cols": 8,
+          "pattern": "11111111",
+          "start_at": 2.2,
+          "stagger": 0.1
+        },
+        {
+          "id": "vagas3",
+          "type": "bit_grid",
+          "pos": [
+            0.15,
+            1.8068,
+            0.1196
+          ],
+          "rot": [
+            -1.4508,
+            0,
+            0
+          ],
+          "scale": 0.55,
+          "cols": 8,
+          "pattern": "11100000",
+          "start_at": 3.6,
+          "stagger": 0.15
+        },
+        {
+          "id": "lapis",
+          "type": "cylinder",
+          "pos": [
+            0.62,
+            1.3,
+            0.35
+          ],
+          "rot": [
+            0,
+            0,
+            0.5
+          ],
+          "scale": [
+            0.0001,
+            0.0001,
+            0.0001
+          ],
+          "color": 15909424,
+          "keys": [
+            {
+              "t": 0,
+              "scale": [
+                0.0001,
+                0.0001,
+                0.0001
+              ]
+            },
+            {
+              "t": 1.95,
+              "scale": [
+                0.0001,
+                0.0001,
+                0.0001
+              ]
+            },
+            {
+              "t": 2.3,
+              "scale": [
+                0.055,
+                0.55,
+                0.055
+              ]
+            },
+            {
+              "t": 3.2,
+              "scale": [
+                0.055,
+                0.55,
+                0.055
+              ]
+            },
+            {
+              "t": 3.5,
+              "scale": [
+                0.0001,
+                0.0001,
+                0.0001
+              ]
+            }
+          ]
+        },
+        {
+          "id": "borracha",
+          "type": "cylinder",
+          "pos": [
+            0.7662,
+            1.0323,
+            0.35
+          ],
+          "rot": [
+            0,
+            0,
+            0.5
+          ],
+          "scale": [
+            0.0001,
+            0.0001,
+            0.0001
+          ],
+          "color": 15239834,
+          "keys": [
+            {
+              "t": 0,
+              "scale": [
+                0.0001,
+                0.0001,
+                0.0001
+              ]
+            },
+            {
+              "t": 1.95,
+              "scale": [
+                0.0001,
+                0.0001,
+                0.0001
+              ]
+            },
+            {
+              "t": 2.3,
+              "scale": [
+                0.056,
+                0.06,
+                0.056
+              ]
+            },
+            {
+              "t": 3.2,
+              "scale": [
+                0.056,
+                0.06,
+                0.056
+              ]
+            },
+            {
+              "t": 3.5,
+              "scale": [
+                0.0001,
+                0.0001,
+                0.0001
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ponta",
+          "type": "cylinder",
+          "pos": [
+            0.4642,
+            1.5852,
+            0.35
+          ],
+          "rot": [
+            0,
+            0,
+            0.5
+          ],
+          "scale": [
+            0.0001,
+            0.0001,
+            0.0001
+          ],
+          "color": 2830134,
+          "keys": [
+            {
+              "t": 0,
+              "scale": [
+                0.0001,
+                0.0001,
+                0.0001
+              ]
+            },
+            {
+              "t": 1.95,
+              "scale": [
+                0.0001,
+                0.0001,
+                0.0001
+              ]
+            },
+            {
+              "t": 2.3,
+              "scale": [
+                0.025,
+                0.1,
+                0.025
+              ]
+            },
+            {
+              "t": 3.2,
+              "scale": [
+                0.025,
+                0.1,
+                0.025
+              ]
+            },
+            {
+              "t": 3.5,
+              "scale": [
+                0.0001,
+                0.0001,
+                0.0001
+              ]
+            }
+          ]
+        }
+      ],
+      "overlays": [
+        {
+          "type": "counter",
+          "at": 4.31,
+          "dur": 0.6,
+          "from": 0,
+          "to": 6,
+          "label": "carbonos por vaga",
+          "pos": [
+            0.5,
+            0.27
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "VAGA",
+          "anchor": {
+            "obj": "vagas3",
+            "local": [
+              0.56,
+              0,
+              0.05
+            ]
+          },
+          "side": "right",
+          "at": 3.3,
+          "lift": 0.07
+        }
+      ]
+    },
+    {
+      "id": "sc04_vaga",
+      "tone": "explain",
+      "environment": "vazio",
+      "layer": "camada 1 · a vaga",
+      "narration": "Quase sem vaga, || forçar faz o lítio *grudar* por fora, || e a bateria *perde um pedaço*.",
+      "hud_text": "Lítio forçado gruda",
+      "camera": "hero",
+      "shots": [
+        {
+          "at": 4.3,
+          "camera": "prop",
+          "focus": "metal2",
+          "camera_move": "push",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.5,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "point",
+        "mood": "serious"
+      },
+      "objects": [
+        {
+          "id": "folha1",
+          "type": "box",
+          "pos": [
+            0.15,
+            1.3522,
+            -0.0359
+          ],
+          "rot": [
+            0.12,
+            0,
+            0
+          ],
+          "scale": [
+            0.85,
+            0.02,
+            0.4
+          ],
+          "color": 5660783
+        },
+        {
+          "id": "folha2",
+          "type": "box",
+          "pos": [
+            0.15,
+            1.5507,
+            -0.012
+          ],
+          "rot": [
+            0.12,
+            0,
+            0
+          ],
+          "scale": [
+            0.85,
+            0.02,
+            0.4
+          ],
+          "color": 5660783
+        },
+        {
+          "id": "folha3",
+          "type": "box",
+          "pos": [
+            0.15,
+            1.7493,
+            0.012
+          ],
+          "rot": [
+            0.12,
+            0,
+            0
+          ],
+          "scale": [
+            0.85,
+            0.02,
+            0.4
+          ],
+          "color": 5660783
+        },
+        {
+          "id": "folha4",
+          "type": "box",
+          "pos": [
+            0.15,
+            1.9478,
+            0.0359
+          ],
+          "rot": [
+            0.12,
+            0,
+            0
+          ],
+          "scale": [
+            0.85,
+            0.02,
+            0.4
+          ],
+          "color": 5660783
+        },
+        {
+          "id": "vagas1",
+          "type": "bit_grid",
+          "pos": [
+            0.15,
+            1.4097,
+            0.0717
+          ],
+          "rot": [
+            -1.4508,
+            0,
+            0
+          ],
+          "scale": 0.55,
+          "cols": 8,
+          "pattern": "11111111",
+          "start_at": 0,
+          "stagger": 0.015
+        },
+        {
+          "id": "vagas2",
+          "type": "bit_grid",
+          "pos": [
+            0.15,
+            1.6082,
+            0.0957
+          ],
+          "rot": [
+            -1.4508,
+            0,
+            0
+          ],
+          "scale": 0.55,
+          "cols": 8,
+          "pattern": "11111111",
+          "start_at": 0,
+          "stagger": 0.015
+        },
+        {
+          "id": "vagas3",
+          "type": "bit_grid",
+          "pos": [
+            0.15,
+            1.8068,
+            0.1196
+          ],
+          "rot": [
+            -1.4508,
+            0,
+            0
+          ],
+          "scale": 0.55,
+          "cols": 8,
+          "pattern": "11111110",
+          "start_at": 0.1,
+          "stagger": 0.03
+        },
+        {
+          "id": "li1",
+          "type": "sphere",
+          "pos": [
+            -0.6,
+            2.4,
+            0.3
+          ],
+          "scale": 0.065,
+          "emissive": 16756768,
+          "intensity": 5,
+          "appear_at": 1.4,
+          "keys": [
+            {
+              "t": 1.4,
+              "pos": [
+                -0.6,
+                2.4,
+                0.3
+              ]
+            },
+            {
+              "t": 2.6,
+              "pos": [
+                0.2,
+                1.9781,
+                0.1403
+              ]
+            }
+          ]
+        },
+        {
+          "id": "li2",
+          "type": "sphere",
+          "pos": [
+            -0.5499999999999999,
+            2.4,
+            0.3
+          ],
+          "scale": 0.065,
+          "emissive": 16756768,
+          "intensity": 5,
+          "appear_at": 1.5,
+          "keys": [
+            {
+              "t": 1.5,
+              "pos": [
+                -0.5499999999999999,
+                2.4,
+                0.3
+              ]
+            },
+            {
+              "t": 2.7,
+              "pos": [
+                0.35,
+                1.9781,
+                0.1403
+              ]
+            }
+          ]
+        },
+        {
+          "id": "li3",
+          "type": "sphere",
+          "pos": [
+            -0.5,
+            2.4,
+            0.3
+          ],
+          "scale": 0.065,
+          "emissive": 16756768,
+          "intensity": 5,
+          "appear_at": 1.5999999999999999,
+          "keys": [
+            {
+              "t": 1.5999999999999999,
+              "pos": [
+                -0.5,
+                2.4,
+                0.3
+              ]
+            },
+            {
+              "t": 2.8000000000000003,
+              "pos": [
+                0.5,
+                1.9781,
+                0.1403
+              ]
+            }
+          ]
+        },
+        {
+          "id": "metal1",
+          "type": "sphere",
+          "pos": [
+            0.2,
+            1.983,
+            0.1409
+          ],
+          "scale": 0.077,
+          "metal": true,
+          "color": 10134445,
+          "appear_at": 3
+        },
+        {
+          "id": "metal2",
+          "type": "sphere",
+          "pos": [
+            0.35,
+            1.983,
+            0.1409
+          ],
+          "scale": 0.077,
+          "metal": true,
+          "color": 10134445,
+          "appear_at": 3.1
+        },
+        {
+          "id": "metal3",
+          "type": "sphere",
+          "pos": [
+            0.5,
+            1.983,
+            0.1409
+          ],
+          "scale": 0.077,
+          "metal": true,
+          "color": 10134445,
+          "appear_at": 3.2
+        }
+      ],
+      "labels": [
+        {
+          "text": "ÚLTIMA VAGA",
+          "anchor": {
+            "obj": "vagas3",
+            "local": [
+              0.56,
+              0,
+              0.05
+            ]
+          },
+          "side": "right",
+          "at": 0.5,
+          "until": 2.3,
+          "lift": 0.07
+        },
+        {
+          "text": "LÍTIO GRUDADO",
+          "anchor": {
+            "obj": "metal2",
+            "local": [
+              0,
+              0.5,
+              0
+            ]
+          },
+          "side": "right",
+          "at": 3.2,
+          "until": 5,
+          "lift": 0.07
+        },
+        {
+          "text": "CAPACIDADE PERDIDA",
+          "anchor": {
+            "obj": "metal2",
+            "local": [
+              0,
+              0.5,
+              0
+            ]
+          },
+          "side": "right",
+          "at": 5.1,
+          "lift": 0.07
+        }
+      ]
+    },
+    {
+      "id": "sc05_payoff",
+      "tone": "payoff",
+      "environment": "bancada",
+      "layer": "camada 4 · de volta",
+      "narration": "Então o celular *freia* || até os últimos entrarem.",
+      "hud_text": "Freio de propósito",
+      "camera": "hero",
+      "shots": [
+        {
+          "at": 1.9,
+          "camera": "prop",
+          "focus": "celular",
+          "camera_move": "push",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.45,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "celebrate",
+        "mood": "happy"
+      },
+      "objects": [
+        {
+          "id": "celular",
+          "type": "box",
+          "pos": [
+            0.22,
+            1.62,
+            0
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": [
+            0.46,
+            0.92,
+            0.05
+          ],
+          "color": 1448740
+        },
+        {
+          "id": "tela",
+          "type": "box",
+          "pos": [
+            0.2108,
+            1.62,
+            0.0296
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": [
+            0.4,
+            0.84,
+            0.01
+          ],
+          "emissive": 397854,
+          "intensity": 1
+        },
+        {
+          "id": "trilho",
+          "type": "box",
+          "pos": [
+            0.2091,
+            1.59,
+            0.0353
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": [
+            0.2,
+            0.68,
+            0.004
+          ],
+          "emissive": 1585738,
+          "intensity": 0.9
+        },
+        {
+          "id": "polo",
+          "type": "box",
+          "pos": [
+            0.2091,
+            1.95,
+            0.0353
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": [
+            0.08,
+            0.035,
+            0.004
+          ],
+          "emissive": 1585738,
+          "intensity": 0.9
+        },
+        {
+          "id": "carga",
+          "type": "box",
+          "pos": [
+            0.2082,
+            1.5504,
+            0.0382
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": [
+            0.16,
+            0.5808,
+            0.006
+          ],
+          "emissive": 16756768,
+          "intensity": 1.4,
+          "keys": [
+            {
+              "t": 0,
+              "pos": [
+                0.2082,
+                1.5504,
+                0.0382
+              ],
+              "scale": [
+                0.16,
+                0.5808,
+                0.006
+              ]
+            },
+            {
+              "t": 3.4,
+              "pos": [
+                0.2082,
+                1.59,
+                0.0382
+              ],
+              "scale": [
+                0.16,
+                0.66,
+                0.006
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cabo",
+          "type": "cable",
+          "pos": [
+            0.22,
+            1.15,
+            0
+          ],
+          "from": [
+            0.6,
+            -1.05,
+            0.3
+          ],
+          "to": [
+            0,
+            0,
+            0
+          ],
+          "sag": 0.15,
+          "radius": 0.025,
+          "pulses": 2,
+          "speed": 0.3,
+          "start_at": 0
+        }
+      ],
+      "overlays": [
+        {
+          "type": "counter",
+          "at": 0.1,
+          "dur": 3.3,
+          "from": 88,
+          "to": 100,
+          "label": "bateria (%)",
+          "pos": [
+            0.5,
+            0.235
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "DE PROPÓSITO",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.25,
+              0.05,
+              0.6
+            ]
+          },
+          "side": "right",
+          "at": 2.5,
+          "lift": 0.05
+        }
+      ]
+    }
+  ]
+}

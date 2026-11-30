@@ -1,0 +1,508 @@
+{
+  "$schema": "../../schema/episode.schema.json",
+  "episode_id": "ep07_controle",
+  "title": "Por que o controle remoto só aparece na câmera do celular",
+  "thumb_title": "Só a câmera vê *essa luz*",
+  "thumb": {
+    "scene": "sc01_hook",
+    "at": 1.0,
+    "nibble": {
+      "mood": "excited"
+    }
+  },
+  "hook": {
+    "text": "A luz *invisível* do teu controle",
+    "until": 2.8
+  },
+  "loop": true,
+  "outfit": "goggles",
+  "scenes": [
+    {
+      "id": "sc01_hook",
+      "tone": "hook",
+      "environment": "bancada",
+      "layer": "camada 4 · você",
+      "narration": "Teu controle pisca, || mas só a *câmera* vê. || Por que teu olho não?",
+      "hud_text": "Só a câmera vê",
+      "camera": "prop",
+      "camera_move": "push",
+      "shots": [
+        {
+          "at": 3.2,
+          "camera": "face",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.8,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "think",
+        "mood": "confused"
+      },
+      "labels": [
+        {
+          "text": "NA TELA: LUZ",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.2,
+              0.18,
+              0.035
+            ]
+          },
+          "side": "right",
+          "at": 1.6,
+          "until": 3.2,
+          "lift": 0.05
+        },
+        {
+          "text": "NO OLHO: NADA",
+          "anchor": {
+            "obj": "controle",
+            "local": [
+              0,
+              0.5,
+              0.02
+            ]
+          },
+          "side": "left",
+          "at": 2.4,
+          "until": 3.2,
+          "lift": 0.06
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.32,
+            1.42,
+            0.2
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 0.92,
+          "float": true,
+          "float_swing": 0.04,
+          "status": {
+            "time": "19:00",
+            "battery": 66,
+            "wifi": 3
+          },
+          "ui": {
+            "kind": "camera",
+            "subject": "remote",
+            "ir_at": 0.0,
+            "ir_dur": 4.2
+          }
+        },
+        {
+          "id": "controle",
+          "type": "remote",
+          "pos": [
+            -0.2,
+            1.25,
+            0.45
+          ],
+          "rot": [
+            -0.2,
+            0.3,
+            -1.0
+          ],
+          "scale": 0.55,
+          "float": true,
+          "float_swing": 0.05,
+          "press_at": 0.3,
+          "hold": 1.4
+        }
+      ],
+      "focus": [
+        0.07,
+        1.36,
+        0.3
+      ]
+    },
+    {
+      "id": "sc02_cor",
+      "tone": "explain",
+      "environment": "vazio",
+      "layer": "camada 3 · a cor",
+      "narration": "É uma cor que teu olho não alcança: || *infravermelho*. || E ele tá falando com a TV.",
+      "hud_text": "Além do vermelho",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": "celular",
+      "shots": [
+        {
+          "at": 3.9,
+          "camera": "hero",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.55,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "shock",
+        "mood": "excited"
+      },
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.25,
+            1.5,
+            0.2
+          ],
+          "rot": [
+            0,
+            -0.28,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "float_swing": 0.04,
+          "status": {
+            "time": "19:00",
+            "battery": 66,
+            "wifi": 3
+          },
+          "ui": {
+            "kind": "spectrum",
+            "eye_at": 0.3,
+            "mark_at": 2.5
+          }
+        },
+        {
+          "id": "controle",
+          "type": "remote",
+          "pos": [
+            -0.4,
+            2.15,
+            -0.3
+          ],
+          "rot": [
+            0.2,
+            0.3,
+            -1.35
+          ],
+          "scale": 0.6,
+          "float": true,
+          "appear_at": 3.9,
+          "ir_at": 4.1,
+          "ir_dur": 3.0
+        },
+        {
+          "id": "tv",
+          "type": "monitor",
+          "pos": [
+            0.42,
+            2.02,
+            -1.3
+          ],
+          "rot": [
+            0,
+            -0.35,
+            0
+          ],
+          "scale": 0.62,
+          "appear_at": 4.1,
+          "ui": [
+            {
+              "kind": "off"
+            },
+            {
+              "kind": "text",
+              "at": 4.8,
+              "text": "canal 7",
+              "size": 0.16,
+              "color": "text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sc03_sensor",
+      "tone": "explain",
+      "environment": "bancada",
+      "layer": "camada 2 · o sensor",
+      "narration": "O sensor do celular vê *um pouco mais longe*. || Na câmera da frente, costuma aparecer melhor.",
+      "hud_text": "O sensor vê mais",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": "celular",
+      "nibble": {
+        "pos": [
+          -0.6,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "point"
+      },
+      "labels": [
+        {
+          "text": "CÂMERA DA FRENTE",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.0,
+              0.47,
+              0.035
+            ]
+          },
+          "side": "right",
+          "at": 3.5,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.25,
+            1.5,
+            0.2
+          ],
+          "rot": [
+            0,
+            -0.28,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "float_swing": 0.04,
+          "status": {
+            "time": "19:00",
+            "battery": 66,
+            "wifi": 3
+          },
+          "ui": [
+            {
+              "kind": "spectrum",
+              "eye_at": 0,
+              "mark_at": 0,
+              "cam_at": 1.3
+            },
+            {
+              "kind": "camera",
+              "subject": "remote",
+              "at": 3.1,
+              "ir_at": 3.1,
+              "ir_dur": 3.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sc04_codigo",
+      "tone": "explain",
+      "environment": "chip",
+      "layer": "camada 1 · o código",
+      "narration": "E o piscar é um código: || cada botão, um *número*.",
+      "hud_text": "Piscar é código",
+      "camera": "hero",
+      "camera_move": "push",
+      "nibble": {
+        "pos": [
+          -0.55,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "talk"
+      },
+      "labels": [
+        {
+          "text": "BOTÃO DE LIGAR",
+          "anchor": {
+            "obj": "controle",
+            "local": [
+              0,
+              0.36,
+              0.06
+            ]
+          },
+          "side": "left",
+          "at": 0.6,
+          "until": 2.1,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "controle",
+          "type": "remote",
+          "pos": [
+            -0.3,
+            1.95,
+            -0.2
+          ],
+          "rot": [
+            0.15,
+            -0.2,
+            -1.35
+          ],
+          "scale": 0.7,
+          "float": true,
+          "float_swing": 0.05,
+          "ir_at": 0.3,
+          "ir_dur": 4.0
+        },
+        {
+          "id": "tv",
+          "type": "monitor",
+          "pos": [
+            0.35,
+            1.0,
+            -0.6
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 1.0,
+          "ui": [
+            {
+              "kind": "text",
+              "text": "esperando...",
+              "size": 0.09,
+              "color": "dim"
+            },
+            {
+              "kind": "text",
+              "at": 1.9,
+              "text": "recebi: 00001000\n ",
+              "colors": [
+                "cyan",
+                "amber"
+              ],
+              "size": 0.085
+            },
+            {
+              "kind": "text",
+              "at": 3.0,
+              "text": "recebi: 00001000\n= 8 = ligar",
+              "colors": [
+                "cyan",
+                "amber"
+              ],
+              "size": 0.085
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sc05_payoff",
+      "tone": "payoff",
+      "environment": "bancada",
+      "layer": "camada 4 · de volta",
+      "narration": "Controle sem luz na câmera da frente? || *Troca a pilha*.",
+      "hud_text": "Teste da câmera",
+      "camera": "prop",
+      "camera_move": "push",
+      "shots": [
+        {
+          "at": 2.9,
+          "camera": "hero",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.68,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "celebrate",
+        "mood": "happy"
+      },
+      "labels": [
+        {
+          "text": "PILHA FRACA",
+          "anchor": {
+            "obj": "controle",
+            "local": [
+              0,
+              0.0,
+              0.06
+            ]
+          },
+          "side": "left",
+          "at": 2.9,
+          "lift": 0.06
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.32,
+            1.42,
+            0.2
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 0.92,
+          "float": true,
+          "float_swing": 0.04,
+          "status": {
+            "time": "19:00",
+            "battery": 66,
+            "wifi": 3
+          },
+          "ui": {
+            "kind": "camera",
+            "subject": "remote"
+          }
+        },
+        {
+          "id": "controle",
+          "type": "remote",
+          "pos": [
+            -0.2,
+            1.25,
+            0.45
+          ],
+          "rot": [
+            -0.2,
+            0.3,
+            -1.0
+          ],
+          "scale": 0.55,
+          "float": true,
+          "float_swing": 0.05,
+          "press_at": 0.3,
+          "hold": 0.8
+        }
+      ],
+      "focus": [
+        0.07,
+        1.36,
+        0.3
+      ]
+    }
+  ]
+}

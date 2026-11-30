@@ -20,7 +20,7 @@ const CTA = ['inscreva', 'se inscreve', 'curte o', 'curta o', 'deixa o like', 'd
 const GAP = /\?|\bpor que\b|\bcomo\b|\bnão\b|\bnunca\b|\bninguém\b|\berrad|\bmentira|\bna verdade\b|\bmas\b|\bsó que\b|\d/i;
 
 // siglas que qualquer um entende sem explicação
-const KNOWN = new Set(['PC', 'USB', 'TV', 'LED', 'OK', 'HD', 'WIFI']);
+const KNOWN = new Set(['PC', 'USB', 'TV', 'LED', 'OK', 'HD', 'WIFI', 'GPS', 'QR', 'GB']);
 const clean = (s) => s.replaceAll('||', ' ').replace(/\*/g, '').replace(/\s+/g, ' ').trim();
 const wordsOf = (s) => clean(s).split(' ').filter(Boolean);
 
@@ -72,7 +72,10 @@ export function retention(episode, timeline) {
     for (const o of sc.objects ?? []) {
       if (o.appear_at !== undefined) ev.push(at(o.appear_at));
       (o.keys ?? []).forEach((k) => ev.push(at(k.t)));
-      for (const f of ['press_at', 'start_at', 'type_at', 'open_at', 'hit_at', 'seek_at', 'spin_at', 'write_at', 'on_at']) if (o[f] !== undefined) ev.push(at(o[f]));
+      for (const f of ['press_at', 'start_at', 'type_at', 'open_at', 'hit_at', 'seek_at', 'spin_at', 'write_at', 'on_at', 'off_at', 'broadcast_at', 'wave_at', 'leak_at', 'ir_at', 'powered_at', 'field_at', 'play_at', 'torn_at', 'highlight_at', 'heal_at']) if (o[f] !== undefined) ev.push(at(o[f]));
+      // tela do celular: cada estado (ou animação) que entra no "at", e os eventos dentro dele
+      for (const st of o.steps ?? []) if (st.at !== undefined) ev.push(at(st.at));
+      for (const u of [o.ui ?? []].flat()) for (const f of ['at', 'press_at', 'ok_at', 'result_at', 'ir_at', 'type_at', 'cam_at', 'mark_at', 'mouth_at', 'hit_at', 'fail_at', 'merge_at', 'clean_at']) if (u[f] !== undefined) ev.push(at(u[f]));
     }
     const an = sc.nibble?.anim;
     const animEv = { roll_in: [0.86, 1.3], shock: [0.16], celebrate: [0.22, 0.78, 1.34], point: [0.2], press: [sc.nibble?.target?.at ?? 1], wave: [0.2] }[an] ?? [];

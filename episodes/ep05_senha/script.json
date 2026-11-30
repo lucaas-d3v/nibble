@@ -1,0 +1,576 @@
+{
+  "$schema": "../../schema/episode.schema.json",
+  "episode_id": "ep05_senha",
+  "title": "Como o site confere tua senha sem saber ela",
+  "thumb_title": "O site *não sabe* tua senha",
+  "thumb": {
+    "scene": "sc02_moida",
+    "at": 2.0,
+    "nibble": {
+      "mood": "excited"
+    }
+  },
+  "hook": {
+    "text": "O site *não guarda* tua senha",
+    "until": 2.8
+  },
+  "loop": true,
+  "outfit": "hoodie",
+  "scenes": [
+    {
+      "id": "sc01_hook",
+      "tone": "hook",
+      "environment": "bancada",
+      "layer": "camada 4 · você",
+      "narration": "O site não sabe tua senha. || Então como ele sabe que você *errou*?",
+      "hud_text": "Senha errada",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": [
+        0.37,
+        1.5,
+        0.25
+      ],
+      "shots": [
+        {
+          "at": 2.3,
+          "camera": "hero",
+          "blend": true
+        },
+        {
+          "at": 2.95,
+          "camera": "prop",
+          "focus": "celular",
+          "camera_move": "push"
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.67,
+          0,
+          0.7
+        ],
+        "rotY": 0.55,
+        "anim": "point",
+        "mood": "confused"
+      },
+      "labels": [
+        {
+          "text": "SÓ PONTINHOS",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.12,
+              -0.133,
+              0.035
+            ]
+          },
+          "side": "right",
+          "at": 1.5,
+          "until": 2.9,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.3,
+            1.52,
+            0.25
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 1.05,
+          "float": true,
+          "float_swing": 0.05,
+          "status": {
+            "time": "19:00",
+            "battery": 58,
+            "wifi": 3
+          },
+          "ui": {
+            "kind": "login",
+            "from": 0,
+            "to": 8,
+            "at": 0,
+            "dur": 1.4,
+            "result": "error",
+            "result_at": 3.35
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc02_moida",
+      "tone": "explain",
+      "environment": "memoria",
+      "layer": "camada 3 · o banco",
+      "narration": "Ele guarda tua senha *moída*. || Mas tem site que nem mói.",
+      "hud_text": "Senha moída",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": "celular",
+      "shots": [
+        {
+          "at": 2.1,
+          "camera": "closeup",
+          "blend": false
+        },
+        {
+          "at": 2.75,
+          "camera": "prop",
+          "focus": "celular"
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.6,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "shock"
+      },
+      "labels": [
+        {
+          "text": "NÃO VOLTA",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.2,
+              0.0,
+              0.035
+            ]
+          },
+          "side": "right",
+          "at": 1.4,
+          "until": 2.1,
+          "lift": 0.04
+        },
+        {
+          "text": "SENHA INTEIRA",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.2,
+              -0.07,
+              0.035
+            ]
+          },
+          "side": "right",
+          "at": 3.0,
+          "lift": 0.04
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.3,
+            1.52,
+            0.25
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 1.05,
+          "float": true,
+          "float_swing": 0.05,
+          "status": {
+            "time": "19:00",
+            "battery": 58,
+            "wifi": 3
+          },
+          "ui": [
+            {
+              "kind": "text",
+              "text": "gato123",
+              "size": 0.15
+            },
+            {
+              "kind": "text",
+              "at": 1.1,
+              "text": "9f2c 8a1e\n77b0 c3d4\n51e6 0b9f",
+              "color": "amber",
+              "size": 0.12
+            },
+            {
+              "kind": "text",
+              "at": 2.75,
+              "text": "site ruim\nguarda:\ngato123",
+              "colors": [
+                "dim",
+                "dim",
+                "red"
+              ],
+              "size": 0.12
+            }
+          ]
+        },
+        {
+          "id": "moedor",
+          "type": "particles",
+          "kind": "sparks",
+          "pos": [
+            0.3,
+            1.52,
+            0.5
+          ],
+          "count": 120,
+          "start_at": 1.05,
+          "speed": 1.4,
+          "spread": 0.8,
+          "floor": -0.6,
+          "size": 0.012
+        }
+      ]
+    },
+    {
+      "id": "sc03_confere",
+      "tone": "explain",
+      "environment": "vazio",
+      "layer": "camada 2 · a conferência",
+      "narration": "Pra conferir, ele mói o que você digitou. Não bateu? || *Errou*.",
+      "hud_text": "Mói e compara",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": "celular",
+      "shots": [
+        {
+          "at": 2.6,
+          "camera": "closeup",
+          "blend": true
+        },
+        {
+          "at": 3.95,
+          "camera": "prop",
+          "focus": "celular"
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.6,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "think"
+      },
+      "labels": [
+        {
+          "text": "NÃO BATEU",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.2,
+              -0.083,
+              0.035
+            ]
+          },
+          "side": "right",
+          "at": 4.2,
+          "lift": 0.04
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.3,
+            1.52,
+            0.25
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 1.05,
+          "float": true,
+          "float_swing": 0.05,
+          "status": {
+            "time": "19:00",
+            "battery": 58,
+            "wifi": 3
+          },
+          "ui": [
+            {
+              "kind": "text",
+              "text": "guardado\n9f2c 8a1e\n\n",
+              "colors": [
+                "dim",
+                "amber",
+                "dim",
+                "text"
+              ],
+              "size": 0.1
+            },
+            {
+              "kind": "text",
+              "text": "guardado\n9f2c 8a1e\ndigitado\n4b07 d3c9",
+              "colors": [
+                "dim",
+                "amber",
+                "dim",
+                "text"
+              ],
+              "size": 0.1,
+              "at": 1.2
+            },
+            {
+              "kind": "text",
+              "text": "guardado\n9f2c 8a1e\ndigitado\n4b07 d3c9",
+              "colors": [
+                "dim",
+                "amber",
+                "dim",
+                "red"
+              ],
+              "size": 0.1,
+              "at": 4.05
+            }
+          ]
+        },
+        {
+          "id": "moedor",
+          "type": "particles",
+          "kind": "sparks",
+          "pos": [
+            0.3,
+            1.45,
+            0.5
+          ],
+          "count": 80,
+          "start_at": 1.1,
+          "speed": 1.2,
+          "spread": 0.7,
+          "floor": -0.6,
+          "size": 0.01
+        }
+      ]
+    },
+    {
+      "id": "sc04_sal",
+      "tone": "explain",
+      "environment": "chip",
+      "layer": "camada 1 · o sal",
+      "narration": "E joga *sal* antes: um tempero diferente pra cada pessoa.",
+      "hud_text": "Sal na senha",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": "celular",
+      "nibble": {
+        "pos": [
+          -0.68,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "talk"
+      },
+      "labels": [
+        {
+          "text": "SAL",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.2,
+              0.0,
+              0.035
+            ]
+          },
+          "side": "right",
+          "at": 0.4,
+          "until": 1.9,
+          "lift": 0.05
+        },
+        {
+          "text": "MESMA SENHA",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              -0.21,
+              0.07,
+              0.035
+            ]
+          },
+          "side": "left",
+          "at": 2.9,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.3,
+            1.52,
+            0.25
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 1.05,
+          "float": true,
+          "float_swing": 0.05,
+          "status": {
+            "time": "19:00",
+            "battery": 58,
+            "wifi": 3
+          },
+          "ui": [
+            {
+              "kind": "text",
+              "text": "gato123\n+ sal x7q2\n= 1d9e 4a70",
+              "colors": [
+                "text",
+                "cyan",
+                "amber"
+              ],
+              "size": 0.11
+            },
+            {
+              "kind": "text",
+              "text": "ana · gato123\n1d9e 4a70\nbia · gato123\n7c42 e018",
+              "colors": [
+                "dim",
+                "amber",
+                "dim",
+                "cyan"
+              ],
+              "size": 0.09,
+              "at": 1.8
+            }
+          ]
+        },
+        {
+          "id": "sal",
+          "type": "particles",
+          "kind": "sparks",
+          "pos": [
+            0.3,
+            2.25,
+            0.3
+          ],
+          "count": 140,
+          "start_at": 0.2,
+          "speed": 0.7,
+          "spread": 0.5,
+          "floor": -1.2,
+          "size": 0.009,
+          "color": 15857145,
+          "intensity": 2.5
+        }
+      ]
+    },
+    {
+      "id": "sc05_payoff",
+      "tone": "payoff",
+      "environment": "bancada",
+      "layer": "camada 4 · de volta",
+      "narration": "Site bom não sabe tua senha. || Se ele te manda ela por e-mail, *não mói*. || Foge.",
+      "hud_text": "Senha por e-mail? Foge",
+      "camera": "hero",
+      "camera_move": "pull",
+      "shots": [
+        {
+          "at": 2.2,
+          "camera": "prop",
+          "focus": "celular",
+          "camera_move": "push",
+          "blend": true
+        },
+        {
+          "at": 5.2,
+          "camera": "face",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.62,
+          0,
+          0.7
+        ],
+        "rotY": 0.55,
+        "anim": "celebrate",
+        "mood": "happy"
+      },
+      "labels": [
+        {
+          "text": "ELE GUARDOU INTEIRA",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.2,
+              -0.05,
+              0.035
+            ]
+          },
+          "side": "right",
+          "at": 4.2,
+          "lift": 0.05,
+          "until": 5.2
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.3,
+            1.52,
+            0.25
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 1.05,
+          "float": true,
+          "float_swing": 0.05,
+          "status": {
+            "time": "19:00",
+            "battery": 58,
+            "wifi": 3
+          },
+          "ui": [
+            {
+              "kind": "login",
+              "from": 0,
+              "to": 8,
+              "at": 0,
+              "dur": 0.9,
+              "result": "ok",
+              "result_at": 1.1
+            },
+            {
+              "kind": "text",
+              "at": 2.6,
+              "text": "e-mail do site\nSua senha é:\ngato123",
+              "colors": [
+                "dim",
+                "text",
+                "red"
+              ],
+              "size": 0.11
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

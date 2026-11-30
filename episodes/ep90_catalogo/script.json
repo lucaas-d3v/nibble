@@ -298,6 +298,925 @@
           "type_at": 0.3
         }
       ]
+    },
+    {
+      "id": "10_phone",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto celular: mapa, bateria, senha, armazenamento, câmera, código, download e texto.",
+      "hud_text": "phone",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "phone",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0,
+            -0.35,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "float_swing": 0.12,
+          "ui": [
+            {
+              "kind": "map",
+              "from": 0.05,
+              "to": 0.4,
+              "at": 0.1,
+              "dur": 0.55,
+              "card": "200 m",
+              "banner": "SEM INTERNET",
+              "status": {
+                "signal": -1
+              }
+            },
+            {
+              "kind": "battery",
+              "from": 15,
+              "to": 80,
+              "at": 0.7,
+              "dur": 0.55,
+              "charging": true
+            },
+            {
+              "kind": "login",
+              "from": 0,
+              "to": 8,
+              "at": 1.4,
+              "dur": 0.5
+            },
+            {
+              "kind": "storage",
+              "from": 0,
+              "to": 119,
+              "at": 2.1,
+              "dur": 0.5,
+              "caption": "de 128 GB"
+            },
+            {
+              "kind": "camera",
+              "at": 2.8,
+              "press_at": 3.1
+            },
+            {
+              "kind": "qr",
+              "at": 3.5,
+              "torn": 0.2,
+              "ok_at": 3.95
+            },
+            {
+              "kind": "download",
+              "from": 0,
+              "to": 99,
+              "at": 4.2,
+              "dur": 0.5,
+              "file": "jogo.zip",
+              "sub": "2 min restantes"
+            },
+            {
+              "kind": "text",
+              "at": 4.9,
+              "text": "Camada\nZero",
+              "size": 0.15,
+              "colors": [
+                "text",
+                "amber"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "11_phone_costas",
+      "tone": "explain",
+      "environment": "bancada",
+      "narration": "Este é o celular de costas, com a ilha de câmera.",
+      "hud_text": "phone (costas)",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "phone",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0.15,
+            2.7,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "float_swing": 0.12,
+          "ui": {
+            "kind": "off"
+          }
+        }
+      ]
+    },
+    {
+      "id": "12_phone_mesa",
+      "tone": "explain",
+      "environment": "bancada",
+      "narration": "E o celular em tamanho de verdade, ao lado do Nibble.",
+      "hud_text": "phone (escala real)",
+      "camera": "hero",
+      "camera_move": "static",
+      "nibble": {
+        "pos": [
+          -0.45,
+          0,
+          0.7
+        ],
+        "rotY": 0.55,
+        "anim": "point"
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "phone",
+          "pos": [
+            0.12,
+            0.27,
+            0.75
+          ],
+          "rot": [
+            -0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.55,
+          "ui": {
+            "kind": "battery",
+            "from": 15,
+            "to": 80,
+            "at": 0.4,
+            "dur": 1.6,
+            "charging": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "13_satellite",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto satélite, gritando o sinal pra baixo.",
+      "hud_text": "satellite",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "satellite",
+          "pos": [
+            0.15,
+            1.6,
+            0
+          ],
+          "rot": [
+            0.25,
+            -0.4,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "float_swing": 0.12,
+          "broadcast_at": 0.3
+        }
+      ]
+    },
+    {
+      "id": "14_beam",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "E o feixe de sinal, do satélite até o celular.",
+      "hud_text": "beam",
+      "camera": "hero",
+      "camera_move": "static",
+      "nibble": {
+        "pos": [
+          -0.5,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "point"
+      },
+      "objects": [
+        {
+          "id": "s",
+          "type": "satellite",
+          "pos": [
+            -0.2,
+            2.4,
+            -0.6
+          ],
+          "rot": [
+            0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.6,
+          "float": true,
+          "broadcast_at": 0.2
+        },
+        {
+          "id": "f",
+          "type": "beam",
+          "from": [
+            -0.2,
+            2.25,
+            -0.6
+          ],
+          "to": [
+            0.32,
+            1.07,
+            0.45
+          ],
+          "start_at": 0.4,
+          "speed": 0.9
+        },
+        {
+          "id": "cel",
+          "type": "phone",
+          "pos": [
+            0.32,
+            0.95,
+            0.45
+          ],
+          "rot": [
+            -0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.5,
+          "status": {
+            "signal": -1
+          },
+          "ui": {
+            "kind": "map",
+            "from": 0.2,
+            "to": 0.5,
+            "at": 0,
+            "dur": 3.5,
+            "banner": "SEM INTERNET"
+          }
+        }
+      ]
+    },
+    {
+      "id": "15_microwave",
+      "tone": "explain",
+      "environment": "bancada",
+      "narration": "Este é o objeto micro-ondas, ligado, com a porta abrindo no fim.",
+      "hud_text": "microwave",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "focus": [
+        0.15,
+        1.65,
+        0.2
+      ],
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "microwave",
+          "pos": [
+            0.15,
+            1.35,
+            0
+          ],
+          "rot": [
+            0.1,
+            -0.35,
+            0
+          ],
+          "scale": 1.0,
+          "on_at": 0.2,
+          "off_at": 3.0,
+          "open_at": 3.3,
+          "leak_at": 0.6
+        }
+      ]
+    },
+    {
+      "id": "16_router",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto roteador, com as ondas de Wi-Fi saindo.",
+      "hud_text": "router",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "router",
+          "pos": [
+            0.15,
+            1.35,
+            0
+          ],
+          "rot": [
+            0.3,
+            -0.4,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "float_swing": 0.12,
+          "wave_at": 0.3,
+          "traffic": 0.7
+        }
+      ]
+    },
+    {
+      "id": "17_wave",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "E a onda, que se desenha e anda, em âmbar e em ciano.",
+      "hud_text": "wave",
+      "camera": "hero",
+      "camera_move": "static",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "a",
+          "type": "wave",
+          "pos": [
+            0,
+            1.9,
+            0
+          ],
+          "length": 1.4,
+          "wavelength": 0.35,
+          "amplitude": 0.08,
+          "start_at": 0.2
+        },
+        {
+          "id": "c",
+          "type": "wave",
+          "pos": [
+            0,
+            1.45,
+            0
+          ],
+          "length": 1.4,
+          "wavelength": 0.18,
+          "amplitude": 0.06,
+          "start_at": 0.8,
+          "speed": 2,
+          "color": 3725055
+        }
+      ]
+    },
+    {
+      "id": "18_phone_video",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "E a tela de vídeo do celular: travada, depois tocando.",
+      "hud_text": "phone (video)",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "phone",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0,
+            -0.35,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "float_swing": 0.12,
+          "status": {
+            "wifi": 1
+          },
+          "ui": [
+            {
+              "kind": "video",
+              "buffering": true,
+              "progress": 0.4
+            },
+            {
+              "kind": "video",
+              "at": 2.0,
+              "from": 0.4,
+              "to": 0.7,
+              "dur": 2.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "19_external_hd",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto HD externo, com o rótulo e o cabo.",
+      "hud_text": "external_hd",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "external_hd",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0.2,
+            -0.4,
+            0
+          ],
+          "scale": 0.9,
+          "float": true,
+          "float_swing": 0.12,
+          "label": "1 TB"
+        }
+      ]
+    },
+    {
+      "id": "20_monitor",
+      "tone": "explain",
+      "environment": "bancada",
+      "narration": "E o monitor, com o disco no gerenciador de arquivos.",
+      "hud_text": "monitor",
+      "camera": "hero",
+      "camera_move": "static",
+      "nibble": {
+        "pos": [
+          -0.6,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "point"
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "monitor",
+          "pos": [
+            0.25,
+            0,
+            -0.5
+          ],
+          "rot": [
+            0,
+            -0.25,
+            0
+          ],
+          "scale": 1.4,
+          "ui": {
+            "kind": "drive",
+            "name": "HD externo (E:)",
+            "from": 1000,
+            "to": 931,
+            "at": 0.4,
+            "dur": 1.4,
+            "used": 0.06,
+            "bytes": "1.000.204.886.016"
+          }
+        }
+      ]
+    },
+    {
+      "id": "21_remote",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto controle remoto, piscando como a câmera vê.",
+      "hud_text": "remote",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "remote",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0.3,
+            -0.4,
+            -0.3
+          ],
+          "scale": 0.95,
+          "float": true,
+          "float_swing": 0.12,
+          "press_at": 0.6,
+          "ir_at": 0.7,
+          "ir_dur": 2.5
+        }
+      ]
+    },
+    {
+      "id": "22_phone_spectrum",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "E a tela do espectro: o olho, a câmera e o controle.",
+      "hud_text": "phone (spectrum)",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "phone",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0,
+            -0.35,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "float_swing": 0.12,
+          "ui": {
+            "kind": "spectrum",
+            "eye_at": 0.3,
+            "cam_at": 1.2,
+            "mark_at": 2.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "23_subpixels",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto subpixels: diamante de celular, mostrando amarelo e azul.",
+      "hud_text": "subpixels",
+      "camera": "hero",
+      "camera_move": "push",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "subpixels",
+          "pos": [
+            0.05,
+            1.5,
+            0
+          ],
+          "scale": 1.7,
+          "cols": 8,
+          "rows": 11,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "steps": [
+            {
+              "at": 0.4,
+              "color": [
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "at": 1.2,
+              "color": [
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "split": {
+            "x": 0.55,
+            "color": [
+              0.1,
+              0.45,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "24_phone_photo",
+      "tone": "explain",
+      "environment": "bancada",
+      "narration": "E a tela de foto do celular, com cores puras.",
+      "hud_text": "phone (photo)",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "phone",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0,
+            -0.35,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "ui": {
+            "kind": "photo"
+          }
+        }
+      ]
+    },
+    {
+      "id": "25_card",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto cartão, em corte, com a antena acendendo.",
+      "hud_text": "card",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "card",
+          "cutaway": true,
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.95,
+          "float": true,
+          "float_swing": 0.12,
+          "powered_at": 1.0
+        }
+      ]
+    },
+    {
+      "id": "26_card_reader",
+      "tone": "explain",
+      "environment": "bancada",
+      "narration": "E a maquininha, com o campo e o cartão encostando.",
+      "hud_text": "card_reader",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "focus": [
+        0.2,
+        1.45,
+        0.3
+      ],
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "m",
+          "type": "card_reader",
+          "pos": [
+            0.3,
+            1.4,
+            0.1
+          ],
+          "rot": [
+            0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.95,
+          "field_at": 0.0,
+          "ui": [
+            {
+              "kind": "pos",
+              "status": "wait"
+            },
+            {
+              "kind": "pos",
+              "status": "reading",
+              "at": 1.0
+            },
+            {
+              "kind": "pos",
+              "status": "ok",
+              "at": 1.7
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "type": "card",
+          "pos": [
+            0.0,
+            1.52,
+            0.78
+          ],
+          "rot": [
+            0.2,
+            -0.5,
+            0.15
+          ],
+          "scale": 0.5,
+          "keys": [
+            {
+              "t": 0.3,
+              "pos": [
+                0.0,
+                1.52,
+                0.78
+              ],
+              "rot": [
+                0.2,
+                -0.5,
+                0.15
+              ]
+            },
+            {
+              "t": 0.9,
+              "pos": [
+                0.12,
+                1.62,
+                0.47
+              ],
+              "rot": [
+                0.25,
+                -0.4,
+                0.08
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "27_earbuds",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto fone bluetooth, com o estojo aberto e tocando.",
+      "hud_text": "earbuds",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "earbuds",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0.3,
+            -0.4,
+            0
+          ],
+          "scale": 0.9,
+          "float": true,
+          "float_swing": 0.12,
+          "play_at": 1.0
+        }
+      ]
+    },
+    {
+      "id": "28_phone_talk_game",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "E as telas de rosto falando e de jogo, com o tiro e o balão de fala.",
+      "hud_text": "phone (talk, game)",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "phone",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0,
+            -0.35,
+            0
+          ],
+          "scale": 1.0,
+          "float": true,
+          "ui": [
+            {
+              "kind": "talk",
+              "mouth_at": 0.5,
+              "delay": 0.25
+            },
+            {
+              "kind": "game",
+              "at": 2.5,
+              "hit_at": 3.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "29_qr_paper",
+      "tone": "explain",
+      "environment": "vazio",
+      "narration": "Este é o objeto QR impresso: rasgado, com os cantos acesos e o pedaço voltando.",
+      "hud_text": "qr_paper",
+      "camera": "prop",
+      "camera_move": "orbit",
+      "nibble": {
+        "visible": false
+      },
+      "objects": [
+        {
+          "id": "o",
+          "type": "qr_paper",
+          "pos": [
+            0.12,
+            1.5,
+            0
+          ],
+          "rot": [
+            0.1,
+            -0.25,
+            0
+          ],
+          "scale": 1.1,
+          "torn": 0.2,
+          "highlight": "finders",
+          "highlight_at": 0.8,
+          "heal_at": 2.2
+        }
+      ]
     }
   ]
 }

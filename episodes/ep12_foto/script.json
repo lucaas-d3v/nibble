@@ -1,0 +1,388 @@
+{
+  "$schema": "../../schema/episode.schema.json",
+  "episode_id": "ep12_foto",
+  "title": "O que o celular faz quando você tira uma foto",
+  "thumb_title": "Tua foto são *9 fotos*",
+  "thumb": {
+    "scene": "sc03_clique",
+    "at": 1.5,
+    "nibble": {
+      "mood": "excited"
+    }
+  },
+  "hook": {
+    "text": "Tua foto são *várias fotos*",
+    "until": 2.8
+  },
+  "loop": true,
+  "outfit": "esd",
+  "scenes": [
+    {
+      "id": "sc01_hook",
+      "tone": "hook",
+      "environment": "bancada",
+      "layer": "camada 4 · você",
+      "narration": "Tua foto é a mistura de umas 9 fotos. || Como, se você apertou uma vez?",
+      "hud_text": "Um clique, várias fotos",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": [
+        0.37,
+        1.5,
+        0.25
+      ],
+      "shots": [
+        {
+          "at": 3.5,
+          "camera": "face",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.8,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "think",
+        "mood": "confused"
+      },
+      "labels": [
+        {
+          "text": "UM CLIQUE",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.08,
+              -0.387,
+              0.035
+            ]
+          },
+          "side": "right",
+          "at": 2.6,
+          "until": 3.5,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.3,
+            1.52,
+            0.25
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 1.05,
+          "float": true,
+          "float_swing": 0.04,
+          "status": {
+            "time": "12:00",
+            "battery": 68,
+            "wifi": 3
+          },
+          "ui": {
+            "kind": "camera",
+            "press_at": 2.75,
+            "hold": 0.25
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc02_antes",
+      "tone": "explain",
+      "environment": "vazio",
+      "layer": "camada 3 · antes",
+      "narration": "Celular de hoje grava sem parar com a câmera aberta, || guarda os *últimos quadros* e joga fora os velhos.",
+      "hud_text": "Gravando sem parar",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": [
+        0.37,
+        1.5,
+        0.25
+      ],
+      "nibble": {
+        "pos": [
+          -0.8,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "shock",
+        "mood": "excited"
+      },
+      "labels": [
+        {
+          "text": "AINDA NEM APERTOU",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.2,
+              -0.17,
+              0.035
+            ]
+          },
+          "side": "right",
+          "at": 1.4,
+          "lift": 0.05,
+          "until": 4.3
+        },
+        {
+          "text": "OS VELHOS SAEM",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              -0.2,
+              -0.17,
+              0.035
+            ]
+          },
+          "side": "left",
+          "at": 4.4,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.3,
+            1.52,
+            0.25
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 1.05,
+          "float": true,
+          "float_swing": 0.04,
+          "status": {
+            "time": "12:00",
+            "battery": 68,
+            "wifi": 3
+          },
+          "ui": {
+            "kind": "burst"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc03_clique",
+      "tone": "explain",
+      "environment": "bancada",
+      "layer": "camada 2 · o clique",
+      "narration": "No clique, ele junta *os quadros de antes*. || Tua foto é quase toda do passado.",
+      "hud_text": "Foto do passado",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": [
+        0.37,
+        1.5,
+        0.25
+      ],
+      "shots": [
+        {
+          "at": 3.2,
+          "camera": "hero",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.62,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "point"
+      },
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.3,
+            1.52,
+            0.25
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 1.05,
+          "float": true,
+          "float_swing": 0.04,
+          "status": {
+            "time": "12:00",
+            "battery": 68,
+            "wifi": 3
+          },
+          "ui": {
+            "kind": "burst",
+            "press_at": 0.4,
+            "merge_at": 2.85
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc04_ruido",
+      "tone": "explain",
+      "environment": "chip",
+      "layer": "camada 1 · o ruído",
+      "narration": "Somar vários quadros *apaga o chuvisco* e salva o claro e o escuro.",
+      "hud_text": "Somar limpa",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": [
+        0.37,
+        1.5,
+        0.25
+      ],
+      "nibble": {
+        "pos": [
+          -0.8,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "talk"
+      },
+      "labels": [
+        {
+          "text": "UM QUADRO SÓ",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.2,
+              0.2,
+              0.035
+            ]
+          },
+          "side": "right",
+          "at": 0.3,
+          "until": 1.3,
+          "lift": 0.05
+        },
+        {
+          "text": "VÁRIOS SOMADOS",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.2,
+              0.2,
+              0.035
+            ]
+          },
+          "side": "right",
+          "at": 1.6,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.3,
+            1.52,
+            0.25
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 1.05,
+          "float": true,
+          "float_swing": 0.04,
+          "status": {
+            "time": "12:00",
+            "battery": 68,
+            "wifi": 3
+          },
+          "ui": {
+            "kind": "photo",
+            "noise": 1,
+            "clean_at": 1.25
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc05_payoff",
+      "tone": "payoff",
+      "environment": "bancada",
+      "layer": "camada 4 · de volta",
+      "narration": "Por isso a foto demora um tiquinho pra aparecer: || são umas 9 virando uma.",
+      "hud_text": "9 viram 1",
+      "camera": "hero",
+      "camera_move": "pull",
+      "shots": [
+        {
+          "at": 1.8,
+          "camera": "prop",
+          "focus": [
+            0.37,
+            1.5,
+            0.25
+          ],
+          "camera_move": "push",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.66,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "celebrate",
+        "mood": "happy"
+      },
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.3,
+            1.52,
+            0.25
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 1.05,
+          "float": true,
+          "float_swing": 0.04,
+          "status": {
+            "time": "12:00",
+            "battery": 68,
+            "wifi": 3
+          },
+          "ui": {
+            "kind": "burst",
+            "press_at": 0.2,
+            "merge_at": 2.8
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,675 @@
+{
+  "$schema": "../../schema/episode.schema.json",
+  "episode_id": "ep03_gps",
+  "title": "Como o GPS do celular funciona sem internet",
+  "thumb_title": "GPS *não manda nada* pro satélite",
+  "thumb": {
+    "scene": "sc02_satelites",
+    "at": 5.4,
+    "nibble": {
+      "mood": "excited"
+    }
+  },
+  "hook": {
+    "text": "Teu GPS funciona *sem internet*",
+    "until": 2.8
+  },
+  "loop": true,
+  "outfit": "hoodie",
+  "scenes": [
+    {
+      "id": "sc01_hook",
+      "tone": "hook",
+      "environment": "bancada",
+      "layer": "camada 4 · você",
+      "narration": "Teu GPS *nunca manda nada* pro satélite. || Então como ele sabe onde você tá?",
+      "hud_text": "Sem internet, e anda",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": "celular",
+      "shots": [
+        {
+          "at": 2.6,
+          "camera": "hero",
+          "blend": true
+        },
+        {
+          "at": 3.45,
+          "camera": "face",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.62,
+          0,
+          0.7
+        ],
+        "rotY": 0.55,
+        "anim": "point",
+        "mood": "confused"
+      },
+      "labels": [
+        {
+          "text": "NADA SAI DAQUI",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.1,
+              0.47,
+              0.03
+            ]
+          },
+          "side": "right",
+          "at": 1.5,
+          "until": 3.4,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.3,
+            1.52,
+            0.25
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 1.05,
+          "float": true,
+          "float_swing": 0.05,
+          "status": {
+            "signal": -1,
+            "time": "19:00",
+            "battery": 64
+          },
+          "ui": {
+            "kind": "map",
+            "from": 0.0,
+            "to": 0.5,
+            "at": 0,
+            "dur": 6.0,
+            "card": "200 m",
+            "banner": "SEM INTERNET"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc02_satelites",
+      "tone": "explain",
+      "environment": "vazio",
+      "layer": "camada 3 · o céu",
+      "narration": "A 20 mil quilômetros, uns 30 satélites *gritam a hora*. || Teu celular precisa ouvir quatro.",
+      "hud_text": "Eles só gritam",
+      "camera": "low",
+      "camera_move": "crane",
+      "shots": [
+        {
+          "at": 3.8,
+          "camera": "hero",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.5,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "shock",
+        "mood": "excited"
+      },
+      "labels": [
+        {
+          "text": "20.200 KM DE ALTURA",
+          "anchor": {
+            "obj": "sat1",
+            "local": [
+              0.3,
+              0.05,
+              0.1
+            ]
+          },
+          "side": "right",
+          "at": 0.4,
+          "until": 2.2,
+          "lift": 0.05
+        },
+        {
+          "text": "12:00:00,000",
+          "anchor": {
+            "obj": "sat1",
+            "local": [
+              0.3,
+              0.05,
+              0.1
+            ]
+          },
+          "side": "right",
+          "at": 2.4,
+          "until": 3.7,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "sat1",
+          "type": "satellite",
+          "pos": [
+            0.1,
+            2.1,
+            -0.4
+          ],
+          "rot": [
+            0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.8,
+          "float": true,
+          "float_swing": 0.08,
+          "broadcast_at": 2.2
+        },
+        {
+          "id": "sat2",
+          "type": "satellite",
+          "pos": [
+            -0.6,
+            2.55,
+            -1.2
+          ],
+          "rot": [
+            0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.45,
+          "float": true,
+          "float_swing": 0.08,
+          "broadcast_at": 4.1,
+          "appear_at": 3.9
+        },
+        {
+          "id": "sat3",
+          "type": "satellite",
+          "pos": [
+            0.75,
+            2.6,
+            -1.3
+          ],
+          "rot": [
+            0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.45,
+          "float": true,
+          "float_swing": 0.08,
+          "broadcast_at": 4.3,
+          "appear_at": 4.15
+        },
+        {
+          "id": "sat4",
+          "type": "satellite",
+          "pos": [
+            -0.78,
+            2.05,
+            -1.5
+          ],
+          "rot": [
+            0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.4,
+          "float": true,
+          "float_swing": 0.08,
+          "broadcast_at": 4.5,
+          "appear_at": 4.4
+        },
+        {
+          "id": "sinal1",
+          "type": "beam",
+          "from": [
+            0.1,
+            2.1,
+            -0.4
+          ],
+          "to": [
+            0.32,
+            1.0699999999999998,
+            0.45
+          ],
+          "start_at": 4.2,
+          "speed": 0.9
+        },
+        {
+          "id": "sinal2",
+          "type": "beam",
+          "from": [
+            -0.6,
+            2.55,
+            -1.2
+          ],
+          "to": [
+            0.32,
+            1.0699999999999998,
+            0.45
+          ],
+          "start_at": 4.38,
+          "speed": 0.9
+        },
+        {
+          "id": "sinal3",
+          "type": "beam",
+          "from": [
+            0.75,
+            2.6,
+            -1.3
+          ],
+          "to": [
+            0.32,
+            1.0699999999999998,
+            0.45
+          ],
+          "start_at": 4.5600000000000005,
+          "speed": 0.9
+        },
+        {
+          "id": "sinal4",
+          "type": "beam",
+          "from": [
+            -0.78,
+            2.05,
+            -1.5
+          ],
+          "to": [
+            0.32,
+            1.0699999999999998,
+            0.45
+          ],
+          "start_at": 4.74,
+          "speed": 0.9
+        },
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.32,
+            0.95,
+            0.45
+          ],
+          "rot": [
+            -0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.5,
+          "float": false,
+          "float_swing": 0.05,
+          "status": {
+            "signal": -1,
+            "time": "19:00",
+            "battery": 64
+          },
+          "ui": {
+            "kind": "map",
+            "from": 0.5,
+            "to": 0.62,
+            "at": 0,
+            "dur": 6.4,
+            "card": "200 m",
+            "banner": "SEM INTERNET"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc03_atraso",
+      "tone": "explain",
+      "environment": "vazio",
+      "layer": "camada 2 · o atraso",
+      "narration": "A hora chega *atrasada*. E o atraso diz onde você tá: um milésimo, *300 quilômetros*.",
+      "hud_text": "Atraso vira distância",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": "celular",
+      "shots": [
+        {
+          "at": 1.75,
+          "camera": "closeup",
+          "blend": true
+        },
+        {
+          "at": 3.7,
+          "camera": "prop",
+          "focus": "celular",
+          "camera_move": "push"
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.5,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "think"
+      },
+      "labels": [
+        {
+          "text": "ATRASO: 0,067 s",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.222,
+              -0.08,
+              0.035
+            ]
+          },
+          "side": "right",
+          "at": 1.0,
+          "until": 1.75,
+          "lift": 0.04
+        }
+      ],
+      "overlays": [
+        {
+          "type": "counter",
+          "at": 3.8,
+          "dur": 0.8,
+          "from": 0,
+          "to": 300,
+          "label": "km por milésimo de segundo",
+          "pos": [
+            0.5,
+            0.24
+          ]
+        }
+      ],
+      "objects": [
+        {
+          "id": "sat1",
+          "type": "satellite",
+          "pos": [
+            -0.45,
+            2.45,
+            -0.7
+          ],
+          "rot": [
+            0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.45,
+          "float": true,
+          "float_swing": 0.08,
+          "broadcast_at": 0.0
+        },
+        {
+          "id": "sinal",
+          "type": "beam",
+          "from": [
+            -0.45,
+            2.3,
+            -0.7
+          ],
+          "to": [
+            0.3,
+            1.75,
+            0.25
+          ],
+          "start_at": 0.0,
+          "speed": 1.4,
+          "pulses": 1,
+          "loop": false
+        },
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.3,
+            1.52,
+            0.25
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 1.05,
+          "float": true,
+          "float_swing": 0.05,
+          "status": {
+            "signal": -1,
+            "time": "19:00",
+            "battery": 64
+          },
+          "ui": [
+            {
+              "kind": "text",
+              "text": "saiu\n12:00:00,000\n\n",
+              "colors": [
+                "dim",
+                "text",
+                "dim",
+                "amber"
+              ],
+              "size": 0.1
+            },
+            {
+              "kind": "text",
+              "at": 0.75,
+              "text": "saiu\n12:00:00,000\nchegou\n12:00:00,067",
+              "colors": [
+                "dim",
+                "text",
+                "dim",
+                "amber"
+              ],
+              "size": 0.1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sc04_relogio",
+      "tone": "explain",
+      "environment": "chip",
+      "layer": "camada 1 · o relógio",
+      "narration": "Três dão o ponto. || O quarto acerta o *relógio do celular*.",
+      "hud_text": "O quarto acerta a hora",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": "celular",
+      "nibble": {
+        "pos": [
+          -0.68,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "talk"
+      },
+      "labels": [
+        {
+          "text": "3 SATÉLITES",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              -0.15,
+              0.27,
+              0.035
+            ]
+          },
+          "side": "left",
+          "at": 0.3,
+          "until": 1.1,
+          "lift": 0.05
+        },
+        {
+          "text": "VOCÊ",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.1,
+              -0.02,
+              0.035
+            ]
+          },
+          "side": "right",
+          "at": 1.1,
+          "until": 1.7,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.3,
+            1.52,
+            0.25
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 1.05,
+          "float": true,
+          "float_swing": 0.05,
+          "status": {
+            "signal": -1,
+            "time": "19:00",
+            "battery": 64
+          },
+          "ui": [
+            {
+              "kind": "map",
+              "from": 0.62,
+              "to": 0.62,
+              "acc": 0.05,
+              "rings": {
+                "at": 0.1,
+                "dur": 1.0
+              },
+              "status": {
+                "signal": -1,
+                "time": "19:00",
+                "battery": 64
+              }
+            },
+            {
+              "kind": "text",
+              "at": 1.7,
+              "text": "relógio do celular\n12:00:00,003",
+              "colors": [
+                "dim",
+                "red"
+              ],
+              "size": 0.1
+            },
+            {
+              "kind": "text",
+              "at": 2.75,
+              "text": "relógio do celular\n12:00:00,000",
+              "colors": [
+                "dim",
+                "green"
+              ],
+              "size": 0.1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sc05_payoff",
+      "tone": "payoff",
+      "environment": "bancada",
+      "layer": "camada 4 · de volta",
+      "narration": "Ele sabe onde você tá *só escutando*. || Por isso funciona sem internet.",
+      "hud_text": "Só escuta",
+      "camera": "hero",
+      "camera_move": "pull",
+      "shots": [
+        {
+          "at": 2.4,
+          "camera": "prop",
+          "focus": "celular",
+          "camera_move": "push",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.62,
+          0,
+          0.7
+        ],
+        "rotY": 0.55,
+        "anim": "celebrate",
+        "mood": "happy"
+      },
+      "labels": [
+        {
+          "text": "MAPA JÁ BAIXADO",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.12,
+              -0.3,
+              0.03
+            ]
+          },
+          "side": "right",
+          "at": 3.2,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.3,
+            1.52,
+            0.25
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 1.05,
+          "float": true,
+          "float_swing": 0.05,
+          "status": {
+            "signal": -1,
+            "time": "19:00",
+            "battery": 64
+          },
+          "ui": {
+            "kind": "map",
+            "from": 0.62,
+            "to": 1.0,
+            "at": 0,
+            "dur": 4.6,
+            "card": "50 m",
+            "banner": "SEM INTERNET"
+          }
+        }
+      ]
+    }
+  ]
+}

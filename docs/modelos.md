@@ -29,7 +29,17 @@ close ou do quadro 0) · `refazer` (não use em plano nenhum até ser refeito).
 | `fan` | [foto](modelos/fan.jpg) | ventoinha | 3 | **refazer** | anel brilhante flutuando sem moldura nem pás visíveis: parece um portal | |
 | `cable` | [foto](modelos/cable.jpg) | cabo com pulsos | 7 | **refazer** | fio fino com pontas de cubo: lê como cordão de luz; falta conector (USB) | ep01 |
 | `terminal` | [foto](modelos/terminal.jpg) | janela de terminal | 10 | melhorar | painel cru, sem moldura | |
-| `router` | [foto](modelos/router.jpg) | roteador Wi-Fi | 13 | ok | a grade de ventilação do mapa normal aparece também nas laterais | |
+| `router` | [foto](modelos/router.jpg) | roteador Wi-Fi, com anéis de Wi-Fi (`wave_at`) | 13 | ok | a grade de ventilação do mapa normal aparece também nas laterais | ep04 (v1) |
+| `phone` | [foto](modelos/phone.jpg) | celular genérico com tela em canvas (mapa, login, câmera, QR, vídeo...) | 13 | ok | | ep03–ep12 (v1) |
+| `microwave` | [foto](modelos/microwave.jpg) | micro-ondas de bancada | 13 | ok | luz interna um pouco forte no canto de cima | ep04 (v1) |
+| `card_reader` | [foto](modelos/card_reader.jpg) | maquininha de cartão | 13 | ok | | ep09 (v1) |
+| `card` | [foto](modelos/card.jpg) | cartão de banco sem bandeira, corte com antena | 12 | ok | brilho na quina de cima | ep09 (v1) |
+| `remote` | [foto](modelos/remote.jpg) | controle remoto de TV | 12 | ok | | ep07 (v1) |
+| `qr_paper` | [foto](modelos/qr_paper.jpg) | QR impresso que rasga | 12 | ok | papel sem espessura nem curva | ep11 (v1) |
+| `external_hd` | [foto](modelos/external_hd.jpg) | HD externo com rótulo e cabo | 11 | ok | quina de cima estoura; rótulo é um adesivo chapado | ep06 (v1) |
+| `monitor` | [foto](modelos/monitor.jpg) | monitor de PC com tela em canvas | 11 | ok | base dourada destoa; borda fina demais pra close | ep06, ep07 (v1) |
+| `satellite` | [foto](modelos/satellite.jpg) | satélite de navegação | 8 | melhorar | pequeno e simples demais (caixa dourada com dois painéis): não aguenta close; o anel parece um aro solto | ep03 (v1) |
+| `earbuds` | [foto](modelos/earbuds.jpg) | fones bluetooth com estojo | 6 | **refazer** | não lê como fone: bolhas flutuando sobre uma caixa, tampa do estojo parece outra caixa, brilho estourado | ep10 (v1) |
 
 ## Diagramas e efeitos (abstratos)
 
@@ -43,6 +53,9 @@ close ou do quadro 0) · `refazer` (não use em plano nenhum até ser refeito).
 | `packet` | [foto](modelos/packet.jpg) | pacote de rede | 7 | melhorar | caixa com face estourada; não lê como pacote | |
 | `particles` | [foto](modelos/particles.jpg) | faísca, fluxo, poeira | 12 | ok | | ep01 |
 | `arrow` | [foto](modelos/arrow.jpg) | seta | 11 | ok | | |
+| `beam` | [foto](modelos/beam.jpg) | feixe de rádio entre dois pontos | 11 | ok | | ep03, ep10 (v1) |
+| `wave` | [foto](modelos/wave.jpg) | onda senoidal brilhante | 12 | ok | | ep04, ep10 (v1) |
+| `subpixels` | [foto](modelos/subpixels.jpg) | subpixels RGB de tela | 11 | ok | | ep08 (v1) |
 
 ## Primitivas
 

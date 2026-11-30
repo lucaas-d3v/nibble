@@ -129,3 +129,66 @@ export function packet(o) {
   root.add(mesh(new THREE.PlaneGeometry(0.4, 0.2), mat(0xffffff, { map: labelTexture(o.label ?? 'TCP', { fg: '#e8edf5', bg: '#1d2738', font: 90 }), roughness: 0.5 }), { pos: [0.07, 0, 0.151], shadow: false }));
   return { root, update() {} };
 }
+
+/**
+ * Feixe reto de sinal de rádio entre dois pontos (locais ao objeto): linha fina e pulsos que andam de from pra to.
+ * Campos: from, to, start_at (a linha acende e os pulsos saem), speed (voltas por segundo), pulses, loop, color, radius, opacity.
+ */
+export function beam(o) {
+  const from = new THREE.Vector3(...(o.from ?? [0, 1, 0])), to = new THREE.Vector3(...(o.to ?? [0, 0, 0]));
+  const dir = to.clone().sub(from), len = dir.length(), rad = o.radius ?? 0.006, col = o.color ?? PALETTE.cyan;
+  const root = new THREE.Group();
+  const lineMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  const line = mesh(new THREE.CylinderGeometry(rad, rad, len, 8, 1, true), lineMat, { shadow: false });
+  line.position.copy(from.clone().lerp(to, 0.5));
+  line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+  root.add(line);
+  const n = o.pulses ?? 3, pm = glow(col, o.intensity ?? 4);
+  const pulses = Array.from({ length: n }, () => { const p = mesh(new THREE.SphereGeometry(rad * 3.4, 12, 8), pm, { shadow: false }); root.add(p); return p; });
+  return {
+    root,
+    update(lt) {
+      const at = o.start_at ?? 0, k = smooth((lt - at) / 0.3);
+      lineMat.opacity = k * (o.opacity ?? 0.35); line.visible = k > 0;
+      pulses.forEach((p, i) => {
+        const u = (lt - at) * (o.speed ?? 0.8) - i / n;
+        p.visible = u >= 0 && (o.loop === false ? u <= 1 : true);
+        if (p.visible) p.position.copy(from).lerp(to, o.loop === false ? clamp01(u) : u % 1);
+      });
+    },
+  };
+}
+
+/**
+ * Onda senoidal brilhante (frequência, luz, campo): bolinhas instanciadas coladas, numa linha ao longo de x.
+ * Campos: length (comprimento, padrão 1,6), wavelength (comprimento de onda, padrão 0,4), amplitude (0,08),
+ *   speed (ciclos por segundo da onda andando; negativo anda pra esquerda), start_at (a onda se desenha da
+ *   esquerda pra direita), draw (s pra desenhar inteira), stop (fração de 0 a 1 onde a onda para, como numa
+ *   parede), color, intensity, radius.
+ * Âncoras: começo [-length/2, 0, 0]; fim [length/2, 0, 0].
+ */
+export function wave(o) {
+  const L = o.length ?? 1.6, lam = o.wavelength ?? 0.4, A = o.amplitude ?? 0.08, rad = o.radius ?? 0.012;
+  const n = Math.max(8, Math.ceil(L / (rad * 0.7)));
+  const root = new THREE.Group();
+  const im = new THREE.InstancedMesh(new THREE.SphereGeometry(rad, 8, 6), glow(o.color ?? PALETTE.amber, o.intensity ?? 2.4), n);
+  im.castShadow = false; im.frustumCulled = false; im.userData.noProbe = true;
+  root.add(im);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
+  return {
+    root,
+    update(lt) {
+      const draw = o.start_at === undefined ? 1 : clamp01((lt - o.start_at) / (o.draw ?? 0.6));
+      const stop = o.stop ?? 1, ph = (o.speed ?? 1) * lt;
+      for (let i = 0; i < n; i++) {
+        const u = i / (n - 1), on = u <= draw && u <= stop;
+        const x = -L / 2 + L * u;
+        // pontas afinam (a onda nasce e some, sem corte seco)
+        const taper = Math.min(1, u * 12, (Math.min(draw, stop) - u) * 12 + 0.15);
+        p.set(x, A * Math.sin(2 * Math.PI * (x / lam - ph)), 0); s.setScalar(on ? Math.max(0.0001, taper) : 0.0001);
+        im.setMatrixAt(i, m4.compose(p, q, s));
+      }
+      im.instanceMatrix.needsUpdate = true;
+    },
+  };
+}

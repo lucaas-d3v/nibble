@@ -83,7 +83,9 @@ export function cameraPose(preset, lt, dur, n, f, shot = {}) {
 export function resolveTransitions(scenes, { loop = false } = {}) {
   const layer = (sc) => { const m = /camada\s*(\d+)/i.exec(sc.layer ?? ''); return m ? Number(m[1]) : null; };
   return scenes.map((sc, i) => {
-    if (i === 0) return loop ? 'whip' : 'cut';
+    // o quadro 0 do vídeo é o que o feed mostra antes de a pessoa decidir: entra parado, nunca no meio
+    // de um chicote. No loop, a emenda é o chicote de saída da última cena e um corte seco no começo.
+    if (i === 0) return 'cut';
     const want = sc.transition ?? 'auto';
     if (want !== 'auto') return want;
     const prev = scenes[i - 1];

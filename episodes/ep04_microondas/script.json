@@ -1,0 +1,618 @@
+{
+  "$schema": "../../schema/episode.schema.json",
+  "episode_id": "ep04_microondas",
+  "title": "Por que o Wi-Fi trava quando o micro-ondas liga",
+  "thumb_title": "Teu micro-ondas é um *rádio de 1000 W*",
+  "thumb": {
+    "scene": "sc02_frequencia",
+    "at": 2.6,
+    "nibble": {
+      "mood": "excited"
+    }
+  },
+  "hook": {
+    "text": "O micro-ondas *trava* teu Wi-Fi",
+    "until": 2.8
+  },
+  "loop": true,
+  "outfit": "goggles",
+  "scenes": [
+    {
+      "id": "sc01_hook",
+      "tone": "hook",
+      "environment": "bancada",
+      "layer": "camada 4 · você",
+      "narration": "Teu micro-ondas é um rádio de *1000 watts*. || E adivinha em que frequência?",
+      "hud_text": "Ligou, travou",
+      "camera": {
+        "pos": [
+          0.42,
+          1.0,
+          3.5
+        ],
+        "target": [
+          0.22,
+          0.76,
+          0.1
+        ],
+        "fov": 30
+      },
+      "camera_move": "push",
+      "focus": "celular",
+      "shots": [
+        {
+          "at": 2.8,
+          "camera": "hero",
+          "blend": true
+        },
+        {
+          "at": 3.6,
+          "camera": "face",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.6,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "think",
+        "mood": "excited"
+      },
+      "labels": [
+        {
+          "text": "1.000 W",
+          "anchor": {
+            "obj": "forno",
+            "local": [
+              0.36,
+              0.5,
+              0.38
+            ]
+          },
+          "side": "right",
+          "at": 1.3,
+          "until": 3.5,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "forno",
+          "type": "microwave",
+          "pos": [
+            0.42,
+            0,
+            -0.1
+          ],
+          "rot": [
+            0,
+            -0.42,
+            0
+          ],
+          "scale": 0.88,
+          "on_at": 0,
+          "timer": 30
+        },
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.04,
+            0.86,
+            0.72
+          ],
+          "rot": [
+            0,
+            -0.2,
+            0
+          ],
+          "scale": 0.56,
+          "float": true,
+          "float_swing": 0.04,
+          "status": {
+            "wifi": 1,
+            "time": "12:00",
+            "battery": 71
+          },
+          "ui": {
+            "kind": "video",
+            "buffering": true,
+            "progress": 0.38
+          }
+        },
+        {
+          "id": "roteador",
+          "type": "router",
+          "pos": [
+            -0.62,
+            0,
+            -1.3
+          ],
+          "rot": [
+            0,
+            0.35,
+            0
+          ],
+          "scale": 0.55,
+          "traffic": 0.6
+        }
+      ]
+    },
+    {
+      "id": "sc02_frequencia",
+      "tone": "explain",
+      "environment": "vazio",
+      "layer": "camada 3 · a onda",
+      "narration": "A mesma do teu Wi-Fi: || *dois vírgula quatro bilhões* de vezes por segundo. || Mas um Wi-Fi escapa.",
+      "hud_text": "Mesma frequência",
+      "camera": "hero",
+      "camera_move": "push",
+      "shots": [
+        {
+          "at": 4.85,
+          "camera": "closeup",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.55,
+          0,
+          0.75
+        ],
+        "rotY": 0.5,
+        "anim": "shock",
+        "mood": "excited"
+      },
+      "overlays": [
+        {
+          "type": "counter",
+          "at": 2.0,
+          "dur": 1.0,
+          "from": 0,
+          "to": 2400000000,
+          "label": "vezes por segundo",
+          "pos": [
+            0.64,
+            0.53
+          ],
+          "until": 4.85
+        }
+      ],
+      "objects": [
+        {
+          "id": "forno",
+          "type": "microwave",
+          "pos": [
+            -0.42,
+            1.88,
+            -0.25
+          ],
+          "rot": [
+            0.12,
+            0.35,
+            0
+          ],
+          "scale": 0.42,
+          "on_at": 0,
+          "timer": 30
+        },
+        {
+          "id": "roteador",
+          "type": "router",
+          "pos": [
+            -0.42,
+            1.38,
+            -0.25
+          ],
+          "rot": [
+            0.25,
+            0.35,
+            0
+          ],
+          "scale": 0.42,
+          "traffic": 0.6
+        },
+        {
+          "id": "onda_forno",
+          "type": "wave",
+          "pos": [
+            0.33,
+            2.0,
+            -0.1
+          ],
+          "length": 0.9,
+          "wavelength": 0.3,
+          "amplitude": 0.07,
+          "speed": 0.8,
+          "start_at": 0.35,
+          "color": 16756768
+        },
+        {
+          "id": "onda_wifi",
+          "type": "wave",
+          "pos": [
+            0.33,
+            1.5,
+            -0.1
+          ],
+          "length": 0.9,
+          "wavelength": 0.3,
+          "amplitude": 0.07,
+          "speed": 0.8,
+          "start_at": 0.95,
+          "color": 3725055
+        }
+      ],
+      "labels": [
+        {
+          "text": "MESMA ONDA",
+          "anchor": {
+            "obj": "onda_wifi",
+            "local": [
+              0.3,
+              0.07,
+              0
+            ]
+          },
+          "side": "right",
+          "at": 3.5,
+          "until": 4.85,
+          "lift": 0.05
+        }
+      ]
+    },
+    {
+      "id": "sc03_grade",
+      "tone": "explain",
+      "environment": "bancada",
+      "layer": "camada 2 · a grade",
+      "narration": "A porta tem furinho *menor que a onda*. || Os mil watts ficam presos lá dentro.",
+      "hud_text": "Furinho menor que a onda",
+      "camera": "prop",
+      "camera_move": "push",
+      "focus": [
+        -0.01,
+        1.8,
+        0.25
+      ],
+      "shots": [
+        {
+          "at": 2.6,
+          "camera": "hero",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.6,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "point"
+      },
+      "labels": [
+        {
+          "text": "FURO DE MILÍMETRO",
+          "anchor": {
+            "obj": "forno",
+            "local": [
+              -0.25,
+              0.4,
+              0.39
+            ]
+          },
+          "side": "left",
+          "at": 0.5,
+          "until": 1.3,
+          "lift": 0.04
+        },
+        {
+          "text": "ONDA DE 12 CM",
+          "anchor": {
+            "obj": "onda",
+            "local": [
+              0.2,
+              0.05,
+              0
+            ]
+          },
+          "side": "right",
+          "at": 1.4,
+          "until": 2.6,
+          "lift": 0.06
+        },
+        {
+          "text": "1.000 W PRESOS",
+          "anchor": {
+            "obj": "forno",
+            "local": [
+              -0.14,
+              0.42,
+              0.38
+            ]
+          },
+          "side": "right",
+          "at": 3.3,
+          "lift": 0.06
+        }
+      ],
+      "objects": [
+        {
+          "id": "forno",
+          "type": "microwave",
+          "pos": [
+            0.15,
+            1.45,
+            0
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 1.25,
+          "on_at": 0,
+          "timer": 30,
+          "food": "none"
+        },
+        {
+          "id": "onda",
+          "type": "wave",
+          "pos": [
+            -0.0142,
+            1.8125,
+            -0.0508
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "length": 0.72,
+          "wavelength": 0.33,
+          "amplitude": 0.09,
+          "speed": 1.2,
+          "start_at": 1.1,
+          "color": 16756768
+        }
+      ]
+    },
+    {
+      "id": "sc04_vazamento",
+      "tone": "explain",
+      "environment": "vazio",
+      "layer": "camada 1 · o vazamento",
+      "narration": "Mas vaza *um tiquinho*. || E isso abafa o teu Wi-Fi.",
+      "hud_text": "Vaza um tiquinho",
+      "camera": {
+        "pos": [
+          0.42,
+          1.0,
+          3.5
+        ],
+        "target": [
+          0.22,
+          0.76,
+          0.1
+        ],
+        "fov": 30
+      },
+      "camera_move": "drift",
+      "focus": "celular",
+      "nibble": {
+        "pos": [
+          -0.72,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "talk",
+        "mood": "serious"
+      },
+      "labels": [
+        {
+          "text": "SINAL ABAFADO",
+          "anchor": {
+            "obj": "celular",
+            "local": [
+              0.2,
+              0.42,
+              0.03
+            ]
+          },
+          "side": "right",
+          "at": 1.9,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "forno",
+          "type": "microwave",
+          "pos": [
+            0.42,
+            0,
+            -0.1
+          ],
+          "rot": [
+            0,
+            -0.42,
+            0
+          ],
+          "scale": 0.88,
+          "on_at": 0,
+          "timer": 30,
+          "leak_at": 0.6,
+          "leak_strength": 0.55
+        },
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            0.04,
+            0.86,
+            0.72
+          ],
+          "rot": [
+            0,
+            -0.2,
+            0
+          ],
+          "scale": 0.56,
+          "float": true,
+          "float_swing": 0.04,
+          "status": {
+            "wifi": 0,
+            "time": "12:00",
+            "battery": 71
+          },
+          "ui": {
+            "kind": "video",
+            "buffering": true,
+            "progress": 0.38
+          }
+        },
+        {
+          "id": "roteador",
+          "type": "router",
+          "pos": [
+            -0.62,
+            0,
+            -1.3
+          ],
+          "rot": [
+            0,
+            0.35,
+            0
+          ],
+          "scale": 0.55,
+          "traffic": 0.6,
+          "wave_at": 0.2
+        }
+      ]
+    },
+    {
+      "id": "sc05_payoff",
+      "tone": "payoff",
+      "environment": "bancada",
+      "layer": "camada 4 · de volta",
+      "narration": "Por isso o vídeo trava perto do *micro-ondas*. || Menos no Wi-Fi de cinco gigahertz.",
+      "hud_text": "Desligou, voltou",
+      "camera": "hero",
+      "camera_move": "pull",
+      "shots": [
+        {
+          "at": 3.1,
+          "camera": "prop",
+          "focus": "roteador",
+          "camera_move": "push",
+          "blend": true
+        }
+      ],
+      "nibble": {
+        "pos": [
+          -0.62,
+          0,
+          0.75
+        ],
+        "rotY": 0.55,
+        "anim": "celebrate",
+        "mood": "happy"
+      },
+      "labels": [
+        {
+          "text": "WI-FI DE 5 GHZ",
+          "anchor": {
+            "obj": "roteador",
+            "local": [
+              0.3,
+              0.75,
+              -0.26
+            ]
+          },
+          "side": "right",
+          "at": 3.6,
+          "lift": 0.05
+        }
+      ],
+      "objects": [
+        {
+          "id": "forno",
+          "type": "microwave",
+          "pos": [
+            0.42,
+            0,
+            -0.1
+          ],
+          "rot": [
+            0,
+            -0.42,
+            0
+          ],
+          "scale": 0.88,
+          "on_at": 0,
+          "timer": 30,
+          "off_at": 1.6
+        },
+        {
+          "id": "celular",
+          "type": "phone",
+          "pos": [
+            -0.12,
+            1.0,
+            0.75
+          ],
+          "rot": [
+            0,
+            -0.2,
+            0
+          ],
+          "scale": 0.62,
+          "float": true,
+          "float_swing": 0.04,
+          "status": {
+            "wifi": 3,
+            "time": "12:00",
+            "battery": 71
+          },
+          "ui": [
+            {
+              "kind": "video",
+              "buffering": true,
+              "progress": 0.38
+            },
+            {
+              "kind": "video",
+              "at": 1.8,
+              "from": 0.38,
+              "to": 0.62,
+              "dur": 4.2
+            }
+          ]
+        },
+        {
+          "id": "roteador",
+          "type": "router",
+          "pos": [
+            0.05,
+            1.45,
+            -0.2
+          ],
+          "rot": [
+            0.25,
+            -0.35,
+            0
+          ],
+          "scale": 0.6,
+          "traffic": 0.6,
+          "wave_at": 3.2
+        }
+      ]
+    }
+  ]
+}
