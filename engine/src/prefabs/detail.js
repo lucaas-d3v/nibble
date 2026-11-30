@@ -85,3 +85,75 @@ export function roughnessCanvas(size, base, draw) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8;
   return t;
 }
+
+/**
+ * Torno de seção "quadrada arredondada": um LatheGeometry cujo círculo vira superelipse
+ * (|x|^n + |z|^n = r^n). n = 2 é o torno comum; 4 a 6 dá quadrado de canto redondo; 8+ fica quase reto.
+ * points: perfil [[r, y], ...] como no LatheGeometry, do eixo embaixo, pra fora, subindo e voltando pro eixo
+ * em cima (normais pra fora). sx, sz esticam a seção (retângulo). Tampa de tecla, carcaça de switch, corpo de
+ * chip, pé de monitor: qualquer peça de plástico injetado que é "uma caixa de lados inclinados e cantos macios".
+ * Quina viva no perfil: dois pontos bem próximos (o torno suaviza as normais entre pontos vizinhos).
+ */
+export function squircleLathe(points, { n = 4, segments = 64, sx = 1, sz = 1 } = {}) {
+  const g = new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), segments);
+  const p = g.attributes.position, rows = points.length;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z);
+    if (r < 1e-9) continue;
+    const k = (Math.abs(x / r) ** n + Math.abs(z / r) ** n) ** (-1 / n);
+    p.setXYZ(i, x * k * sx, p.getY(i), z * k * sz);
+  }
+  g.computeVertexNormals();
+  // a primeira coluna se repete no fim (costura) e o eixo tem um vértice por fatia: as normais têm que bater
+  const nr = g.attributes.normal, v = new THREE.Vector3(), w = new THREE.Vector3();
+  for (let j = 0; j < rows; j++) {
+    if (points[j][0] < 1e-9) {
+      v.set(0, 0, 0);
+      for (let i = 0; i <= segments; i++) v.add(w.fromBufferAttribute(nr, i * rows + j));
+      v.normalize();
+      for (let i = 0; i <= segments; i++) nr.setXYZ(i * rows + j, v.x, v.y, v.z);
+    } else {
+      const a = j, b = segments * rows + j;
+      v.fromBufferAttribute(nr, a).add(w.fromBufferAttribute(nr, b)).normalize();
+      nr.setXYZ(a, v.x, v.y, v.z); nr.setXYZ(b, v.x, v.y, v.z);
+    }
+  }
+  nr.needsUpdate = true;
+  return g;
+}
+
+/** "Raio" de superelipse do ponto (x, z): o r do squircleLathe em que ele cai (pra decalque seguir a forma). */
+export const squircleRadius = (x, z, n = 4, sx = 1, sz = 1) => (Math.abs(x / sx) ** n + Math.abs(z / sz) ** n) ** (1 / n);
+
+/** Hélice em torno do eixo y, da base (y = 0) pra cima (up) ou pra baixo: mola, antena helicoidal. */
+export class HelixCurve extends THREE.Curve {
+  constructor(r, h, turns, up = false) { super(); this.r = r; this.h = h; this.turns = turns; this.up = up; }
+  getPoint(t, out = new THREE.Vector3()) {
+    const a = t * this.turns * Math.PI * 2;
+    return out.set(Math.cos(a) * this.r, (this.up ? 1 : -1) * t * this.h, Math.sin(a) * this.r);
+  }
+}
+
+/**
+ * Mola de verdade (fio enrolado, de y = 0 até h) que comprime sem achatar o fio: setLength(L) recalcula
+ * só a altura do centro do fio. Função pura de L: dá pra chamar em todo sub-quadro.
+ */
+export function springGeometry(r, h, turns, wire, { tubular = 160, radial = 8 } = {}) {
+  const curve = new HelixCurve(r, h, turns, true);
+  const g = new THREE.TubeGeometry(curve, tubular, wire, radial, false);
+  const p = g.attributes.position, base = Float32Array.from(p.array), cy = new Float32Array(p.count);
+  // centro do fio de cada vértice: o tubo é montado anel por anel, (radial + 1) vértices por anel
+  for (let i = 0; i <= tubular; i++) {
+    const y = curve.getPoint(i / tubular).y;
+    for (let k = 0; k <= radial; k++) cy[i * (radial + 1) + k] = y;
+  }
+  let last = h;
+  g.setLength = (L) => {
+    if (Math.abs(L - last) < 1e-4) return;
+    last = L;
+    const s = L / h;
+    for (let i = 0; i < p.count; i++) p.array[i * 3 + 1] = base[i * 3 + 1] + cy[i] * (s - 1);
+    p.needsUpdate = true;
+  };
+  return g;
+}

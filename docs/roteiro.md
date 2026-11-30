@@ -117,7 +117,7 @@ Comuns a todos: `id`, `pos`, `rot`, `scale`, `float` (flutua e gira devagar), `a
 
 | type | Opções |
 |---|---|
-| `key` | `label`, `press_at`, `hold`, `cutaway` (carcaça transparente, mostra os contatos) |
+| `key` | tecla mecânica: tampa esculpida (concha em cima, legenda impressa) num switch com as travas de encaixe, numa plaquinha (base em y = 0, topo da tampa em y = 0,78). `label`, `press_at`, `hold`, `cutaway` (tampa e carcaça de plástico transparente: aparecem a haste em cruz entrando na tampa, a mola e os contatos), `color` (tampa; padrão ardósia; tampa clara ganha legenda escura), `stem` (cor da haste). Âncoras: topo da tampa `[0, 0.78, 0]` (onde o Nibble aperta), contatos `[0, 0.14, 0.1]`, haste `[0, 0.55, 0]`. Na mesa ao lado do Nibble ~0,45; em corte, flutuando, ~1,1 |
 | `key_matrix` | `rows`, `cols`, `hit: [linha, coluna]`, `hit_at`, `scan_period` |
 | `chip` | `label`, `on_at`, `color` |
 | `cpu` | `label`, `cutaway` (a tampa abre e mostra o silício, planta gerada no Zig), `open_at`, `active`, `seed` |

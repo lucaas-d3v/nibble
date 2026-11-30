@@ -18,7 +18,7 @@ close ou do quadro 0) · `refazer` (não use em plano nenhum até ser refeito).
 
 | Tipo | Foto | O que é | Nota | Estado | Problema principal | Usado em |
 |---|---|---|---|---|---|---|
-| `key` | [foto](modelos/key.jpg) | tecla mecânica com contatos | 6 | **refazer** | carcaça é caixa crua e a tampa é um tronco de pirâmide de 4 lados: lê como casinha, não como tecla | ep00, ep01 (quadro 0) |
+| `key` | [foto](modelos/key.jpg) | tecla mecânica: tampa esculpida num switch com encaixe; em corte, haste em cruz, mola e contatos | 13 | ok | no corte, o plástico transparente pega um reflexo largo na lateral; a legenda é decalque (lê, mas não tem relevo) | ep00, ep01 (quadro 0) |
 | `screen` | [foto](modelos/screen.jpg) | monitor com texto | 11 | melhorar | caixa sem chanfro, sem moldura, base de bloco | ep01 |
 | `cpu` | [foto](modelos/cpu.jpg) | processador, tampa abre | 12 | ok | tampa metálica sem chanfro | ep00, ep01 |
 | `ram` | [foto](modelos/ram.jpg) | pente de memória | 11 | melhorar | chips são caixas cruas, sem chanfro (o brilho já não estoura) | |

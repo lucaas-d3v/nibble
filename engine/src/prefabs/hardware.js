@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { PALETTE, mat, metal, glow, mesh, canvasTexture, lerp, smooth, ramp, clamp01, hash, easeOutBack } from '../util.js';
 import { createEmitter } from '../sim/sim.js';
-import { boardMaterial } from '../sim/gen.js';
+import { boardMaterial, wornMaterial } from '../sim/gen.js';
 import { pcb, labelTexture, nandLabel } from './common.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { squircleLathe, squircleRadius, springGeometry } from './detail.js';
 
 export function cpu(o) {
   const root = new THREE.Group();
@@ -70,36 +72,108 @@ export function chip(o) {
   return { root, update(lt) { led.emissiveIntensity = lt > (o.on_at ?? 0) ? 3 + Math.sin(lt * 12) * 2 : 0; } };
 }
 
+// legenda da tecla: letra clara em fundo transparente (decalque que segue a concha da tampa)
+const keyLegends = new Map();
+function keyLegend(text, ink = '#eef2f7') {
+  const id = `${text}|${ink}`;
+  if (!keyLegends.has(id)) keyLegends.set(id, canvasTexture(512, (c, s) => {
+    c.clearRect(0, 0, s, s);
+    c.fillStyle = ink; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const fs = text.length > 1 ? s * 0.55 / Math.max(1, text.length * 0.55) : s * 0.78;
+    c.font = `600 ${Math.round(fs)}px "Space Grotesk", sans-serif`;
+    c.fillText(text, s / 2, s * 0.53);
+  }));
+  return keyLegends.get(id);
+}
+
+/**
+ * Tecla mecânica: tampa esculpida em cima de um switch, numa plaquinha de circuito.
+ * Onde aparece: ep00 (cena 9, o Nibble aperta), ep01 (quadro 0, na mesa; cena 2 em corte, grande, flutuando;
+ *   payoff). Volta em qualquer episódio de teclado. Planos hero (na mesa ao lado do Nibble), prop e macro (corte).
+ * Identidade: tampa de lados inclinados e cantos macios, topo levemente côncavo (a concha pega a luz e diz
+ *   "dedo aqui"), legenda impressa; embaixo, a carcaça do switch (parte de cima mais larga, chanfrada, com as
+ *   travas nas laterais) e o encaixe na de baixo. Sem a concha e o chanfro vira casinha; sem o switch, um dado.
+ * Medidas de referência (perfil OEM, switch tipo MX): tampa 18 × 18 mm na base, ~12,5 mm no topo, ~9,5 mm de
+ *   altura; switch 15,6 mm, curso de 4 mm; haste em cruz de 4 mm, braço de 1,3 mm. Aqui 1 mm ≈ 0,039 (mesmo
+ *   espaço local de antes, por causa das cenas e âncoras antigas): tampa 0,7 de base, topo em y = 0,78.
+ * Base (placa) em y = 0, frente pra +z.
+ * Campos: label, press_at, hold, cutaway (tudo transparente: tampa e carcaça de plástico claro, aparecem a haste em
+ *   cruz entrando na tampa, a mola e os dois contatos), color (tampa; padrão ardósia 0x4a566b; tampa clara ganha
+ *   legenda escura), stem (cor da haste).
+ * Âncoras: topo da tampa [0, 0.78, 0] (onde o Nibble aperta); contatos [0, 0.14, 0.1]; haste [0, 0.55, 0].
+ */
 export function key(o) {
   const root = new THREE.Group();
-  const housingMat = o.cutaway
-    ? new THREE.MeshStandardMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.16, roughness: 0.08, metalness: 0.2, depthWrite: false })
-    : mat(PALETTE.plastic);
-  root.add(mesh(new THREE.BoxGeometry(0.62, 0.36, 0.62), housingMat, { pos: [0, 0.18, 0], shadow: !o.cutaway }));
-  root.add(mesh(new THREE.BoxGeometry(0.9, 0.04, 0.9), pcb(5), { pos: [0, -0.02, 0] }));
-  // os dois contatos de metal que fecham o circuito
-  const contactMat = new THREE.MeshStandardMaterial({ color: PALETTE.copper, metalness: 0.9, roughness: 0.3, emissive: PALETTE.amber, emissiveIntensity: 0 });
-  const fixed = mesh(new THREE.BoxGeometry(0.05, 0.24, 0.16), contactMat, { pos: [0.1, 0.13, 0] });
-  const leaf = new THREE.Group(); leaf.position.set(-0.14, 0.01, 0);
-  leaf.add(mesh(new THREE.BoxGeometry(0.03, 0.26, 0.16), contactMat, { pos: [0, 0.13, 0] }));
+  const cut = !!o.cutaway;
+  const clear = (opacity, color = 0x9fd8ff) => new THREE.MeshPhysicalMaterial({
+    color, transparent: true, opacity, roughness: 0.2, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.3, depthWrite: false, side: THREE.DoubleSide,
+  });
+  // placa de circuito (com quina arredondada) e os dois pinos de solda
+  root.add(mesh(new RoundedBoxGeometry(0.9, 0.04, 0.9, 2, 0.008), pcb(5), { pos: [0, -0.02, 0] }));
+  // carcaça de baixo: caixa quase reta, presa na placa
+  const lowMat = cut ? clear(0.11) : wornMaterial(0x252a32, 'rubber', { seed: 71, roughness: 0.6, normalScale: 0.15 });
+  const low = squircleLathe([[0, 0.002], [0.268, 0.002], [0.278, 0.012], [0.278, 0.19], [0.268, 0.2], [0, 0.2]], { n: 8, segments: 48 });
+  root.add(mesh(low, lowMat, { shadow: !cut }));
+  // carcaça de cima: mais larga, sobe reta e fecha num chanfro até o furo da haste
+  const topMat = cut ? clear(0.12) : wornMaterial(0x1d2229, 'rubber', { seed: 73, roughness: 0.5, normalScale: 0.15 });
+  const top = squircleLathe([[0.29, 0.2], [0.3, 0.212], [0.3, 0.31], [0.292, 0.33], [0.246, 0.438], [0.232, 0.456], [0.21, 0.46], [0.132, 0.46], [0.122, 0.455], [0.122, 0.4]], { n: 7, segments: 56 });
+  root.add(mesh(top, topMat, { shadow: !cut }));
+  // encaixe: trava da carcaça de baixo entrando na de cima (frente e trás) e as travas de prender na chapa (lados)
+  const tabMat = cut ? clear(0.3) : lowMat;
+  for (const s of [-1, 1]) {
+    root.add(mesh(new RoundedBoxGeometry(0.13, 0.08, 0.024, 2, 0.006), tabMat, { pos: [0, 0.225, s * 0.296], shadow: !cut }));
+    root.add(mesh(new RoundedBoxGeometry(0.03, 0.11, 0.15, 2, 0.008), topMat, { pos: [s * 0.306, 0.27, 0], rot: [0, 0, s * 0.12], shadow: !cut }));
+  }
+  // os dois contatos de metal que fecham o circuito (na frente, onde a câmera vê pelo corte)
+  const contactMat = new THREE.MeshStandardMaterial({ color: PALETTE.copper, metalness: 0.85, roughness: 0.35, emissive: PALETTE.amber, emissiveIntensity: 0 });
+  const fixed = new THREE.Group(); fixed.position.set(0.1, 0.01, 0.16);
+  fixed.add(mesh(new RoundedBoxGeometry(0.018, 0.24, 0.1, 2, 0.006), contactMat, { pos: [0, 0.12, 0] }));
+  fixed.add(mesh(new THREE.SphereGeometry(0.018, 14, 10), contactMat, { pos: [-0.012, 0.2, 0] }));
+  const leaf = new THREE.Group(); leaf.position.set(-0.14, 0.01, 0.16);
+  leaf.add(mesh(new RoundedBoxGeometry(0.012, 0.27, 0.09, 2, 0.004), contactMat, { pos: [0, 0.135, 0] }));
+  leaf.add(mesh(new THREE.SphereGeometry(0.016, 14, 10), contactMat, { pos: [0.01, 0.25, 0] }));
   root.add(fixed, leaf);
-  // haste + mola + tecla
+  // haste: corpo dentro da carcaça, cruz em cima (entra na tampa), pino embaixo (dentro da mola)
+  const stemMat = mat(o.stem ?? 0xd9422b, { roughness: 0.42 });
   const moving = new THREE.Group();
-  moving.add(mesh(new THREE.BoxGeometry(0.16, 0.3, 0.16), mat(o.stem ?? 0xd9422b, { roughness: 0.4 }), { pos: [0, 0.38, 0] }));
-  const cap = mesh(new THREE.CylinderGeometry(0.36, 0.5, 0.3, 4, 1), mat(o.color ?? 0x2b3445, { roughness: 0.5 }), { pos: [0, 0.62, 0], rot: [0, Math.PI / 4, 0] });
-  moving.add(cap);
-  moving.add(mesh(new THREE.PlaneGeometry(0.4, 0.4), new THREE.MeshStandardMaterial({ map: labelTexture(o.label ?? 'A', { fg: '#f8fafc', bg: '#2b3445', font: 170 }), roughness: 0.5 }), { pos: [0, 0.771, 0], rot: [-Math.PI / 2, 0, 0], shadow: false }));
+  moving.add(mesh(new RoundedBoxGeometry(0.21, 0.2, 0.2, 2, 0.02), stemMat, { pos: [0, 0.345, 0] }));
+  moving.add(mesh(new RoundedBoxGeometry(0.16, 0.25, 0.048, 2, 0.012), stemMat, { pos: [0, 0.575, 0] }));
+  moving.add(mesh(new RoundedBoxGeometry(0.048, 0.25, 0.16, 2, 0.012), stemMat, { pos: [0, 0.575, 0] }));
+  moving.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 16), stemMat, { pos: [0, 0.17, 0] }));
+  // tampa esculpida: casca com parede, concha em cima e o encaixe da cruz por dentro
+  const H0 = 0.41, H1 = 0.78, s0 = 0.35, s1 = 0.255, w = 0.04, dish = 0.03;
+  const capProfile = [
+    [0, H1 - 0.08], [s1 - w - 0.02, H1 - 0.075], [s1 - w + 0.005, H1 - 0.09],       // teto de dentro
+    [s0 - w, H0 + 0.006], [s0 - w + 0.004, H0], [s0 - 0.004, H0], [s0, H0 + 0.006],  // parede de dentro e a borda
+    [s1 + 0.034, H1 - 0.05], [s1 + 0.018, H1 - 0.014], [s1 + 0.004, H1 - 0.002],    // lado inclinado e o arredondado
+  ];
+  for (let i = 10; i >= 0; i--) { const r = (s1 * i) / 10; capProfile.push([r, H1 - dish * (1 - (r / s1) ** 2)]); } // a concha
+  const capGeo = squircleLathe(capProfile, { n: 4.2, segments: 72 });
+  // ardósia média: a tampa escura sumia na mesa e no fundo; tampa clara ganha legenda escura
+  const capColor = new THREE.Color(o.color ?? 0x4a566b), light = capColor.getHSL({}).l > 0.55;
+  const capMat = cut ? clear(0.2, 0xcfe0ee) : wornMaterial(capColor, 'rubber', { seed: 77, roughness: 0.62, normalScale: 0.22 });
+  moving.add(mesh(capGeo, capMat, { shadow: !cut }));
+  // encaixe da cruz pendurado no teto da tampa
+  moving.add(mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.09, 28, 1, cut), cut ? clear(0.22, 0xcfe0ee) : capMat, { pos: [0, H1 - 0.08 - 0.045, 0], shadow: !cut }));
+  // legenda: decalque que acompanha a concha, 2 milésimos acima dela
+  const lg = new THREE.PlaneGeometry(0.4, 0.4, 20, 20); lg.rotateX(-Math.PI / 2);
+  const lp = lg.attributes.position;
+  for (let i = 0; i < lp.count; i++) { const rr = Math.min(s1, squircleRadius(lp.getX(i), lp.getZ(i), 4.2)); lp.setY(i, H1 - dish * (1 - (rr / s1) ** 2) + 0.002); }
+  lg.computeVertexNormals();
+  moving.add(mesh(lg, new THREE.MeshStandardMaterial({ map: keyLegend(o.label ?? 'A', light && !cut ? '#1d2430' : '#eef2f7'), transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }), { shadow: false }));
   root.add(moving);
-  const spring = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.2, 12, 1, true), metal(PALETTE.steel, { wireframe: true }), { pos: [0, 0.14, 0], shadow: false });
+  // mola de verdade em volta do pino
+  const springGeo = springGeometry(0.058, 0.23, 7, 0.0075);
+  const spring = mesh(springGeo, metal(PALETTE.steel, { roughness: 0.3 }), { pos: [0, 0.012, 0], shadow: false });
   root.add(spring);
-  const pressAt = o.press_at ?? 1.0, hold = o.hold ?? 0.9;
+  const pressAt = o.press_at ?? 1.0, hold = o.hold ?? 0.9, travel = 0.14;
   return {
     root,
     update(lt) {
-      // desce rápido, segura, volta
-      const down = smooth((lt - pressAt) / 0.12) * (1 - smooth((lt - pressAt - hold) / 0.18));
-      moving.position.y = -down * 0.13;
-      spring.scale.y = 1 - down * 0.5; spring.position.y = 0.14 - down * 0.04;
+      // desce rápido (contato), segura, volta mais suave
+      const down = smooth((lt - pressAt) / 0.1) * (1 - smooth((lt - pressAt - hold) / 0.18));
+      moving.position.y = -down * travel;
+      springGeo.setLength(0.23 - down * travel);
       leaf.rotation.z = -down * 0.62; // a lâmina encosta no contato fixo
       const closed = down > 0.85 ? 1 : 0;
       contactMat.emissiveIntensity = closed * (1.3 + Math.sin(lt * 30) * 0.3);
