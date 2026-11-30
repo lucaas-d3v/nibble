@@ -22,7 +22,7 @@ close ou do quadro 0) · `refazer` (não use em plano nenhum até ser refeito).
 | `screen` | [foto](modelos/screen.jpg) | monitor de moldura fina com a letra sendo digitada | 13 | ok | a base de metal pega a luz âmbar de lado (não estoura, mas brilha); a tela é sempre a mesma (só texto) | ep01 |
 | `cpu` | [foto](modelos/cpu.jpg) | processador, tampa abre | 12 | ok | tampa metálica sem chanfro | ep00, ep01 |
 | `ram` | [foto](modelos/ram.jpg) | pente de memória | 11 | melhorar | chips são caixas cruas, sem chanfro (o brilho já não estoura) | |
-| `chip` | [foto](modelos/chip.jpg) | circuito integrado | 9 | melhorar | pernas são blocos retos (parecem dentes), corpo sem chanfro | ep01 |
+| `chip` | [foto](modelos/chip.jpg) | circuito integrado (SOIC-16) com pernas em asa de gaivota | 13 | ok | corpo mais largo e alto que o real (pra ler a gravação); a gravação é decalque | ep01 |
 | `ssd` | [foto](modelos/ssd.jpg) | SSD M.2 | 13 | ok | | |
 | `gpu` | [foto](modelos/gpu.jpg) | placa de vídeo | 9 | melhorar | ventoinhas sem detalhe, carcaça de caixa crua (a borda acesa já não estoura) | |
 | `hdd` | [foto](modelos/hdd.jpg) | HD de 3,5": fechado com etiqueta, ou aberto (`cutaway`) com prato, braço e ímã | 12 | ok | o prato espelhado vira clarão contra a luz de trás; de cima, sem nada pra refletir, fica cinza | |

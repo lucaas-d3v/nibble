@@ -59,17 +59,81 @@ export function ram(o) {
   };
 }
 
+// gravação a laser do chip: texto cinza claro, a bolinha do pino 1 e a meia-lua do molde
+const chipLabels = new Map();
+function chipLabel(text) {
+  if (!chipLabels.has(text)) chipLabels.set(text, canvasTexture(1024, (c, s) => {
+    c.clearRect(0, 0, s, s);
+    const h = s * 0.467; // a gravação ocupa a face de cima (0,9 × 0,42)
+    const y0 = (s - h) / 2;
+    c.fillStyle = 'rgba(150,162,178,0.95)'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `600 ${Math.round(h * 0.42)}px "JetBrains Mono", monospace`;
+    c.fillText(text, s * 0.53, y0 + h * 0.48);
+    c.font = `500 ${Math.round(h * 0.11)}px "JetBrains Mono", monospace`; c.fillStyle = 'rgba(120,132,148,0.9)';
+    c.fillText('2547  CZ-16', s * 0.53, y0 + h * 0.82);
+    // pino 1: bolinha rebaixada no canto e a meia-lua na ponta
+    c.fillStyle = 'rgba(8,10,13,0.9)'; c.beginPath(); c.arc(s * 0.09, y0 + h * 0.76, h * 0.075, 0, 7); c.fill();
+    c.beginPath(); c.arc(0, y0 + h / 2, h * 0.11, -Math.PI / 2, Math.PI / 2); c.fill();
+  }));
+  return chipLabels.get(text);
+}
+
+/** Perna em asa de gaivota: sai do meio do corpo, desce dobrando e abre o pé pra fora (+z), largura em x. */
+function gullWingGeometry(w, t, { z0 = 0.19, z1 = 0.235, z2 = 0.265, z3 = 0.31, y0 = 0, y1 = -0.07 } = {}) {
+  // linha do meio da chapa, com as dobras arredondadas
+  const c = new THREE.CurvePath();
+  c.add(new THREE.LineCurve(new THREE.Vector2(z0, y0), new THREE.Vector2(z1 - 0.012, y0)));
+  c.add(new THREE.QuadraticBezierCurve(new THREE.Vector2(z1 - 0.012, y0), new THREE.Vector2(z1 + 0.006, y0), new THREE.Vector2(z1 + 0.01, y0 - 0.018)));
+  c.add(new THREE.LineCurve(new THREE.Vector2(z1 + 0.01, y0 - 0.018), new THREE.Vector2(z2 - 0.01, y1 + 0.018)));
+  c.add(new THREE.QuadraticBezierCurve(new THREE.Vector2(z2 - 0.01, y1 + 0.018), new THREE.Vector2(z2 - 0.006, y1), new THREE.Vector2(z2 + 0.012, y1)));
+  c.add(new THREE.LineCurve(new THREE.Vector2(z2 + 0.012, y1), new THREE.Vector2(z3, y1)));
+  const pts = c.getSpacedPoints(40), up = [], dn = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+    const d = new THREE.Vector2(b.x - a.x, b.y - a.y).normalize(), nrm = new THREE.Vector2(-d.y, d.x).multiplyScalar(t / 2);
+    up.push(pts[i].clone().add(nrm)); dn.push(pts[i].clone().sub(nrm));
+  }
+  const shape = new THREE.Shape([...up, ...dn.reverse()]);
+  const g = new THREE.ExtrudeGeometry(shape, { depth: w - 0.004, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 1, curveSegments: 4 });
+  g.translate(0, 0, -(w - 0.004) / 2);
+  g.rotateY(-Math.PI / 2); // a forma estava em (z, y) no plano xy da Shape: gira pra x virar z
+  return g;
+}
+
+/**
+ * Circuito integrado de pernas laterais (SOIC-16 engordado), genérico.
+ * Onde aparece: ep01 (cena 3, o microcontrolador do teclado: label "MCU", flutuando inclinado acima da matriz).
+ * Identidade: bloco preto de epóxi com a quina chanfrada, gravação cinza clara em cima, a bolinha do pino 1 e a
+ *   meia-lua do molde numa ponta; oito pernas de cada lado, em asa de gaivota (saem do meio, descem e abrem o pé
+ *   pra fora). Sem as pernas dobradas vira um dominó; com perna reta, um pente.
+ * Medidas de referência: SOIC-16, 10 × 4 × 1,5 mm de corpo, passo de 1,27 mm, 6 mm de ponta a ponta das pernas.
+ *   Aqui o corpo é mais largo e mais alto que o real pra ler a gravação: 0,9 × 0,14 × 0,42, pernas até ±0,31.
+ * Centro na origem (corpo de -0,075 a 0,065; pé das pernas em -0,1), gravação pra +y, pino 1 em -x/+z.
+ * Campos: label (padrão "MCU"), on_at (a bolinha do pino 1 acende: o chip ligou), color (cor da luz).
+ * Âncoras: gravação [0, 0.066, 0]; pino 1 [-0.37, 0.066, 0.12]; pernas da frente [0, -0.1, 0.29].
+ */
 export function chip(o) {
   const root = new THREE.Group();
-  root.add(mesh(new THREE.BoxGeometry(0.9, 0.16, 0.5), mat(PALETTE.plastic, { roughness: 0.45 })));
-  root.add(mesh(new THREE.PlaneGeometry(0.7, 0.35), mat(0xffffff, { map: labelTexture(o.label ?? 'MCU', { fg: '#8b97a8', bg: '#14181f', font: 84 }), roughness: 0.5 }), { pos: [0, 0.081, 0], rot: [-Math.PI / 2, 0, 0], shadow: false }));
+  const L = 0.9, Wd = 0.42, Hc = 0.14, yb = -0.075;
+  const epoxy = wornMaterial(0x1a1e25, 'rubber', { seed: 99, roughness: 0.58, normalScale: 0.2, repeat: [2, 1] });
+  const body = slab(L, Wd, Hc, 0.02, 0.018);
+  root.add(mesh(body, epoxy, { pos: [0, yb + Hc / 2, 0], rot: [-Math.PI / 2, 0, 0] }));
+  // gravação (decalque logo acima da face de cima)
+  root.add(mesh(new THREE.PlaneGeometry(L - 0.04, L - 0.04), new THREE.MeshStandardMaterial({ map: chipLabel(o.label ?? 'MCU'), transparent: true, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }), { pos: [0, yb + Hc + 0.0012, 0], rot: [-Math.PI / 2, 0, 0], shadow: false }));
+  // pernas: uma geometria, dezesseis instâncias (estanho)
+  const leg = gullWingGeometry(0.05, 0.013, { z0: Wd / 2 - 0.03, z1: Wd / 2 + 0.025, z2: Wd / 2 + 0.06, z3: Wd / 2 + 0.105, y0: yb + Hc * 0.42, y1: -0.1 + 0.0065 });
+  const legs = new THREE.InstancedMesh(leg, metal(0xaeb6c0, { roughness: 0.48 }), 16); // estanho fosco: liso, a fileira inteira espelhava a luz âmbar
+  const d = new THREE.Object3D();
   for (let i = 0; i < 8; i++) for (const s of [-1, 1]) {
-    root.add(mesh(new THREE.BoxGeometry(0.05, 0.02, 0.14), metal(PALETTE.steel), { pos: [-0.385 + i * 0.11, -0.03, s * 0.3] }));
-    root.add(mesh(new THREE.BoxGeometry(0.05, 0.1, 0.02), metal(PALETTE.steel), { pos: [-0.385 + i * 0.11, -0.075, s * 0.365] }));
+    d.position.set(-0.385 + i * 0.11, 0, 0); d.rotation.set(0, s > 0 ? 0 : Math.PI, 0); d.updateMatrix();
+    legs.setMatrixAt(i * 2 + (s > 0 ? 0 : 1), d.matrix);
   }
+  legs.instanceMatrix.needsUpdate = true; legs.castShadow = legs.receiveShadow = true; legs.userData.noProbe = true;
+  root.add(legs);
+  // a bolinha do pino 1 acende quando o chip liga (ponto pequeno: pode brilhar)
   const led = glow(o.color ?? PALETTE.amber, 0);
-  root.add(mesh(new THREE.SphereGeometry(0.03, 12, 10), led, { pos: [-0.36, 0.085, 0.17], shadow: false }));
-  return { root, update(lt) { led.emissiveIntensity = lt > (o.on_at ?? 0) ? 3 + Math.sin(lt * 12) * 2 : 0; } };
+  root.add(mesh(new THREE.CircleGeometry(0.02, 20), led, { pos: [-L / 2 + 0.083, yb + Hc + 0.0018, 0.115], rot: [-Math.PI / 2, 0, 0], shadow: false }));
+  return { root, update(lt) { led.emissiveIntensity = lt > (o.on_at ?? 0) ? 2.4 + Math.sin(lt * 12) * 1.2 : 0; } };
 }
 
 // legenda da tecla: letra clara em fundo transparente (decalque que segue a concha da tampa)

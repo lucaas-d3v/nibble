@@ -119,7 +119,7 @@ Comuns a todos: `id`, `pos`, `rot`, `scale`, `float` (flutua e gira devagar), `a
 |---|---|
 | `key` | tecla mecânica: tampa esculpida (concha em cima, legenda impressa) num switch com as travas de encaixe, numa plaquinha (base em y = 0, topo da tampa em y = 0,78). `label`, `press_at`, `hold`, `cutaway` (tampa e carcaça de plástico transparente: aparecem a haste em cruz entrando na tampa, a mola e os contatos), `color` (tampa; padrão ardósia; tampa clara ganha legenda escura), `stem` (cor da haste). Âncoras: topo da tampa `[0, 0.78, 0]` (onde o Nibble aperta), contatos `[0, 0.14, 0.1]`, haste `[0, 0.55, 0]`. Na mesa ao lado do Nibble ~0,45; em corte, flutuando, ~1,1 |
 | `key_matrix` | `rows`, `cols`, `hit: [linha, coluna]`, `hit_at`, `scan_period` |
-| `chip` | `label`, `on_at`, `color` |
+| `chip` | circuito integrado de 16 pernas em asa de gaivota, corpo chanfrado com gravação e a marca do pino 1 (0,9 × 0,14 × 0,42, pernas até ±0,31; centro na origem, gravação pra +y). `label`, `on_at` (a bolinha do pino 1 acende), `color`. Âncoras: gravação `[0, 0.066, 0]`, pino 1 `[-0.37, 0.066, 0.12]`, pernas da frente `[0, -0.1, 0.29]` |
 | `cpu` | `label`, `cutaway` (a tampa abre e mostra o silício, planta gerada no Zig), `open_at`, `active`, `seed` |
 | `ram` | `active` |
 | `cable` | cabo USB: capa de borracha, conector com bota, capa de plástico e ponta de metal; a ponta termina exatamente em `from`/`to` (é ali que encaixa). `from`, `to` (locais), `sag`, `bow`, `radius` (padrão 0,045), `color`, `plug` (`usb-c` padrão, `usb-a`, `none`), `pulses` (faixas de luz correndo por dentro), `speed`, `start_at`, `pulse_color`, `loop` (false: cada pulso passa uma vez) |

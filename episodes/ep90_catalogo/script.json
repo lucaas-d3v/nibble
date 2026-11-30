@@ -160,7 +160,9 @@
           "scale": 0.75,
           "float": true,
           "float_swing": 0.12,
-          "seek_at": 0.6, "cutaway": true }
+          "seek_at": 0.6,
+          "cutaway": true
+        }
       ]
     },
     {
