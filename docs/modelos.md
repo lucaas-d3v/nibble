@@ -28,7 +28,7 @@ close ou do quadro 0) · `refazer` (não use em plano nenhum até ser refeito).
 | `hdd` | [foto](modelos/hdd.jpg) | HD de 3,5": fechado com etiqueta, ou aberto (`cutaway`) com prato, braço e ímã | 12 | ok | o prato espelhado vira clarão contra a luz de trás; de cima, sem nada pra refletir, fica cinza | |
 | `fan` | [foto](modelos/fan.jpg) | ventoinha de 120 mm com moldura, pás curvas e adesivo | 13 | ok | os braços de trás só aparecem de costas; o anel de luz é sempre ciano por padrão | |
 | `cable` | [foto](modelos/cable.jpg) | cabo USB (C ou A) com pulsos correndo por dentro | 12 | ok | parado, vários pulsos no mesmo cabo viram listras; o conector é menor que o real (cabo engordado) | ep01, ep02 |
-| `terminal` | [foto](modelos/terminal.jpg) | janela de terminal | 10 | melhorar | painel cru, sem moldura | |
+| `terminal` | [foto](modelos/terminal.jpg) | janela de terminal com moldura e chanfro | 12 | ok | o texto é pequeno pro plano aberto (até 6 linhas lêem no prop) | |
 | `router` | [foto](modelos/router.jpg) | roteador Wi-Fi, com anéis de Wi-Fi (`wave_at`) | 13 | ok | a grade de ventilação do mapa normal aparece também nas laterais | ep04 (v1) |
 | `phone` | [foto](modelos/phone.jpg) | celular genérico com tela em canvas (mapa, login, câmera, QR, vídeo...) | 13 | ok | | ep03–ep12 (v1) |
 | `microwave` | [foto](modelos/microwave.jpg) | micro-ondas de bancada | 13 | ok | luz interna um pouco forte no canto de cima | ep04 (v1) |

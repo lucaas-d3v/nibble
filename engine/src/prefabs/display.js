@@ -4,7 +4,7 @@ import { createEmitter } from '../sim/sim.js';
 import { boardMaterial } from '../sim/gen.js';
 import { pcb, labelTexture, nandLabel } from './common.js';
 import { wornMaterial } from '../sim/gen.js';
-import { slab, squircleLathe, roughnessCanvas } from './detail.js';
+import { slab, squircleLathe, roughnessCanvas, roundedRect } from './detail.js';
 
 let screenMaps = null;
 
@@ -73,13 +73,28 @@ export function screen(o) {
   };
 }
 
+/**
+ * Janela de terminal flutuando (o computador "falando" em texto).
+ * Onde aparece: catálogo (cena 9); episódios de software. Plano prop, inclinada pra câmera.
+ * Identidade: painel escuro de canto redondo com a aresta chanfrada (pega a luz de contorno), moldura fina mais clara
+ *   em volta do vidro, barra de título com os três botões, texto monoespaçado verde no prompt e cursor ciano.
+ * Medidas: 1,6 × 1,0 × 0,05 (proporção de janela 16:10). Centro na origem, tela pra +z.
+ * Campos: lines (`$` verde, `!` vermelho), type_at, char_time.
+ * Âncoras: centro da tela [0, 0, 0.03]; primeira linha [-0.6, 0.28, 0.03].
+ */
 export function terminal(o) {
   const root = new THREE.Group();
-  root.add(mesh(new THREE.BoxGeometry(1.6, 1.0, 0.05), mat(0x0c0f14, { roughness: 0.35 })));
+  const body = wornMaterial(0x161b23, 'rubber', { seed: 83, roughness: 0.55, normalScale: 0.15 });
+  root.add(mesh(slab(1.6, 1.0, 0.05, 0.045, 0.012), body));
+  // moldura fina e clara em volta do vidro (o que separa a janela do fundo escuro)
+  const rim = new THREE.Shape(); const outer = roundedRect(1.555, 0.965, 0.03); rim.setFromPoints(outer.getPoints(16));
+  rim.holes.push(new THREE.Path(roundedRect(1.53, 0.94, 0.02).getPoints(16).reverse()));
+  const rimGeo = new THREE.ExtrudeGeometry(rim, { depth: 0.004, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2 });
+  root.add(mesh(rimGeo, new THREE.MeshPhysicalMaterial({ color: 0x5b6b80, metalness: 0.6, roughness: 0.35 }), { pos: [0, 0, 0.024] }));
   const cv = document.createElement('canvas'); cv.width = 800; cv.height = 500;
   const ctx = cv.getContext('2d');
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  root.add(mesh(new THREE.PlaneGeometry(1.52, 0.95), new THREE.MeshStandardMaterial({ color: 0x000000, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 1.4, roughness: 0.2 }), { pos: [0, 0, 0.026], shadow: false }));
+  root.add(mesh(new THREE.PlaneGeometry(1.52, 0.93), new THREE.MeshPhysicalMaterial({ color: 0x000000, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 1.2, roughness: 0.22, specularIntensity: 0.35 }), { pos: [0, 0, 0.0262], shadow: false }));
   const lines = o.lines ?? ['$ make render', 'ok'], ct = o.char_time ?? 0.05, at = o.type_at ?? 0.8;
   let last = '';
   return {
