@@ -763,88 +763,192 @@ export function phone(o) {
 
 // ---------------------------------------------------------------- satélite
 
-// painel solar: células azuis com fio prateado (lê como "satélite" de longe)
+// painel solar: células azul-escuras com o fio prateado (busbar) e a fresta clara entre elas
 let solarTex = null;
 function solarTexture() {
   if (solarTex) return solarTex;
-  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
+  const W = 1024, H = 1024, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const c = cv.getContext('2d');
-  c.fillStyle = '#c3ccd8'; c.fillRect(0, 0, 512, 256);
-  const cols = 8, rows = 4, pad = 10, gap = 5, cw = (512 - 2 * pad - (cols - 1) * gap) / cols, ch = (256 - 2 * pad - (rows - 1) * gap) / rows;
+  c.fillStyle = '#9aa6b5'; c.fillRect(0, 0, W, H);
+  const cols = 6, rows = 8, pad = 14, gap = 7, cw = (W - 2 * pad - (cols - 1) * gap) / cols, ch = (H - 2 * pad - (rows - 1) * gap) / rows;
   for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
     const x = pad + i * (cw + gap), y = pad + j * (ch + gap);
     const g = c.createLinearGradient(x, y, x + cw, y + ch);
-    const k = hash(i * 7 + j * 13) * 0.25;
-    g.addColorStop(0, `rgb(${24 + k * 40},${52 + k * 50},${118 + k * 60})`); g.addColorStop(1, `rgb(${14 + k * 20},${30 + k * 30},${78 + k * 40})`);
+    const k = hash(i * 7 + j * 13) * 0.22;
+    g.addColorStop(0, `rgb(${22 + k * 40},${42 + k * 50},${104 + k * 60})`); g.addColorStop(1, `rgb(${12 + k * 20},${24 + k * 30},${66 + k * 40})`);
     c.fillStyle = g; c.fillRect(x, y, cw, ch);
-    c.strokeStyle = 'rgba(190,205,225,0.35)'; c.lineWidth = 1.5;
-    for (let s = 1; s < 4; s++) { c.beginPath(); c.moveTo(x + (cw * s) / 4, y); c.lineTo(x + (cw * s) / 4, y + ch); c.stroke(); }
+    // cantos cortados da célula, como nas de verdade
+    c.fillStyle = '#9aa6b5'; const cc = cw * 0.08;
+    for (const [px, py, sx, sy] of [[x, y, 1, 1], [x + cw, y, -1, 1], [x, y + ch, 1, -1], [x + cw, y + ch, -1, -1]]) { c.beginPath(); c.moveTo(px, py); c.lineTo(px + sx * cc, py); c.lineTo(px, py + sy * cc); c.fill(); }
+    c.strokeStyle = 'rgba(200,212,228,0.55)'; c.lineWidth = 2;
+    for (let s = 1; s < 5; s++) { c.beginPath(); c.moveTo(x + (cw * s) / 5, y + 4); c.lineTo(x + (cw * s) / 5, y + ch - 4); c.stroke(); }
+    c.lineWidth = 4; c.beginPath(); c.moveTo(x + 3, y + ch * 0.5); c.lineTo(x + cw - 3, y + ch * 0.5); c.stroke();
   }
   solarTex = new THREE.CanvasTexture(cv); solarTex.colorSpace = THREE.SRGBColorSpace; solarTex.anisotropy = 8;
   return solarTex;
 }
 
+// manta térmica (MLI): folha dourada amassada em facetas, com as emendas de fita. Altura em canvas vira o
+// relevo e a mesma altura vira a rugosidade (a dobra pega luz, o plano reflete mais)
+let foilMaps = null;
+function foilTextures() {
+  if (foilMaps) return foilMaps;
+  const draw = (g, s) => {
+    // facetas: muitos triângulos de alturas diferentes; a borda de cada um vira um vinco no mapa normal
+    for (let i = 0; i < 900; i++) {
+      const x = hash(i * 3.1) * s, y = hash(i * 5.7 + 1) * s, r = s * (0.025 + hash(i * 1.3 + 2) * 0.07);
+      const v = Math.round(60 + hash(i * 9.1 + 3) * 140);
+      g.fillStyle = `rgba(${v},${v},${v},0.5)`;
+      g.beginPath();
+      for (let k = 0; k < 3; k++) { const a = hash(i * 11 + k) * Math.PI * 2; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+      g.fill();
+    }
+    // poucas dobras longas, quebradas em zigue-zague (dobra de folha, não risco)
+    for (let i = 0; i < 26; i++) {
+      let x = hash(i * 4.3 + 7) * s, y = hash(i * 6.1 + 9) * s, a = hash(i * 2.9) * Math.PI;
+      g.strokeStyle = 'rgba(225,225,225,0.45)'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 5; k++) { a += (hash(i * 13 + k) - 0.5) * 1.2; x += Math.cos(a) * s * 0.035; y += Math.sin(a) * s * 0.035; g.lineTo(x, y); }
+      g.stroke();
+    }
+    // emendas de fita: faixas retas um pouco mais altas
+    g.fillStyle = 'rgba(200,200,200,0.8)';
+    g.fillRect(0, s * 0.33, s, s * 0.018); g.fillRect(s * 0.62, 0, s * 0.018, s);
+  };
+  const normal = normalFromHeight(1024, draw, 5);
+  const rough = roughnessCanvas(1024, 0.3, (g, s) => { g.globalAlpha = 0.5; draw(g, s); });
+  for (const t of [normal, rough]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3.2, 3.2); }
+  foilMaps = { normal, rough };
+  return foilMaps;
+}
+
+// radiador: placa branca com a grade de espelhinhos (OSR) que joga o calor fora
+let osrTex = null;
+function osrTexture() {
+  osrTex ??= canvasTexture(512, (c, s) => {
+    c.fillStyle = '#c9d0d8'; c.fillRect(0, 0, s, s);
+    const n = 8, p = s / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const v = 200 + Math.round(hash(i * 17 + j * 5) * 40);
+      c.fillStyle = `rgb(${v},${v + 4},${v + 10})`; c.fillRect(i * p + 3, j * p + 3, p - 6, p - 6);
+    }
+  });
+  return osrTex;
+}
+
+// hélice da antena de navegação: fio enrolado em torno do eixo y, da base (y = 0) pra baixo
+class HelixCurve extends THREE.Curve {
+  constructor(r, h, turns) { super(); this.r = r; this.h = h; this.turns = turns; }
+  getPoint(t, out = new THREE.Vector3()) {
+    const a = t * this.turns * Math.PI * 2;
+    return out.set(Math.cos(a) * this.r, -t * this.h, Math.sin(a) * this.r);
+  }
+}
+
 /**
  * Satélite de navegação genérico (inspirado nos de GPS, sem marca nem bandeira).
- * Onde aparece: ep03_gps, plano hero e low (no céu, acima do celular) e prop.
- * Identidade: caixa coberta de manta dourada amassada, duas asas de painel solar azul com fio prateado,
- *   antenas apontando pra Terra (pra baixo). Sem as asas vira uma caixa; sem o dourado, um poste.
- * Medidas: o de GPS tem corpo de ~2 m e asas abertas de mais de 10 m; aqui o corpo foi engordado pra ler
- *   no celular (o canal estiliza peça em exibição, como a tecla gigante do ep01). Maior lado (asas) = 1.
+ * Onde aparece: ep03_gps, plano hero e low (no céu, acima do celular), prop e close (é o objeto central do ep03).
+ * Identidade: caixa coberta de manta dourada amassada, duas asas de painel solar azul com moldura e fio prateado,
+ *   e a antena de navegação embaixo: um painel com doze hélices apontando pra Terra. Sem as asas vira uma caixa;
+ *   sem o dourado, um poste; sem as hélices, um satélite qualquer (de TV).
+ * Medidas: o de GPS tem corpo de ~2,5 m e asas abertas de mais de 10 m, com a antena de 12 hélices na face que olha
+ *   pra Terra (4 no anel de dentro, 8 no de fora). Aqui o corpo foi engordado pra ler no celular (o canal estiliza
+ *   peça em exibição, como a tecla gigante do ep01). Maior lado (asas) = 1.
  * Centro na origem, antenas pra -y (a Terra), painéis de frente pra +z.
  * Campos: broadcast_at (começa a "gritar": anéis de sinal descendo; ausente = não emite), period (s entre anéis),
  *   color (cor do sinal, padrão ciano).
- * Âncoras: corpo [0, 0, 0.11]; antenas [0, -0.17, 0]; ponta da asa direita [0.5, 0, 0].
+ * Âncoras: corpo [0, 0, 0.11]; antenas [0, -0.17, 0]; ponta da asa direita [0.5, 0, 0]; radiador (topo) [0, 0.14, 0].
  */
 export function satellite(o) {
   const root = new THREE.Group();
   const wear = surfaceMaps('rubber', o.seed ?? 41);
   const rep = (t, r) => { const x = t.clone(); x.repeat.set(...r); x.needsUpdate = true; return x; };
-  // corpo: manta térmica dourada (o relevo do mapa de desgaste vira o amassado da manta)
-  // metal puro some no ambiente fraco do motor (fica marrom no vazio): meio metal, pra luz difusa dar o dourado
+  const fm = foilTextures();
+  // corpo: manta dourada amassada. Meio metal: metal puro some no ambiente fraco do motor (fica marrom no vazio)
   const foil = new THREE.MeshStandardMaterial({
-    color: 0xf0ae3c, metalness: 0.55, roughness: 0.36, roughnessMap: rep(wear.rm, [2, 2]),
-    normalMap: rep(wear.normalMap, [3, 3]), normalScale: new THREE.Vector2(1.6, 1.6),
+    color: 0xeaa53a, metalness: 0.6, roughness: 1, roughnessMap: fm.rough, normalMap: fm.normal, normalScale: new THREE.Vector2(1.1, 1.1),
   });
   const bus = new THREE.Group();
-  bus.add(mesh(slab(0.24, 0.26, 0.2, 0.025, 0.01, 6), foil));
-  // radiadores brancos nas laterais e a tampa de cima
-  const white = new THREE.MeshStandardMaterial({ color: 0xdfe3e8, roughness: 0.55, metalness: 0.1, roughnessMap: rep(wear.rm, [1, 1]) });
-  for (const s of [-1, 1]) bus.add(mesh(slab(0.14, 0.2, 0.012, 0.01, 0.003), white, { pos: [s * 0.121, 0, 0], rot: [0, Math.PI / 2, 0] }));
-  bus.add(mesh(slab(0.2, 0.17, 0.012, 0.012, 0.003), white, { pos: [0, 0.131, 0], rot: [Math.PI / 2, 0, 0] }));
+  bus.add(mesh(slab(0.24, 0.26, 0.2, 0.02, 0.008, 6), foil));
+  // faixa de manta prateada na cintura (quebra o bloco dourado e dá escala)
+  const silverFoil = new THREE.MeshStandardMaterial({ color: 0xc3cad3, metalness: 0.7, roughness: 1, roughnessMap: fm.rough, normalMap: fm.normal, normalScale: new THREE.Vector2(0.8, 0.8) });
+  bus.add(mesh(slab(0.244, 0.05, 0.204, 0.02, 0.006, 6), silverFoil, { pos: [0, -0.085, 0] }));
+  // radiador branco no topo, com a grade de espelhinhos
+  const white = new THREE.MeshStandardMaterial({ map: osrTexture(), roughness: 0.4, metalness: 0.25, roughnessMap: rep(wear.rm, [1, 1]) });
+  bus.add(mesh(slab(0.21, 0.17, 0.012, 0.012, 0.004), white, { pos: [0, 0.134, 0], rot: [-Math.PI / 2, 0, 0] }));
+  const dark = new THREE.MeshStandardMaterial({ color: 0x23272e, metalness: 0.7, roughness: 0.45 });
+  // sensor (caixinha preta com lente) na frente: escala e o "olho" do satélite
+  bus.add(mesh(new RoundedBoxGeometry(0.045, 0.03, 0.02, 2, 0.006), dark, { pos: [0.06, 0.07, 0.106] }));
+  bus.add(mesh(new THREE.CircleGeometry(0.009, 20), new THREE.MeshPhysicalMaterial({ color: 0x0a0d14, roughness: 0.05, clearcoat: 1, emissive: 0x1a2440, emissiveIntensity: 0.3 }), { pos: [0.06, 0.07, 0.1165], shadow: false }));
   root.add(bus);
-  // antenas pra Terra: prato com hélices
-  const plate = new THREE.MeshStandardMaterial({ color: 0xb9c2cc, metalness: 0.8, roughness: 0.3 });
-  root.add(mesh(new THREE.CylinderGeometry(0.095, 0.1, 0.018, 40), plate, { pos: [0, -0.138, 0] }));
-  const helix = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.011, 0.013, 0.07, 14), new THREE.MeshStandardMaterial({ color: 0xe8ecf0, roughness: 0.4, metalness: 0.2 }), 10);
+
+  // antena de navegação: painel que olha pra Terra, com 4 hélices no anel de dentro e 8 no de fora
+  const plate = new THREE.MeshStandardMaterial({ color: 0xd2d8df, metalness: 0.35, roughness: 0.45, roughnessMap: rep(wear.rm, [1, 1]) });
+  root.add(mesh(slab(0.2, 0.2, 0.014, 0.018, 0.004), plate, { pos: [0, -0.137, 0], rot: [Math.PI / 2, 0, 0] }));
+  const wire = new THREE.MeshStandardMaterial({ color: 0xe9edf1, metalness: 0.6, roughness: 0.3 });
+  const helixGeo = new THREE.TubeGeometry(new HelixCurve(0.0095, 0.062, 4.5), 120, 0.0022, 6);
+  const cupGeo = new THREE.CylinderGeometry(0.016, 0.014, 0.008, 24, 1, true);
+  const capGeo = new THREE.CircleGeometry(0.014, 24);
+  const spots = [];
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + Math.PI / 4; spots.push([Math.cos(a) * 0.036, Math.sin(a) * 0.036]); }
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + Math.PI / 8; spots.push([Math.cos(a) * 0.077, Math.sin(a) * 0.077]); }
+  const helix = new THREE.InstancedMesh(helixGeo, wire, spots.length);
+  const cups = new THREE.InstancedMesh(cupGeo, dark, spots.length);
+  const caps = new THREE.InstancedMesh(capGeo, dark, spots.length);
   const d = new THREE.Object3D();
-  for (let i = 0; i < 10; i++) {
-    const inner = i < 4, a = (i / (inner ? 4 : 6)) * Math.PI * 2 + (inner ? 0.4 : 0), r = inner ? 0.035 : 0.075;
-    d.position.set(Math.cos(a) * r, -0.18, Math.sin(a) * r); d.updateMatrix(); helix.setMatrixAt(i, d.matrix);
-  }
-  helix.instanceMatrix.needsUpdate = true; helix.castShadow = helix.receiveShadow = true; helix.userData.noProbe = true;
-  root.add(helix);
-  // asas: haste, dobradiça e dois painéis de cada lado
-  const boom = new THREE.MeshStandardMaterial({ color: 0x9aa5b2, metalness: 0.9, roughness: 0.3 });
-  const cells = new THREE.MeshStandardMaterial({ map: solarTexture(), metalness: 0.35, roughness: 0.28, roughnessMap: rep(wear.rm, [1, 1]) });
-  const backMat = new THREE.MeshStandardMaterial({ color: 0xd5dbe2, roughness: 0.6 });
+  spots.forEach(([x, z], i) => {
+    d.position.set(x, -0.144, z); d.rotation.set(0, i * 1.3, 0); d.updateMatrix(); helix.setMatrixAt(i, d.matrix);
+    d.position.set(x, -0.148, z); d.rotation.set(0, 0, 0); d.updateMatrix(); cups.setMatrixAt(i, d.matrix);
+    d.position.set(x, -0.1445, z); d.rotation.set(Math.PI / 2, 0, 0); d.updateMatrix(); caps.setMatrixAt(i, d.matrix);
+  });
+  for (const im of [helix, cups, caps]) { im.instanceMatrix.needsUpdate = true; im.castShadow = im.receiveShadow = true; im.userData.noProbe = true; root.add(im); }
+
+  // asas: motor de giro na lateral, garfo, e dois painéis com moldura de cada lado
+  const boom = new THREE.MeshStandardMaterial({ color: 0x9aa5b2, metalness: 0.85, roughness: 0.35 });
+  const cells = new THREE.MeshStandardMaterial({ map: solarTexture(), metalness: 0.35, roughness: 0.26, roughnessMap: rep(wear.rm, [1, 1]) });
+  const backMat = new THREE.MeshStandardMaterial({ color: 0xcdd3da, roughness: 0.65, metalness: 0.1 });
+  const frameShape = (() => {
+    const s = new THREE.Shape(), w = 0.15, h = 0.19, t = 0.007;
+    s.moveTo(-w / 2, -h / 2); s.lineTo(w / 2, -h / 2); s.lineTo(w / 2, h / 2); s.lineTo(-w / 2, h / 2); s.lineTo(-w / 2, -h / 2);
+    const hole = new THREE.Path(); hole.moveTo(-w / 2 + t, -h / 2 + t); hole.lineTo(-w / 2 + t, h / 2 - t); hole.lineTo(w / 2 - t, h / 2 - t); hole.lineTo(w / 2 - t, -h / 2 + t); hole.lineTo(-w / 2 + t, -h / 2 + t);
+    s.holes.push(hole);
+    return s;
+  })();
+  const frameGeo = new THREE.ExtrudeGeometry(frameShape, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0015, bevelSegments: 2 });
+  frameGeo.translate(0, 0, -0.003);
+  const strut = (a, b, r = 0.0045) => {
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), m = mesh(new THREE.CylinderGeometry(r, r, A.distanceTo(B), 10), boom);
+    m.position.copy(A).lerp(B, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
+    return m;
+  };
   for (const s of [-1, 1]) {
-    root.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.06, 12), boom, { pos: [s * 0.15, 0, 0], rot: [0, 0, Math.PI / 2] }));
+    // motor de giro (cilindro saindo da lateral) e a haste
+    root.add(mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.02, 24), dark, { pos: [s * 0.13, 0, 0], rot: [0, 0, Math.PI / 2] }));
+    root.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.05, 12), boom, { pos: [s * 0.16, 0, 0], rot: [0, 0, Math.PI / 2] }));
+    // garfo: a haste abre em V até os cantos de dentro do primeiro painel
+    const g = new THREE.Group(); g.rotation.x = -0.12;
+    g.add(strut([s * 0.18, 0, 0], [s * 0.196, 0.09, 0]), strut([s * 0.18, 0, 0], [s * 0.196, -0.09, 0]));
     for (const k of [0, 1]) {
-      const cx = s * (0.205 + k * 0.155);
-      const panel = new THREE.Group();
-      panel.add(mesh(new THREE.BoxGeometry(0.15, 0.17, 0.008), backMat));
-      panel.add(mesh(new THREE.PlaneGeometry(0.146, 0.166), cells, { pos: [0, 0, 0.0045], shadow: false }));
-      panel.position.set(cx, 0, 0); panel.rotation.x = -0.12;
-      root.add(panel);
+      const cx = s * (0.27 + k * 0.155);
+      const panel = new THREE.Group(); panel.position.set(cx, 0, 0);
+      panel.add(mesh(new THREE.BoxGeometry(0.148, 0.188, 0.005), backMat, { pos: [0, 0, -0.0015] }));
+      panel.add(mesh(new THREE.PlaneGeometry(0.138, 0.178), cells, { pos: [0, 0, 0.0012], shadow: false }));
+      panel.add(mesh(frameGeo, boom));
+      // nervuras atrás (de costas o painel não vira uma placa lisa)
+      for (const yy of [-0.06, 0, 0.06]) panel.add(mesh(new THREE.BoxGeometry(0.14, 0.006, 0.006), boom, { pos: [0, yy, -0.007] }));
+      g.add(panel);
+      // dobradiça entre os painéis
+      if (k === 0) for (const yy of [-0.06, 0.06]) g.add(mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.014, 10), boom, { pos: [s * 0.3475, yy, 0] }));
     }
+    root.add(g);
   }
   // sinal: anéis descendo e abrindo, como quem grita pra todo mundo embaixo
   const N = 4, rings = [];
   if (o.broadcast_at !== undefined) {
     for (let i = 0; i < N; i++) {
       const m = new THREE.MeshBasicMaterial({ color: o.color ?? PALETTE.cyan, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-      const r = mesh(new THREE.TorusGeometry(1, 0.03, 8, 64), m, { rot: [Math.PI / 2, 0, 0], shadow: false });
+      const r = mesh(new THREE.TorusGeometry(1, 0.03, 8, 64), m, { rot: [Math.PI / 2, 0, 0], scale: 1e-3, shadow: false });
+      r.visible = false; // anel ainda não nascido: pequeno e escondido (não alarga a caixa do objeto no enquadramento)
       root.add(r); rings.push({ r, m });
     }
   }

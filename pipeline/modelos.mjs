@@ -39,7 +39,7 @@ export const DEMOS = {
   terminal: { o: { lines: ['$ make episodio', 'pronto'], type_at: 0.2 }, at: 2.4 },
   router: { o: { on_at: 0.2, traffic: 0.5 }, at: 1.3 },
   phone: { o: { ui: { kind: 'map', card: '200 m' } }, at: 1.2 },
-  satellite: { o: { broadcast_at: 0.3 }, at: 1.4 },
+  satellite: { o: { broadcast_at: 1.05 }, at: 1.3 }, // o primeiro anel ainda perto da antena: o enquadramento fica no satélite
   beam: { o: { from: [-0.6, 0.3, 0], to: [0.6, -0.3, 0], start_at: 0, pulses: 3 }, at: 1.2 },
   microwave: { o: { on_at: 0.2, timer: 30, food: 'mug' }, at: 1.4 },
   wave: { o: { length: 1.4, wavelength: 0.35, amplitude: 0.12, start_at: 0 }, at: 1.4 },
