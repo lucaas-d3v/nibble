@@ -45,7 +45,7 @@ let enc = null;
 try { enc = stills ? null : videoEncoder({ codec: args.codec, preview, crf: args.crf, qp: args.qp }); }
 catch (e) { console.error(`ERRO   ${e.message}`); process.exit(1); }
 if (enc) {
-  console.log(`Encoder: ${enc.label}`);
+  console.log(`Encoder: ${enc.label}  (ffmpeg ${FFMPEG})`);
   if (enc.skipped.length) console.warn(`  reserva: ${enc.skipped.join('; ')}.\n  A qualidade final é a do libx264; veja a seção Rodar do README.`);
 }
 

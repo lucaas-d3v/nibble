@@ -3,6 +3,7 @@ import { existsSync, readdirSync, realpathSync, accessSync, constants } from 'no
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { chromium } from 'playwright-core';
+import { FFMPEG, FFMPEG_SKIPPED, videoEncoder } from './ffmpeg.mjs';
 
 export function chromePath() {
   const candidates = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
@@ -147,6 +148,13 @@ export async function gpuCheck() {
   }
   console.log(`\nO primeiro ✓ entre ${GPU_ORDER.join(', ')} é o que o render usa (CZ_ANGLE=<nome> força um).`);
   console.log('Com CZ_GPU=0 o render vai no swiftshader; se ele der ✗, vai nessa mesma GPU.');
+  // o outro uso da placa: o encoder do vídeo
+  for (const s of FFMPEG_SKIPPED) console.log(`✗ ffmpeg pulado (não abre): ${s}`);
+  try {
+    const e = videoEncoder({});
+    console.log(`${/vaapi/.test(e.encoder) ? '✓' : '✗'} encoder do vídeo: ${e.label}  (ffmpeg ${FFMPEG})`);
+    if (e.skipped.length) e.skipped.forEach((x) => console.log(`    pulado: ${x}`));
+  } catch (err) { console.log(`✗ encoder do vídeo: ${err.message.split('\n')[0]}`); }
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await gpuCheck();

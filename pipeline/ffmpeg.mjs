@@ -4,10 +4,40 @@
 //
 // FFMPEG=/caminho/do/ffmpeg usa outro binário (FFPROBE idem; sem ele, pega o ffprobe ao lado).
 import { spawnSync } from 'node:child_process';
-import { accessSync, constants, existsSync } from 'node:fs';
+import { accessSync, constants, existsSync, realpathSync } from 'node:fs';
 import { delimiter, dirname, isAbsolute, join } from 'node:path';
 
-export const FFMPEG = process.env.FFMPEG || 'ffmpeg';
+// Prioridade da GPU: sem CZ_GPU=0, o vídeo sai pelo encoder da placa (VAAPI) e o render pelo WebGL na placa
+// (browser.mjs); o que não tem caminho de GPU (PNG dos quadros, conversão de cor BT.709, áudio) fica na CPU.
+// CZ_GPU=0 inverte: SwiftShader no render e libx264/libx265 antes do VAAPI.
+export const GPU_FIRST = process.env.CZ_GPU !== '0';
+
+// Qual ffmpeg usar. Com FFMPEG=..., aquele. Sem, procura todos os `ffmpeg` do PATH (e /usr/local/bin, /usr/bin),
+// pula os que não abrem (biblioteca faltando, ex.: "libjxl.so.0.12: cannot open shared object file") e, com a GPU
+// em primeiro, prefere o primeiro que tenha encoder VAAPI. O resto da ordem é a do PATH.
+function pickFfmpeg() {
+  if (process.env.FFMPEG) return { bin: process.env.FFMPEG, skipped: [] };
+  const seen = new Set(), found = [];
+  for (const d of [...(process.env.PATH ?? '').split(delimiter), '/usr/local/bin', '/usr/bin']) {
+    if (!d) continue;
+    const p = join(d, 'ffmpeg');
+    try { accessSync(p, constants.X_OK); } catch { continue; }
+    let real = p; try { real = realpathSync(p); } catch { /* fica o caminho */ }
+    if (!seen.has(real)) { seen.add(real); found.push(p); }
+  }
+  const skipped = [], working = [];
+  for (const p of found) {
+    const r = spawnSync(p, ['-hide_banner', '-encoders'], { encoding: 'utf8', timeout: 15_000, maxBuffer: 8 << 20 });
+    if (r.status === 0) working.push({ p, gpu: /\s(h264|hevc)_vaapi\s/.test(r.stdout) });
+    else skipped.push(`${p}: ${(r.stderr || r.error?.message || `saiu com ${r.status}`).split('\n').find(Boolean)}`);
+  }
+  const pick = (GPU_FIRST && working.find((w) => w.gpu)) || working[0];
+  return { bin: pick?.p ?? 'ffmpeg', skipped };
+}
+const picked = pickFfmpeg();
+export const FFMPEG = picked.bin;
+/** ffmpegs do PATH que não abriram (o diagnóstico mostra; ninguém precisa mexer no PATH). */
+export const FFMPEG_SKIPPED = picked.skipped;
 export const FFPROBE = process.env.FFPROBE
   || (isAbsolute(FFMPEG) && existsSync(join(dirname(FFMPEG), 'ffprobe')) ? join(dirname(FFMPEG), 'ffprobe') : 'ffprobe');
 
@@ -99,7 +129,8 @@ export function requireDemuxer(name, what, flag) {
 export const TO_BT709 = 'scale=in_range=full:out_range=tv:out_color_matrix=bt709:flags=lanczos+accurate_rnd+full_chroma_int,' +
   'setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709';
 export const BT709_TAGS = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
-export const VAAPI_DEVICE = '/dev/dri/renderD128';
+// O nó de render da placa. Com mais de uma (ex.: vídeo integrado + placa), CZ_VAAPI_DEVICE escolhe.
+export const VAAPI_DEVICE = process.env.CZ_VAAPI_DEVICE || '/dev/dri/renderD128';
 
 const CODECS = {
   // CRF baixo + tune animation: gradientes limpos, sem blocagem nas áreas escuras
@@ -113,14 +144,16 @@ const CODECS = {
     return { label: `libx265, CRF ${crf}, preset ${preset}, 10 bits, BT.709`,
       args: ['-c:v', 'libx265', '-preset', preset, '-crf', String(crf), '-pix_fmt', 'yuv420p10le', '-tag:v', 'hvc1', '-x265-params', 'log-level=error'] };
   } },
-  // Reserva pela GPU: bem mais rápido de codificar, mas com menos qualidade por bit que o x264.
+  // Na GPU (padrão): bem mais rápido de codificar; por bit, um pouco menos de qualidade que o x264, compensado
+  // com o QP baixo (16 no final).
   h264_vaapi: { encoder: 'h264_vaapi', vaapi: { fmt: 'nv12', args: ['-profile:v', 'high'] } },
   hevc_vaapi: { encoder: 'hevc_vaapi', vaapi: { fmt: 'p010', args: ['-profile:v', 'main10', '-tag:v', 'hvc1'] } },
   prores: { encoder: 'prores_ks', ext: 'mov', make: () => ({ label: 'prores_ks, ProRes 4444, 10 bits',
     args: ['-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuv444p10le', '-vendor', 'apl0'] }) },
 };
 const ALIASES = { libx264: 'x264', h264: 'x264', libx265: 'x265', h265: 'x265', hevc: 'x265', vaapi: 'h264_vaapi', prores_ks: 'prores' };
-const AUTO = ['x264', 'x265', 'h264_vaapi', 'hevc_vaapi'];
+// GPU primeiro (o que o canal usa); a CPU fica de reserva, ou na frente com CZ_GPU=0
+const AUTO = GPU_FIRST ? ['h264_vaapi', 'hevc_vaapi', 'x264', 'x265'] : ['x264', 'x265', 'h264_vaapi', 'hevc_vaapi'];
 
 // Modos de qualidade do VAAPI, do melhor pro pior. Cada driver aceita um pedaço: o radeonsi (AMD)
 // só tem CQP, CBR e VBR; o da Intel tem ICQ e QVBR. Testa um a um e fica com o primeiro que passa.
@@ -172,8 +205,8 @@ function build(key, o) {
 }
 
 /**
- * Escolhe o encoder de vídeo. Sem `codec`, testa libx264, libx265, h264_vaapi e hevc_vaapi, nessa ordem,
- * e fica com o primeiro que funciona de verdade neste ffmpeg. Com `codec`, usa só aquele ou para com um
+ * Escolhe o encoder de vídeo. Sem `codec`, testa h264_vaapi e hevc_vaapi (a placa de vídeo) e depois libx264 e
+ * libx265 (CPU), e fica com o primeiro que funciona de verdade neste ffmpeg; com CZ_GPU=0, a CPU vem primeiro. Com `codec`, usa só aquele ou para com um
  * erro que diz o que falta. Devolve { encoder, label, pre (antes do -i), vf, args, ext, skipped }.
  */
 export function videoEncoder({ codec, preview = false, crf, qp } = {}) {

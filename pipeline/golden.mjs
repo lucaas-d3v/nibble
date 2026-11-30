@@ -30,7 +30,7 @@ for (const [ep, sc, at] of SHOTS) {
   const png = out.trim().split('\n').filter((l) => l.endsWith('.png')).pop();
   const ref = join(dir, `${ep}_s${sc}_${at}.png`);
   if (args.update || !existsSync(ref)) { copyFileSync(png, ref); console.log(`referência  ${ref}`); continue; }
-  const r = spawnSync(FFMPEG, ['-i', png, '-i', ref, '-lavfi', 'psnr', '-f', 'null', '-'], { encoding: 'utf8' });
+  const r = spawnSync(FFMPEG, ['-nostdin', '-i', png, '-i', ref, '-lavfi', 'psnr', '-f', 'null', '-'], { encoding: 'utf8' });
   const log = r.stderr;
   const m = /average:([\d.inf]+)/.exec(log) ?? [];
   const psnr = m[1] === 'inf' ? Infinity : Number(m[1]);

@@ -25,7 +25,7 @@ make retention EP=ep01_tecla     # nota do roteiro e o que corrigir
 make render EP=ep01_tecla
 ```
 
-**GPU.** Tudo renderiza na GPU por padrão: o motor testa os caminhos até a GPU (EGL, GL, Vulkan) e usa o primeiro que
+**GPU.** Tudo usa a placa de vídeo por padrão. O render: o motor testa os caminhos até a GPU (EGL, GL, Vulkan) e usa o primeiro que
 funcionar; a linha `GPU: ...` no começo do render diz qual, e `CZ_ANGLE=vulkan` (ou `gl-egl`, `gl`) força
 um. O GL vem antes porque numa RX 5500 XT o Vulkan deu a mesma imagem uns 16% mais devagar. Se o
 caminho até a GPU não existir (CI, máquina sem placa), avisa e cai no SwiftShader (CPU), que funciona mas
@@ -37,15 +37,20 @@ e sem ele caem o Vulkan e o SwiftShader (que roda sobre Vulkan). O `make gpu-che
 conserto: `sudo ln -s /usr/lib/libvulkan.so.1 /usr/lib/chromium/libvulkan.so.1`, ou, sem root,
 `CHROME_PATH` apontando pro Chrome que o Playwright baixa em `~/.cache/ms-playwright`.
 
-**ffmpeg.** O render pergunta ao ffmpeg o que ele tem e usa o primeiro destes que funcionar de verdade:
-`libx264` (CRF 14, tune animation, BT.709: é a qualidade final), `libx265`, e por último `h264_vaapi` ou
-`hevc_vaapi` na GPU (`/dev/dri/renderD128`), que é só reserva. A linha `Encoder: ...` diz qual foi e, no
-VAAPI, qual modo de qualidade o driver aceitou (o radeonsi da AMD só tem CQP, CBR e VBR). `--codec
-x264|x265|h264_vaapi|hevc_vaapi|prores` força um; se o ffmpeg não tiver, o erro diz qual flag de
-compilação falta, e o `make video` faz o mesmo com os filtros de áudio. `FFMPEG=/caminho/do/ffmpeg` usa
-outro binário. Quem compila o ffmpeg à mão precisa de `--enable-gpl --enable-libx264` (e
-`--enable-libx265`), mais os pacotes `x264-devel` e `x265-devel`; confira com
-`ffmpeg -hide_banner -encoders | grep -E 'libx26|vaapi'`.
+**ffmpeg.** O vídeo também sai pela placa: o render pergunta ao ffmpeg o que ele tem e usa o primeiro destes que
+funcionar de verdade: `h264_vaapi` ou `hevc_vaapi` na GPU (`/dev/dri/renderD128`; `CZ_VAAPI_DEVICE` troca, se
+houver mais de uma placa), e só depois `libx264` (CRF 14, tune animation) e `libx265` na CPU. No VAAPI a
+qualidade é por QP fixo (16 no final, 24 na prévia), porque o radeonsi da AMD só tem CQP, CBR e VBR. A linha
+`Encoder: ...` diz qual foi, com qual ffmpeg. Com `CZ_GPU=0` a ordem inverte (CPU primeiro). `--codec
+x264|x265|h264_vaapi|hevc_vaapi|prores` força um; se o ffmpeg não tiver, o erro diz qual flag de compilação
+falta, e o `make video` faz o mesmo com os filtros de áudio. O que não tem caminho de GPU fica na CPU: a
+conversão de cor pra BT.709 antes de subir o quadro pra placa e toda a parte de áudio (o `make video` copia o
+vídeo sem recodificar). Na etapa da voz, o trabalho é na nuvem da ElevenLabs.
+
+Sem `FFMPEG=/caminho/do/ffmpeg`, o pipeline procura todos os `ffmpeg` do PATH, pula os que não abrem (biblioteca
+faltando) e prefere o primeiro que tenha VAAPI; o `make gpu-check` mostra qual ficou e quais foram pulados. Quem
+compila o ffmpeg à mão precisa de `--enable-vaapi` (pacote `libva-devel`) pra placa e, pra reserva na CPU,
+`--enable-gpl --enable-libx264 --enable-libx265`; confira com `ffmpeg -hide_banner -encoders | grep -E 'libx26|vaapi'`.
 
 **Regressão visual.** `node pipeline/golden.mjs` só compara no SwiftShader, onde as referências de
 `tests/golden` foram feitas. Num Chrome sem ele, pula e manda rodar no CI.

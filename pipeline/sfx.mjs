@@ -49,7 +49,7 @@ export function ensureSfx(dir) {
   }
   for (const [name, { src, af }] of todo) {
     const out = join(dir, `${name}.wav`);
-    execFileSync(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', src, '-af', `${af},aresample=${SR}`, '-ac', '1', '-ar', String(SR), out]);
+    execFileSync(FFMPEG, ['-y', '-nostdin', '-loglevel', 'error', '-f', 'lavfi', '-i', src, '-af', `${af},aresample=${SR}`, '-ac', '1', '-ar', String(SR), out]);
   }
   return Object.fromEntries(Object.keys(SOUNDS).map((n) => [n, join(dir, `${n}.wav`)]));
 }

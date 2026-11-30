@@ -27,7 +27,7 @@ help:
 	@echo "make voice EP=...        gera a narração de cada cena (ElevenLabs, com cache)"
 	@echo "make video EP=...        mixa voz, efeitos, fundo e trilha, gera o mp4 final e o .srt"
 	@echo "make wasm                recompila os módulos Zig (partículas e gerador de placas)"
-	@echo "Renderiza na GPU por padrão; CZ_GPU=0 força o modo software (lento)."
+	@echo "Usa a placa de vídeo por padrão (render no WebGL e vídeo no VAAPI); CZ_GPU=0 põe a CPU na frente (lento)."
 
 install:
 	npm install

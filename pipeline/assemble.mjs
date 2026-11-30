@@ -61,7 +61,14 @@ function voiceChain() {
 }
 
 const inputs = [], filters = [], voice = [], fx = [];
-const input = (f, loop = false) => { inputs.push(...(loop ? ['-stream_loop', '-1'] : []), '-i', f); return inputs.filter((x) => x === '-i').length; };
+// Toda entrada do amix com a duração inteira do vídeo (silêncio antes e depois). No ffmpeg 9.0.2, o amix com
+// entradas que só começam depois (adelay) às vezes termina quando a primeira acaba: o áudio saía com 1,6 s em
+// 3 de 5 rodadas (e, com apad infinito no fim, às vezes nem terminava). Com todas do mesmo tamanho, 10 em 10.
+const T = total.toFixed(3);
+const full = (labels, tag) => labels.map((l, i) => { const o = `[${tag}${i}]`; filters.push(`${l}apad=whole_dur=${T},atrim=0:${T}${o}`); return o; });
+// loopFor (s): repete o arquivo, mas a entrada para nessa duração (sem ficar relendo o arquivo depois que o atrim
+// do grafo já cortou).
+const input = (f, loopFor = 0) => { inputs.push(...(loopFor ? ['-stream_loop', '-1', '-t', (loopFor + 0.5).toFixed(3)] : []), '-i', f); return inputs.filter((x) => x === '-i').length; };
 
 // narração
 timeline.scenes.forEach((s) => {
@@ -82,7 +89,7 @@ if (!args['no-sfx']) {
     fx.push(`[f${k}]`);
   }
   for (const b of beds) {
-    const k = input(lib[b.sound], true);
+    const k = input(lib[b.sound], b.end - b.start);
     const d = (b.end - b.start).toFixed(3);
     filters.push(`[${k}:a]atrim=0:${d},afade=t=in:d=0.25,afade=t=out:st=${Math.max(0, b.end - b.start - 0.25).toFixed(3)}:d=0.25,volume=-20dB,adelay=${Math.round(b.start * 1000)}:all=1[f${k}]`);
     fx.push(`[f${k}]`);
@@ -98,14 +105,14 @@ if (voice.length) {
   // corta grave inútil, tira o "s" e o "x" estridentes (o pt-BR tem muito sibilante e a
   // ElevenLabs entrega brilho demais), abaixa a faixa que cansa (5–8 kHz), devolve corpo
   // no grave-médio e segura a dinâmica. Ajustável por voice.json → "eq".
-  filters.push(`${voice.join('')}amix=inputs=${voice.length}:normalize=0,${voiceChain()}[voice]`);
+  filters.push(`${full(voice, 'vp').join('')}amix=inputs=${voice.length}:normalize=0,${voiceChain()}[voice]`);
   if (music) filters.push('[voice]asplit=2[voice][vkey]');
   mix.push('[voice]');
 }
 // efeitos sintetizados têm ruído branco (faísca, chicote, impacto): sem teto, viram chiado
-if (fx.length) { filters.push(`${fx.join('')}amix=inputs=${fx.length}:normalize=0,lowpass=f=9000,highshelf=f=5000:g=-3[fx]`); mix.push('[fx]'); }
+if (fx.length) { filters.push(`${full(fx, 'fp').join('')}amix=inputs=${fx.length}:normalize=0,lowpass=f=9000,highshelf=f=5000:g=-3[fx]`); mix.push('[fx]'); }
 if (music) {
-  const k = input(music, true);
+  const k = input(music, total);
   filters.push(`[${k}:a]aresample=48000,aformat=channel_layouts=mono,atrim=0:${total.toFixed(3)},afade=t=out:st=${Math.max(0, total - 1.5).toFixed(3)}:d=1.5,volume=-16dB[mus]`);
   if (voice.length) { filters.push('[mus][vkey]sidechaincompress=threshold=0.03:ratio=6:attack=30:release=400[musd]'); mix.push('[musd]'); }
   else mix.push('[mus]');
@@ -113,7 +120,7 @@ if (music) {
 if (!mix.length) { console.log('Nada para mixar (sem voz, sem efeitos, sem trilha). Vídeo mudo em', video); process.exit(0); }
 // Loudness em duas passadas: a primeira mede, a segunda aplica o ganho exato.
 // Numa passada só o loudnorm age como compressor e, em vídeo curto, fica 2–3 LU abaixo do alvo.
-const pre = `${mix.join('')}amix=inputs=${mix.length}:normalize=0,apad,atrim=0:${total.toFixed(3)}`;
+const pre = `${full(mix, 'mp').join('')}amix=inputs=${mix.length}:normalize=0,apad=whole_dur=${T},atrim=0:${T}`;
 const LN = 'I=-14:TP=-1.5:LRA=11';
 let ln = `loudnorm=${LN}`;
 orExit(() => { requireFilters(filterNames(filters.join(';') + ',loudnorm,apad,atrim,amix'), 'make video (mixagem)'); requireEncoder('aac', 'make video (áudio do mp4)'); });
@@ -158,6 +165,9 @@ if (m0 && Number.isFinite(m0.i)) {
 filters.push(`${pre},${ln}[out]`);
 
 const out = join(dir, 'output', `${episode.episode_id}_${args['no-voice'] ? 'sem_voz' : 'final'}.mp4`);
-execFileSync(FFMPEG, ['-y', '-loglevel', 'error', '-i', video, ...inputs, '-filter_complex', filters.join(';'),
-  '-map', '0:v', '-map', '[out]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-shortest', '-movflags', '+faststart', out], { stdio: 'inherit' });
+// -nostdin: o pipeline não é interativo (o ffmpeg não deve esperar tecla no terminal herdado).
+// -t em vez de -shortest: a duração certa é a da linha do tempo; com -shortest, quando o áudio do grafo acabava
+// cedo (o amix do ffmpeg 9, acima), o vídeo era cortado junto, em silêncio.
+execFileSync(FFMPEG, ['-y', '-nostdin', '-loglevel', 'error', '-i', video, ...inputs, '-filter_complex', filters.join(';'),
+  '-map', '0:v', '-map', '[out]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-t', total.toFixed(3), '-movflags', '+faststart', out], { stdio: 'inherit' });
 console.log(`${out}\n  voz: ${voice.length} cenas · efeitos: ${fx.length} · trilha: ${music ? 'sim (com ducking)' : 'não'} · legenda: ${episode.episode_id}.srt`);
