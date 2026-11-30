@@ -1,14 +1,21 @@
 {
   "episode_id": "ep01_tecla",
   "title": "O que acontece quando você aperta uma tecla",
-  "thumb_title": "Seu teclado *não avisa* nada",
+  "thumb_title": "Por que seu *Ç vira ;*",
+  "thumb": {
+    "scene": "sc06_payoff",
+    "at": 3.4,
+    "vertical": {
+      "at": 0.28
+    }
+  },
   "hook": {
-    "text": "Seu teclado *não avisa* nada",
+    "text": "O teclado *não manda letra*",
     "until": 2.8
   },
   "teaser": {
     "scene": "sc05_cpu",
-    "at": 1.3,
+    "at": 0.9,
     "dur": 0.8
   },
   "loop": true,
@@ -19,19 +26,20 @@
       "tone": "hook",
       "environment": "bancada",
       "layer": "camada 5 · você",
-      "narration": "Seu teclado *nunca* avisa que você apertou. || Então como o A chega na tela?",
-      "hud_text": "Quem avisa quem?",
-      "camera": "closeup",
+      "narration": "Seu teclado *não sabe* que letra você apertou. || Então quem escreveu esse A?",
+      "hud_text": "Quem escreveu o A?",
+      "camera": "hero",
+      "camera_move": "push",
       "shots": [
         {
-          "at": 3.3,
+          "at": 4,
           "camera": "face",
           "blend": true
         }
       ],
       "nibble": {
         "pos": [
-          -0.3,
+          -0.32,
           0,
           0.6
         ],
@@ -40,8 +48,8 @@
         "mood": "confused",
         "target": {
           "obj": "tecla",
-          "at": 2.6,
-          "hold": 0.5
+          "at": 0.6,
+          "hold": 0.4
         }
       },
       "objects": [
@@ -49,9 +57,9 @@
           "id": "tecla",
           "type": "key",
           "pos": [
-            0.0,
+            -0.02,
             0,
-            0.8
+            0.82
           ],
           "rot": [
             0,
@@ -60,17 +68,51 @@
           ],
           "scale": 0.45,
           "label": "A"
+        },
+        {
+          "id": "tela",
+          "type": "screen",
+          "pos": [
+            0.25,
+            1.8,
+            -0.15
+          ],
+          "rot": [
+            0,
+            -0.3,
+            0
+          ],
+          "scale": 0.9,
+          "float": true,
+          "float_swing": 0.06,
+          "text": "A",
+          "type_at": 0.85
         }
       ],
-      "camera_move": "pull"
+      "labels": [
+        {
+          "text": "QUEM?",
+          "anchor": {
+            "obj": "tela",
+            "local": [
+              0.55,
+              0.3,
+              0.05
+            ]
+          },
+          "side": "right",
+          "at": 2.9,
+          "lift": 0.06
+        }
+      ]
     },
     {
       "id": "sc02_contato",
       "tone": "explain",
       "environment": "bancada",
-      "layer": "camada 4 · o interruptor",
-      "narration": "Começa embaixo da tecla: || duas lâminas de metal se *encostam*.",
-      "hud_text": "Metal com metal",
+      "layer": "camada 4 · a tecla",
+      "narration": "Dois contatos se *encostam*. || Mas qual das 107?",
+      "hud_text": "Contato fechado",
       "camera": "hero",
       "nibble": {
         "pos": [
@@ -81,29 +123,13 @@
         "rotY": 0.55,
         "anim": "point"
       },
-      "labels": [
-        {
-          "text": "CIRCUITO FECHADO",
-          "anchor": {
-            "obj": "corte",
-            "local": [
-              0.0,
-              0.14,
-              0.1
-            ]
-          },
-          "side": "left",
-          "at": 3.5,
-          "lift": 0.1
-        }
-      ],
       "objects": [
         {
           "id": "corte",
           "type": "key",
           "pos": [
-            0.18,
-            1.6,
+            0.2,
+            1.3,
             0
           ],
           "rot": [
@@ -111,10 +137,10 @@
             -0.55,
             0
           ],
-          "scale": 1.25,
+          "scale": 1.15,
           "cutaway": true,
-          "press_at": 3.0,
-          "hold": 3.5,
+          "press_at": 1,
+          "hold": 3.2,
           "label": "A"
         },
         {
@@ -122,16 +148,48 @@
           "type": "particles",
           "kind": "sparks",
           "pos": [
-            0.18,
-            1.78,
+            0.2,
+            1.48,
             0.15
           ],
           "count": 90,
-          "start_at": 3.15,
+          "start_at": 1.15,
           "speed": 1.6,
           "spread": 0.9,
           "floor": -0.4,
           "size": 0.012
+        }
+      ],
+      "labels": [
+        {
+          "text": "CIRCUITO FECHADO",
+          "anchor": {
+            "obj": "corte",
+            "local": [
+              0,
+              0.14,
+              0.1
+            ]
+          },
+          "side": "left",
+          "at": 1.5,
+          "lift": 0.1,
+          "until": 2.3
+        }
+      ],
+      "overlays": [
+        {
+          "type": "counter",
+          "at": 2.4,
+          "dur": 0.9,
+          "from": 0,
+          "to": 107,
+          "format": "dec",
+          "label": "teclas num ABNT2",
+          "pos": [
+            0.66,
+            0.58
+          ]
         }
       ]
     },
@@ -139,16 +197,20 @@
       "id": "sc03_matriz",
       "tone": "explain",
       "environment": "chip",
-      "layer": "camada 3 · o teclado",
-      "narration": "Um chip varre linhas e colunas || até achar o cruzamento fechado: || *linha dois, coluna três*.",
+      "layer": "camada 3 · o chip",
+      "narration": "Um chip varre a grade: *linha dois, coluna três*. || Isso vira o número *quatro*. || Guarda ele.",
       "hud_text": "Linha × coluna",
       "camera": "hero",
       "shots": [
         {
-          "at": 2.3,
+          "at": 1,
           "camera": "prop",
           "focus": "matriz",
           "blend": true
+        },
+        {
+          "at": 5.85,
+          "camera": "closeup"
         }
       ],
       "nibble": {
@@ -160,22 +222,6 @@
         "rotY": 0.45,
         "anim": "think"
       },
-      "labels": [
-        {
-          "text": "L2 × C3",
-          "anchor": {
-            "obj": "matriz",
-            "local": [
-              -0.1,
-              0.08,
-              -0.1
-            ]
-          },
-          "side": "right",
-          "at": 4.5,
-          "lift": 0.09
-        }
-      ],
       "objects": [
         {
           "id": "matriz",
@@ -190,14 +236,14 @@
             0,
             0
           ],
-          "scale": 1.0,
+          "scale": 1,
           "rows": 4,
           "cols": 6,
           "hit": [
             1,
             2
           ],
-          "hit_at": 3.4,
+          "hit_at": 1.65,
           "scan_period": 0.6
         },
         {
@@ -209,32 +255,57 @@
             0.4
           ],
           "rot": [
-            1.0,
+            1,
             -0.35,
             0
           ],
           "scale": 0.6,
           "label": "MCU",
-          "on_at": 0.6
+          "on_at": 0.3
+        }
+      ],
+      "labels": [
+        {
+          "text": "L2 × C3",
+          "anchor": {
+            "obj": "matriz",
+            "local": [
+              -0.1,
+              0.08,
+              -0.1
+            ]
+          },
+          "side": "right",
+          "at": 2.7,
+          "lift": 0.09,
+          "until": 3.9
+        }
+      ],
+      "overlays": [
+        {
+          "type": "counter",
+          "at": 4.95,
+          "dur": 0.6,
+          "from": 0,
+          "to": 4,
+          "format": "hex",
+          "digits": 2,
+          "label": "código da tecla",
+          "pos": [
+            0.5,
+            0.27
+          ]
         }
       ]
     },
     {
-      "id": "sc04_usb",
+      "id": "sc04_cabo",
       "tone": "explain",
       "environment": "chip",
       "layer": "camada 2 · o cabo",
-      "narration": "Aí ele *espera*. || O PC é que pergunta, mil vezes por segundo: tem novidade? || Tem: o A vira o número *quatro*.",
+      "narration": "E o teclado *nem avisa*: || espera o PC perguntar.",
       "hud_text": "O PC pergunta",
       "camera": "hero",
-      "shots": [
-        {
-          "at": 6.3,
-          "camera": "prop",
-          "focus": "bits",
-          "blend": true
-        }
-      ],
       "nibble": {
         "pos": [
           -0.5,
@@ -266,7 +337,7 @@
           "sag": 0.35,
           "pulses": 4,
           "speed": 0.9,
-          "start_at": 1.8,
+          "start_at": 0.4,
           "radius": 0.04,
           "scale": 1.15
         },
@@ -283,39 +354,10 @@
             -0.25,
             0
           ],
-          "scale": 1.0,
+          "scale": 1,
           "pattern": "00000100",
-          "start_at": 7.0,
-          "appear_at": 6.3
-        }
-      ],
-      "overlays": [
-        {
-          "type": "counter",
-          "at": 3.2,
-          "dur": 1.2,
-          "from": 0,
-          "to": 1000,
-          "format": "dec",
-          "label": "perguntas por segundo",
-          "pos": [
-            0.5,
-            0.27
-          ],
-          "until": 4.8
-        },
-        {
-          "type": "counter",
-          "at": 8.0,
-          "dur": 0.6,
-          "from": 0,
-          "to": 4,
-          "format": "hex",
-          "digits": 2,
-          "pos": [
-            0.5,
-            0.27
-          ]
+          "start_at": 3,
+          "appear_at": 2.8
         }
       ],
       "labels": [
@@ -324,15 +366,14 @@
           "anchor": {
             "obj": "cabo",
             "local": [
-              0.35,
-              0.0,
-              0
+              0.1,
+              -0.28,
+              0.15
             ]
           },
           "side": "right",
-          "at": 4.9,
-          "lift": 0.1,
-          "until": 6.2
+          "at": 2.1,
+          "lift": 0.08
         }
       ]
     },
@@ -341,9 +382,18 @@
       "tone": "explain",
       "environment": "chip",
       "layer": "camada 1 · o processador",
-      "narration": "O processador *larga tudo*, || e o sistema traduz o quatro de volta pra A.",
-      "hud_text": "Interrupção",
+      "narration": "O processador *larga tudo* || e olha a tabela: quatro é a letra A.",
+      "hud_text": "Número vira letra",
       "camera": "hero",
+      "shots": [
+        {
+          "at": 3.7,
+          "camera": "macro",
+          "focus": "proc",
+          "camera_move": "push",
+          "blend": true
+        }
+      ],
       "nibble": {
         "pos": [
           -0.5,
@@ -353,22 +403,6 @@
         "rotY": 0.5,
         "anim": "shock"
       },
-      "labels": [
-        {
-          "text": "0x04 → A",
-          "anchor": {
-            "obj": "proc",
-            "local": [
-              0,
-              0.06,
-              0
-            ]
-          },
-          "side": "right",
-          "at": 3.7,
-          "lift": 0.09
-        }
-      ],
       "objects": [
         {
           "id": "proc",
@@ -386,7 +420,7 @@
           "scale": 1.1,
           "float": true,
           "cutaway": true,
-          "open_at": 1.1
+          "open_at": 1.2
         },
         {
           "id": "poeira",
@@ -405,6 +439,18 @@
           "color": 3724031,
           "intensity": 3
         }
+      ],
+      "overlays": [
+        {
+          "type": "code",
+          "at": 2.4,
+          "text": "0x04 → A\n0x05 → B\n0x06 → C",
+          "char_time": 0.03,
+          "pos": [
+            0.64,
+            0.56
+          ]
+        }
       ]
     },
     {
@@ -412,8 +458,8 @@
       "tone": "payoff",
       "environment": "bancada",
       "layer": "camada 5 · de volta",
-      "narration": "A letra aparece em *menos que uma piscada*. || E o teclado? Continua quieto, esperando o PC perguntar.",
-      "hud_text": "E a letra aparece",
+      "narration": "Quem escreve é o PC. || Na tabela americana, seu cê-cedilha vira *ponto e vírgula*.",
+      "hud_text": "Quem escreve é o PC",
       "camera": "hero",
       "focus": [
         0,
@@ -422,21 +468,41 @@
       ],
       "shots": [
         {
-          "at": 3.1,
-          "camera": "low",
-          "focus": "tecla",
-          "blend": true
+          "at": 2.9,
+          "camera": {
+            "pos": [
+              0.22,
+              1.25,
+              2.3
+            ],
+            "target": [
+              -0.1,
+              0.3,
+              0.78
+            ],
+            "fov": 30
+          }
+        },
+        {
+          "at": 4.4,
+          "camera": "prop",
+          "focus": "tela"
         }
       ],
       "nibble": {
         "pos": [
-          -0.45,
+          -0.35,
           0,
-          0.75
+          0.62
         ],
-        "rotY": 0.3,
-        "anim": "celebrate",
-        "mood": "happy"
+        "rotY": 0.5,
+        "anim": "press",
+        "mood": "happy",
+        "target": {
+          "obj": "tecla",
+          "at": 3.4,
+          "hold": 0.6
+        }
       },
       "objects": [
         {
@@ -455,16 +521,17 @@
           "scale": 0.95,
           "float": true,
           "float_swing": 0.08,
-          "text": "A",
-          "type_at": 0.4
+          "text": "A;",
+          "type_at": 0.3,
+          "char_time": 4.2
         },
         {
           "id": "tecla",
           "type": "key",
           "pos": [
-            0.6,
+            -0.05,
             0,
-            0.9
+            0.84
           ],
           "rot": [
             0,
@@ -472,12 +539,12 @@
             0
           ],
           "scale": 0.45,
-          "label": "A"
+          "label": "Ç"
         }
       ],
       "labels": [
         {
-          "text": "TEM NOVIDADE?",
+          "text": "LAYOUT EUA",
           "anchor": {
             "obj": "tela",
             "local": [
@@ -487,7 +554,7 @@
             ]
           },
           "side": "right",
-          "at": 5.0,
+          "at": 1.9,
           "lift": 0.06
         }
       ]

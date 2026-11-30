@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "Storytelling": {
+      "source": "clawic/skills",
+      "commit": "f825206afbf1c697202533a9187be68c7b697e0e",
+      "sourceType": "github",
+      "skillPath": "skills/storytelling/SKILL.md",
+      "computedHash": "bb0a04069d6ea517a81b4ddbf00abd01489577e3354ce3d21854001e201f94c6"
+    }
+  }
+}
