@@ -21,7 +21,7 @@ close ou do quadro 0) · `refazer` (não use em plano nenhum até ser refeito).
 | `key` | [foto](modelos/key.jpg) | tecla mecânica: tampa esculpida num switch com encaixe; em corte, haste em cruz, mola e contatos | 13 | ok | no corte, o plástico transparente pega um reflexo largo na lateral; a legenda é decalque (lê, mas não tem relevo) | ep00, ep01 (quadro 0) |
 | `screen` | [foto](modelos/screen.jpg) | monitor de moldura fina com a letra sendo digitada | 13 | ok | a base de metal pega a luz âmbar de lado (não estoura, mas brilha); a tela é sempre a mesma (só texto) | ep01 |
 | `cpu` | [foto](modelos/cpu.jpg) | processador, tampa abre | 12 | ok | tampa metálica sem chanfro | ep00, ep01 |
-| `ram` | [foto](modelos/ram.jpg) | pente de memória | 11 | melhorar | chips são caixas cruas, sem chanfro (o brilho já não estoura) | |
+| `ram` | [foto](modelos/ram.jpg) | pente de memória com chips chanfrados, entalhe e contatos dos dois lados | 12 | ok | a placa é mais alta que a real (pra os chips lerem); os chips acesos viram blocos amarelos | |
 | `chip` | [foto](modelos/chip.jpg) | circuito integrado (SOIC-16) com pernas em asa de gaivota | 13 | ok | corpo mais largo e alto que o real (pra ler a gravação); a gravação é decalque | ep01 |
 | `ssd` | [foto](modelos/ssd.jpg) | SSD M.2 | 13 | ok | | |
 | `gpu` | [foto](modelos/gpu.jpg) | placa de vídeo de duas ventoinhas, aletas à vista e suporte com portas | 13 | ok | a faixa de luz fica do lado de trás no enquadramento do catálogo | |

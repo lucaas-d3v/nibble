@@ -37,20 +37,67 @@ export function cpu(o) {
   };
 }
 
+// gravação dos chips de memória
+let ramLabel = null;
+function ramLabelTexture() {
+  ramLabel ??= canvasTexture(256, (c, s) => {
+    c.clearRect(0, 0, s, s);
+    c.fillStyle = 'rgba(150,162,178,0.9)'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `600 ${s * 0.16}px "JetBrains Mono", monospace`; c.fillText('D5', s / 2, s * 0.38);
+    c.font = `500 ${s * 0.1}px "JetBrains Mono", monospace`; c.fillText('16Gb', s / 2, s * 0.56);
+    c.fillStyle = 'rgba(8,10,13,0.85)'; c.beginPath(); c.arc(s * 0.2, s * 0.2, s * 0.05, 0, 7); c.fill();
+  });
+  return ramLabel;
+}
+
+/**
+ * Pente de memória (DIMM), genérico.
+ * Onde aparece: catálogo; episódios de memória (o que a RAM guarda e esquece). Planos prop e hero, em pé ou deitado.
+ * Identidade: placa verde comprida e baixa com a fileira de oito chips pretos chanfrados, a fileira de contatos
+ *   dourados embaixo com o entalhe fora do meio e os recortes das travas nas pontas; componentes miudinhos entre os
+ *   chips e o chip pequeno de identificação. Sem o entalhe e os contatos vira uma régua.
+ * Medidas de referência: 133 × 31 × 1,2 mm de placa, chips de ~10 × 13 mm. Aqui 1,4 × 0,36 (proporção mais alta que
+ *   a real, pra os chips lerem). Centro na origem, chips pra +z, contatos pra -y.
+ * Campos: active (os chips acendem em onda: lendo e escrevendo).
+ * Âncoras: chip do meio [0.08, 0.04, 0.025]; contatos [0, -0.14, 0.012]; entalhe [-0.08, -0.17, 0].
+ */
 export function ram(o) {
   const root = new THREE.Group();
-  root.add(mesh(new THREE.BoxGeometry(1.4, 0.36, 0.022), pcb(8, { repeat: [1, 0.26] })));
-  const chips = [];
+  // placa com os recortes das travas nas pontas (forma extrudada) e o entalhe embaixo
+  const W = 1.4, H = 0.36, T = 0.022;
+  const sh = new THREE.Shape();
+  sh.moveTo(-W / 2, -H / 2); sh.lineTo(-0.11, -H / 2); sh.lineTo(-0.11, -H / 2 + 0.04); sh.absarc(-0.08, -H / 2 + 0.04, 0.03, Math.PI, 0, true); sh.lineTo(-0.05, -H / 2);
+  sh.lineTo(W / 2, -H / 2); sh.lineTo(W / 2, -0.02); sh.absarc(W / 2, 0.01, 0.03, -Math.PI / 2, Math.PI / 2, true); sh.lineTo(W / 2, H / 2);
+  sh.lineTo(-W / 2, H / 2); sh.lineTo(-W / 2, 0.04); sh.absarc(-W / 2, 0.01, 0.03, Math.PI / 2, -Math.PI / 2, true); sh.closePath();
+  const boardGeo = new THREE.ExtrudeGeometry(sh, { depth: T - 0.004, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 1, curveSegments: 12 });
+  boardGeo.translate(0, 0, -(T - 0.004) / 2);
+  planarUV(boardGeo, W, H);
+  root.add(mesh(boardGeo, pcb(8, { repeat: [1, 0.26] })));
+  // chips: corpo chanfrado com gravação; acendem inteiros quando ativos (abaixo do limiar)
+  const chips = [], lbl = ramLabelTexture();
   for (let i = 0; i < 8; i++) {
-    const m = new THREE.MeshStandardMaterial({ color: PALETTE.plastic, emissive: PALETTE.amber, emissiveIntensity: 0, roughness: 0.4 });
+    const m = new THREE.MeshStandardMaterial({ color: 0x15191f, emissive: PALETTE.amber, emissiveIntensity: 0, roughness: 0.5 });
     chips.push(m);
-    root.add(mesh(new THREE.BoxGeometry(0.13, 0.19, 0.025), m, { pos: [-0.56 + i * 0.16, 0.04, 0.022] }));
+    const x = -0.56 + i * 0.16;
+    root.add(mesh(slab(0.13, 0.17, 0.026, 0.008, 0.006), m, { pos: [x, 0.045, T / 2 + 0.013] }));
+    root.add(mesh(new THREE.PlaneGeometry(0.11, 0.11), new THREE.MeshStandardMaterial({ map: lbl, transparent: true, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }), { pos: [x, 0.05, T / 2 + 0.0265], shadow: false }));
   }
-  // contatos dourados com o entalhe
+  // chip pequeno de identificação e componentes miúdos (instâncias)
+  root.add(mesh(slab(0.07, 0.05, 0.014, 0.004, 0.003), mat(0x15191f, { roughness: 0.5 }), { pos: [0.6, -0.08, T / 2 + 0.007] }));
+  const smd = new THREE.InstancedMesh(new RoundedBoxGeometry(0.018, 0.01, 0.008, 1, 0.002), mat(0x6b5a44, { roughness: 0.5 }), 24);
+  const d = new THREE.Object3D();
+  for (let i = 0; i < 24; i++) { d.position.set(-0.6 + (i % 12) * 0.1 + 0.04, i < 12 ? -0.07 : 0.15, T / 2 + 0.004); d.updateMatrix(); smd.setMatrixAt(i, d.matrix); }
+  smd.instanceMatrix.needsUpdate = true; smd.userData.noProbe = true;
+  root.add(smd);
+  // contatos dourados dos dois lados, com o vão do entalhe
+  const pads = new THREE.InstancedMesh(new RoundedBoxGeometry(0.02, 0.07, 0.003, 1, 0.001), metal(PALETTE.gold, { roughness: 0.3 }), 88);
+  let n = 0;
   for (let i = 0; i < 44; i++) {
-    const x = -0.67 + i * 0.031; if (Math.abs(x + 0.08) < 0.03) continue;
-    root.add(mesh(new THREE.BoxGeometry(0.02, 0.07, 0.026), metal(PALETTE.gold), { pos: [x, -0.14, 0], shadow: false }));
+    const x = -0.67 + i * 0.031; if (Math.abs(x + 0.08) < 0.04) continue;
+    for (const s of [-1, 1]) { d.position.set(x, -0.135, s * (T / 2 + 0.0015)); d.updateMatrix(); pads.setMatrixAt(n++, d.matrix); }
   }
+  pads.count = n; pads.instanceMatrix.needsUpdate = true; pads.userData.noProbe = true;
+  root.add(pads);
   return {
     root,
     update(lt) {

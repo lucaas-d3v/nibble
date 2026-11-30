@@ -121,7 +121,7 @@ Comuns a todos: `id`, `pos`, `rot`, `scale`, `float` (flutua e gira devagar), `a
 | `key_matrix` | `rows`, `cols`, `hit: [linha, coluna]`, `hit_at`, `scan_period` |
 | `chip` | circuito integrado de 16 pernas em asa de gaivota, corpo chanfrado com gravação e a marca do pino 1 (0,9 × 0,14 × 0,42, pernas até ±0,31; centro na origem, gravação pra +y). `label`, `on_at` (a bolinha do pino 1 acende), `color`. Âncoras: gravação `[0, 0.066, 0]`, pino 1 `[-0.37, 0.066, 0.12]`, pernas da frente `[0, -0.1, 0.29]` |
 | `cpu` | `label`, `cutaway` (a tampa abre e mostra o silício, planta gerada no Zig), `open_at`, `active`, `seed` |
-| `ram` | `active` |
+| `ram` | pente de memória (1,4 × 0,36, centro na origem, chips pra +z, contatos pra -y). `active` (os chips acendem em onda). Âncoras: chip do meio `[0.08, 0.04, 0.025]`, contatos `[0, -0.14, 0.012]`, entalhe `[-0.08, -0.17, 0]` |
 | `cable` | cabo USB: capa de borracha, conector com bota, capa de plástico e ponta de metal; a ponta termina exatamente em `from`/`to` (é ali que encaixa). `from`, `to` (locais), `sag`, `bow`, `radius` (padrão 0,045), `color`, `plug` (`usb-c` padrão, `usb-a`, `none`), `pulses` (faixas de luz correndo por dentro), `speed`, `start_at`, `pulse_color`, `loop` (false: cada pulso passa uma vez) |
 | `bit_grid` | `pattern` ("01000001"), `cols`, `start_at`, `stagger` |
 | `transistor` | `on_at`, `period` (liga e desliga) |
