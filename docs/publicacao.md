@@ -13,9 +13,10 @@ texto da thumbnail estão no `docs/calendario.md`.
 
 **Descrição:**
 
-> O GPS do teu celular nunca manda nada pro satélite: ele só escuta a hora que uns 30 satélites transmitem lá de
-> cima e calcula a distância pelo atraso. Sem internet funciona, mas o mapa tem que estar baixado antes, e a
-> primeira posição demora mais (com internet, o celular baixa a posição dos satélites e te acha em segundos).
+> Sem internet, o ponto azul continua andando porque ninguém conta pro celular onde você tá: uns 30 satélites
+> transmitem a hora lá de cima, e o celular só escuta e calcula a distância pelo atraso. O mapa tem que estar
+> baixado antes, e a primeira posição demora mais (com internet, o celular baixa a posição dos satélites e te acha
+> em segundos).
 >
 > Camada Zero: o que acontece de verdade dentro do computador, do app até o silício. Quem apresenta é o Nibble, um
 > tatu-bola que se enrola quando o assunto aperta.

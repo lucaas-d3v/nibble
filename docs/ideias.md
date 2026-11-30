@@ -20,7 +20,7 @@ tentar de novo.
 
 | Quando | Episódio | Tema | Gancho-semente | Estado |
 |---|---|---|---|---|
-| | ep03_gps | GPS só recebe | "O GPS do teu celular nunca manda nada pro satélite." | ideia |
+| dom 29/11 19h | ep03_gps | GPS só recebe | "Sem internet, e o ponto azul continua andando?" (v2; a v1 abria com "Teu GPS nunca manda nada pro satélite.") | roteiro |
 | | ep04_microondas | micro-ondas × Wi-Fi | "O micro-ondas e o teu Wi-Fi usam a mesma frequência." | ideia |
 | | ep05_senha | site confere senha sem saber ela | "O site não sabe tua senha, e mesmo assim confere." | ideia |
 | | ep06_armazenamento | 128 GB que não são 128 | "Teu celular de 128 GB não tem 128 GB." | ideia |
