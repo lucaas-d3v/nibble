@@ -116,23 +116,43 @@ export function cable(o) {
   };
 }
 
+// dígito gravado na face do bit (branco: a cor vem do material, que muda com o estado)
+const bitDigits = {};
+const bitDigit = (d) => (bitDigits[d] ??= canvasTexture(256, (c, s) => {
+  c.clearRect(0, 0, s, s); c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = `600 ${s * 0.62}px "JetBrains Mono", monospace`; c.fillText(d, s / 2, s * 0.54);
+}));
+
+/**
+ * Fileira (ou grade) de bits: cubinhos de canto macio com o 0 ou o 1 gravado na frente; o 1 salta pra frente e acende.
+ * Onde aparece: ep01 (cena 4, o código da tecla, "00000100"), ep02 (as vagas do grafite, deitadas). Planos hero e prop.
+ * Identidade: cubos iguais em fila, chanfrados, com o dígito na cara; o aceso é âmbar e fica na frente dos outros.
+ * Medidas: cubo de 0,13, passo de 0,16. Centro na origem, dígitos pra +z.
+ * Campos: pattern ("01000001"), cols, start_at, stagger.
+ * Âncoras: bit i (da esquerda, primeira linha) [-(cols-1)·0,08 + i·0,16, 0, 0.07].
+ */
 export function bit_grid(o) {
   const bits = (o.pattern ?? '01000001').replace(/[^01]/g, '');
   const cols = o.cols ?? 8, rows = Math.ceil(bits.length / cols), pitch = 0.16;
   const root = new THREE.Group();
+  const geo = new RoundedBoxGeometry(0.13, 0.13, 0.13, 3, 0.02);
+  const dim = new THREE.Color(0x7d8aa0), inked = new THREE.Color(0x3a2608);
   const cells = [...bits].map((b, i) => {
-    const m = new THREE.MeshStandardMaterial({ color: 0x1b2333, emissive: PALETTE.amber, emissiveIntensity: 0, roughness: 0.35, metalness: 0.4 });
-    const c = mesh(new THREE.BoxGeometry(0.13, 0.13, 0.13), m, { pos: [((i % cols) - (cols - 1) / 2) * pitch, ((rows - 1) / 2 - Math.floor(i / cols)) * pitch, 0] });
+    const m = new THREE.MeshPhysicalMaterial({ color: 0x232c3d, emissive: PALETTE.amber, emissiveIntensity: 0, roughness: 0.42, metalness: 0.3, clearcoat: 0.3, clearcoatRoughness: 0.4 });
+    const c = mesh(geo, m, { pos: [((i % cols) - (cols - 1) / 2) * pitch, ((rows - 1) / 2 - Math.floor(i / cols)) * pitch, 0] });
+    const dm = new THREE.MeshStandardMaterial({ map: bitDigit(b), color: dim.clone(), transparent: true, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false });
+    c.add(mesh(new THREE.PlaneGeometry(0.11, 0.11), dm, { pos: [0, 0, 0.0652], shadow: false }));
     root.add(c);
-    return { c, m, on: b === '1', i };
+    return { c, m, dm, on: b === '1', i };
   });
   return {
     root,
     update(lt) {
-      cells.forEach(({ c, m, on, i }) => {
+      cells.forEach(({ c, m, dm, on, i }) => {
         const k = on ? easeOutBack(ramp(lt, (o.start_at ?? 0.3) + i * (o.stagger ?? 0.09), 0.3)) : 0;
         c.position.z = k * 0.07; c.scale.setScalar(1 + k * 0.08);
         m.emissiveIntensity = k * (1.05 + Math.sin(lt * 5 + i) * 0.1); // cubo inteiro aceso: abaixo do limiar do bloom
+        dm.color.copy(dim).lerp(inked, clamp01(k)); // no aceso, o dígito fica escuro (contraste com o âmbar)
       });
     },
   };

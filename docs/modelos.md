@@ -46,7 +46,7 @@ close ou do quadro 0) · `refazer` (não use em plano nenhum até ser refeito).
 | Tipo | Foto | O que é | Nota | Estado | Problema principal | Usado em |
 |---|---|---|---|---|---|---|
 | `key_matrix` | [foto](modelos/key_matrix.jpg) | matriz de teclas | 11 | ok | | ep01 |
-| `bit_grid` | [foto](modelos/bit_grid.jpg) | fileira de bits | 10 | melhorar | cubos crus (o bit aceso já não estoura) | ep01, ep02 |
+| `bit_grid` | [foto](modelos/bit_grid.jpg) | fileira de bits: cubos chanfrados com o 0/1 gravado | 12 | ok | no ep02 (vagas do grafite) os dígitos aparecem também, e lá a fileira não é um número | ep01, ep02 |
 | `transistor` | [foto](modelos/transistor.jpg) | transistor liga/desliga | 9 | melhorar | lê como corte de transistor, mas o canal aceso é um filete escondido sob o óxido; sem rótulo de fonte/porta/dreno | |
 | `gate` | [foto](modelos/gate.jpg) | porta lógica no símbolo clássico em relevo, com os fios que acendem | 12 | ok | deitada, de lado o símbolo some (incline pra câmera); a bolinha da negação é pequena no plano aberto | |
 | `mem_cells` | [foto](modelos/mem_cells.jpg) | células de DRAM | 10 | melhorar | base de caixa crua, cilindros sem chanfro (as células acesas já não estouram) | ep00 |
