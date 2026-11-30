@@ -165,25 +165,81 @@ export function transistor(o) {
 // porta lógica: entradas mudam ao longo do tempo, a saída é calculada e acende
 export const GATES = { and: [(a, b) => a & b, '&'], or: [(a, b) => a | b, '≥1'], xor: [(a, b) => a ^ b, '=1'], nand: [(a, b) => 1 - (a & b), '&'], nor: [(a, b) => 1 - (a | b), '≥1'], not: [(a) => 1 - a, '1'] };
 
+// símbolos clássicos desenhados no plano (x pra frente = saída, y da forma = -z do objeto)
+function gateShape(kind) {
+  const s = new THREE.Shape();
+  if (kind === 'and' || kind === 'nand') {
+    s.moveTo(-0.31, -0.3); s.lineTo(0, -0.3); s.absarc(0, 0, 0.3, -Math.PI / 2, Math.PI / 2, false); s.lineTo(-0.31, 0.3); s.closePath();
+    return { shape: s, tip: 0.3, back: () => -0.31 };
+  }
+  if (kind === 'not') {
+    s.moveTo(-0.3, -0.27); s.lineTo(0.22, 0); s.lineTo(-0.3, 0.27); s.closePath();
+    return { shape: s, tip: 0.22, back: () => -0.3 };
+  }
+  // ou: costas côncavas e bico na frente
+  s.moveTo(-0.31, -0.3); s.quadraticCurveTo(0.12, -0.3, 0.34, 0); s.quadraticCurveTo(0.12, 0.3, -0.31, 0.3);
+  s.quadraticCurveTo(-0.17, 0, -0.31, -0.3);
+  // x das costas na altura z (a curva de trás é uma parábola de -0,31 nas pontas a -0,24 no meio)
+  return { shape: s, tip: 0.34, back: (z) => -0.24 - 0.07 * (z / 0.3) ** 2 };
+}
+
+/**
+ * Porta lógica no símbolo clássico, em relevo, com os fios de entrada e de saída que acendem com o valor.
+ * Onde aparece: catálogo (cena 6); episódios de "como o processador faz conta". Planos prop e hero, inclinada pra
+ *   câmera (`rot[0]` ≈ 0,9).
+ * Identidade: o desenho que todo livro usa: E em forma de D, OU com as costas curvas e bico, OU exclusivo com a
+ *   segunda curva atrás, NÃO em triângulo; a bolinha na saída nega (NÃO-E, NÃO-OU, NÃO). Sem o formato vira uma caixa
+ *   com símbolo escrito, que só quem estudou lê.
+ * Medidas: símbolo de 0,62 × 0,6 (mais a bolinha), 0,12 de altura; fios de -0,85 a 0,95 em x. Centro na origem,
+ *   deitado (relevo pra +y), saída pra +x.
+ * Campos: gate (and, or, xor, nand, nor, not), inputs (sequência, ex. ["00","01","10","11"]), step (s por combinação),
+ *   start_at.
+ * Âncoras: entrada de cima [-0.85, 0, -0.18]; de baixo [-0.85, 0, 0.18]; saída [0.95, 0, 0]; símbolo [0, 0.06, 0].
+ */
 export function gate(o) {
-  const kind = o.gate ?? 'and', [fn, sym] = GATES[kind] ?? GATES.and, one = kind === 'not';
+  const kind = GATES[o.gate] ? o.gate : 'and', fn = GATES[kind][0], one = kind === 'not', neg = kind.startsWith('n');
   const root = new THREE.Group();
-  const body = new THREE.Group();
-  body.add(mesh(new THREE.BoxGeometry(0.62, 0.16, 0.7), mat(0x1c2433, { roughness: 0.4, metalness: 0.3 })));
-  body.add(mesh(new THREE.PlaneGeometry(0.5, 0.5), mat(0xffffff, { map: labelTexture(sym, { fg: '#e8edf5', bg: '#1c2433', font: 120 }), roughness: 0.5 }), { pos: [0, 0.081, 0], rot: [-Math.PI / 2, 0, 0], shadow: false }));
-  if (kind.startsWith('n')) body.add(mesh(new THREE.TorusGeometry(0.05, 0.018, 8, 20), mat(0xe8edf5), { pos: [0.37, 0, 0], rot: [0, Math.PI / 2, 0] }));
-  root.add(body);
-  const wire = (x0, x1, z) => { const m = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, emissive: PALETTE.amber, emissiveIntensity: 0, roughness: 0.4 }); root.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, Math.abs(x1 - x0), 12), m, { pos: [(x0 + x1) / 2, 0, z], rot: [0, 0, Math.PI / 2], shadow: false })); return m; };
-  const ins = one ? [wire(-0.85, -0.31, 0)] : [wire(-0.85, -0.31, -0.18), wire(-0.85, -0.31, 0.18)];
-  const out = wire(kind.startsWith('n') ? 0.43 : 0.31, 0.95, 0);
+  const top = new THREE.MeshPhysicalMaterial({ color: 0x3a4660, roughness: 0.58, clearcoat: 0.1, clearcoatRoughness: 0.4 });
+  const side = new THREE.MeshPhysicalMaterial({ color: 0x232b3b, roughness: 0.5, metalness: 0.2 });
+  const H = 0.12, bev = 0.022;
+  const extrude = (shape) => {
+    const g = new THREE.ExtrudeGeometry(shape, { depth: H - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * 0.8, bevelSegments: 4, curveSegments: 32 });
+    g.rotateX(-Math.PI / 2); g.translate(0, -(H - 2 * bev) / 2, 0);
+    return g;
+  };
+  const sym = gateShape(kind === 'xor' ? 'or' : kind);
+  root.add(mesh(extrude(sym.shape), [top, side]));
+  if (kind === 'xor') {
+    // a segunda curva, solta atrás das costas
+    const c = new THREE.Shape(), d = 0.075, t = 0.028;
+    c.moveTo(-0.31 - d, -0.3); c.quadraticCurveTo(-0.17 - d, 0, -0.31 - d, 0.3); c.lineTo(-0.31 - d - t, 0.3); c.quadraticCurveTo(-0.17 - d - t, 0, -0.31 - d - t, -0.3); c.closePath();
+    root.add(mesh(extrude(c), [top, side]));
+  }
+  let outX = sym.tip;
+  if (neg || one) {
+    // a bolinha da negação
+    root.add(mesh(new THREE.TorusGeometry(0.042, 0.02, 14, 32), side, { pos: [sym.tip + 0.06, 0, 0], rot: [Math.PI / 2, 0, 0] }));
+    root.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 24), top, { pos: [sym.tip + 0.06, 0.005, 0] }));
+    outX = sym.tip + 0.12;
+  }
+  // fios: tubo fino com a ponta redonda; desligado é cinza, ligado acende âmbar (filete: pode passar do limiar)
+  const wire = (x0, x1, z) => {
+    const m = new THREE.MeshStandardMaterial({ color: 0x4a5263, emissive: PALETTE.amber, emissiveIntensity: 0, roughness: 0.4, metalness: 0.3 });
+    root.add(mesh(new THREE.CapsuleGeometry(0.02, Math.abs(x1 - x0), 6, 14), m, { pos: [(x0 + x1) / 2, 0, z], rot: [0, 0, Math.PI / 2], shadow: false }));
+    root.add(mesh(new THREE.SphereGeometry(0.035, 16, 12), m, { pos: [x0 < 0 ? Math.min(x0, x1) : Math.max(x0, x1), 0, z], shadow: false }));
+    return m;
+  };
+  const xorGap = kind === 'xor' ? 0.1 : 0;
+  const ins = one ? [wire(-0.85, sym.back(0) + 0.02, 0)] : [-0.18, 0.18].map((z) => wire(-0.85, sym.back(z) - xorGap + 0.02, z));
+  const out = wire(outX - 0.01, 0.95, 0);
   const seq = (o.inputs ?? (one ? ['0', '1'] : ['00', '01', '10', '11'])).map((s) => [...s].map(Number));
   const step = o.step ?? 1.2;
   return {
     root,
     update(lt) {
       const v = seq[Math.floor(Math.max(0, lt - (o.start_at ?? 0.5)) / step) % seq.length];
-      ins.forEach((m, i) => { m.emissiveIntensity = v[i] ? 4 : 0.05; });
-      out.emissiveIntensity = fn(v[0], v[1]) ? 5 : 0.05;
+      ins.forEach((m, i) => { m.emissiveIntensity = v[i] ? 2.6 : 0; });
+      out.emissiveIntensity = fn(v[0], v[1]) ? 3 : 0;
     },
   };
 }

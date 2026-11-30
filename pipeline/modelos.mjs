@@ -33,7 +33,7 @@ export const DEMOS = {
   fan: { o: { rpm: 900, spin_at: 0.2 }, at: 1.4 },
   gpu: { o: { rpm: 900, spin_at: 0.2 }, at: 1.4 },
   hdd: { o: { rpm: 5400, seek_at: 0.4, cutaway: true }, at: 1.4, view: 'top' },
-  gate: { o: { gate: 'nand', inputs: ['11'], start_at: 0.2 }, at: 1.2 },
+  gate: { o: { gate: 'nand', inputs: ['10'], start_at: 0.2 }, at: 1.2, view: 'top' }, // uma entrada acesa e a saída acesa: mostra o fio apagado e o aceso
   mem_cells: { o: { rows: 4, cols: 8, pattern: '10110010', write_at: 0.2 }, at: 1.6 },
   packet: { o: { label: 'GET /' }, at: 1.2 },
   terminal: { o: { lines: ['$ make episodio', 'pronto'], type_at: 0.2 }, at: 2.4 },

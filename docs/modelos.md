@@ -48,7 +48,7 @@ close ou do quadro 0) · `refazer` (não use em plano nenhum até ser refeito).
 | `key_matrix` | [foto](modelos/key_matrix.jpg) | matriz de teclas | 11 | ok | | ep01 |
 | `bit_grid` | [foto](modelos/bit_grid.jpg) | fileira de bits | 10 | melhorar | cubos crus (o bit aceso já não estoura) | ep01, ep02 |
 | `transistor` | [foto](modelos/transistor.jpg) | transistor liga/desliga | 9 | melhorar | lê como corte de transistor, mas o canal aceso é um filete escondido sob o óxido; sem rótulo de fonte/porta/dreno | |
-| `gate` | [foto](modelos/gate.jpg) | porta lógica | 5 | **refazer** | não lê como porta lógica: use o símbolo clássico (formato D, OU curvo) | |
+| `gate` | [foto](modelos/gate.jpg) | porta lógica no símbolo clássico em relevo, com os fios que acendem | 12 | ok | deitada, de lado o símbolo some (incline pra câmera); a bolinha da negação é pequena no plano aberto | |
 | `mem_cells` | [foto](modelos/mem_cells.jpg) | células de DRAM | 10 | melhorar | base de caixa crua, cilindros sem chanfro (as células acesas já não estouram) | ep00 |
 | `packet` | [foto](modelos/packet.jpg) | pacote de rede | 8 | melhorar | não lê como pacote: caixa crua com uma face amarela (já não estoura) | ep10 (v1) |
 | `particles` | [foto](modelos/particles.jpg) | faísca, fluxo, poeira | 12 | ok | | ep01 |
