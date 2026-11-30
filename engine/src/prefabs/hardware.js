@@ -4,7 +4,7 @@ import { createEmitter } from '../sim/sim.js';
 import { boardMaterial, wornMaterial } from '../sim/gen.js';
 import { pcb, labelTexture, nandLabel } from './common.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { squircleLathe, squircleRadius, springGeometry, roundedRect } from './detail.js';
+import { squircleLathe, squircleRadius, springGeometry, roundedRect, slab, planarUV, normalFromHeight, roughnessCanvas } from './detail.js';
 
 export function cpu(o) {
   const root = new THREE.Group();
@@ -349,34 +349,121 @@ export function gpu(o) {
   return { root, update(lt) { fans.forEach((f) => f.update(lt)); } };
 }
 
+// prato: espelho com as trilhas concêntricas na rugosidade e um setor um pouco mais fosco (deixa ver o giro)
+let hddMaps = null;
+function hddTextures() {
+  if (hddMaps) return hddMaps;
+  const platterRough = roughnessCanvas(1024, 0.13, (g, s) => {
+    for (let r = 0.2; r < 0.5; r += 0.012) { g.strokeStyle = `rgba(255,255,255,${0.05 + hash(r * 99) * 0.08})`; g.lineWidth = s * 0.003; g.beginPath(); g.arc(s / 2, s / 2, r * s, 0, 7); g.stroke(); }
+    g.fillStyle = 'rgba(255,255,255,0.06)'; g.beginPath(); g.moveTo(s / 2, s / 2); g.arc(s / 2, s / 2, s * 0.5, 0.2, 0.75); g.closePath(); g.fill();
+  });
+  // tampa: parafusos em volta, o do eixo e o do braço, e o ressalto em volta do prato (relevo em mapa normal)
+  const lidNormal = normalFromHeight(1024, (g, s) => {
+    const W = 1.016, L = 1.47, px = (x) => (x / W + 0.5) * s, pz = (z) => (z / L + 0.5) * s;
+    g.strokeStyle = '#c8c8c8'; g.lineWidth = s * 0.012; g.beginPath(); g.ellipse(px(0), pz(-0.2), (0.49 / W) * s, (0.49 / L) * s, 0, 0, 7); g.stroke();
+    const screw = (x, z, r = 0.022) => { g.fillStyle = '#e8e8e8'; g.beginPath(); g.ellipse(px(x), pz(z), (r / W) * s, (r / L) * s, 0, 0, 7); g.fill(); g.fillStyle = '#404040'; g.fillRect(px(x) - s * 0.012, pz(z) - s * 0.002, s * 0.024, s * 0.004); };
+    for (const [x, z] of [[-0.46, -0.69], [0.46, -0.69], [-0.46, 0.69], [0.46, 0.69], [-0.47, 0.25], [0.47, 0.05]]) screw(x, z);
+    screw(0, -0.2, 0.03); screw(0.33, 0.47, 0.03);
+  }, 4);
+  hddMaps = { platterRough, lidNormal };
+  return hddMaps;
+}
+let hddLabel = null;
+function hddLabelTexture() {
+  hddLabel ??= canvasTexture(512, (c, s) => {
+    c.fillStyle = '#d9dde2'; c.fillRect(0, 0, s, s);
+    c.fillStyle = '#2b3445'; c.fillRect(0, 0, s, s * 0.16);
+    c.fillStyle = '#e8edf3'; c.font = `700 ${s * 0.09}px "Space Grotesk", sans-serif`; c.textBaseline = 'middle'; c.fillText('3.5" HDD', s * 0.06, s * 0.08);
+    c.fillStyle = '#1d2430'; c.font = `700 ${s * 0.2}px "Space Grotesk", sans-serif`; c.fillText('2 TB', s * 0.06, s * 0.36);
+    c.font = `500 ${s * 0.06}px "JetBrains Mono", monospace`; c.fillStyle = '#4a5566';
+    ['7200 RPM  SATA', 'S/N 0000-CZ-0042', '+5V 0.6A  +12V 0.5A'].forEach((t, i) => c.fillText(t, s * 0.06, s * (0.58 + i * 0.1)));
+    for (let i = 0; i < 34; i++) { c.fillStyle = '#1d2430'; c.fillRect(s * (0.06 + i * 0.026), s * 0.88, s * (hash(i) > 0.5 ? 0.014 : 0.007), s * 0.08); }
+  });
+  return hddLabel;
+}
+
+/**
+ * HD de 3,5" (genérico, sem marca).
+ * Onde aparece: catálogo (cena 5); episódio de armazenamento/lixeira. Planos prop e macro (aberto, de cima).
+ * Identidade: caixa de alumínio fundido com a tampa escovada, parafusos e etiqueta; aberto (`cutaway`), o prato
+ *   espelhado com o eixo no meio, o braço triangular de inox que sai do canto com a cabeça na ponta, o ímã em forma
+ *   de feijão atrás do braço e a rampa onde a cabeça estaciona. Sem o braço vira toca-discos sem agulha; sem a
+ *   caixa, um CD.
+ * Medidas de referência: 101,6 × 26,1 × 147 mm, prato de 95 mm. Aqui 1 unidade = 100 mm (1,016 × 0,26 × 1,47,
+ *   o mesmo tamanho de antes na cena); centro na origem, tampa pra +y, conector pra +z.
+ * Campos: rpm (padrão 120: devagar, pra ler; 5400 ou 7200 vira borrão), seek_at (o braço sai da rampa e passa a
+ *   buscar trilhas; a cabeça acende quando assenta), cutaway (tira a tampa e mostra o prato e o braço).
+ * Âncoras: eixo [0, 0.04, -0.2]; cabeça em repouso [0.43, 0.03, 0.04]; ímã [0.45, 0.08, 0.6]; etiqueta [0, 0.13, 0.25].
+ */
 export function hdd(o) {
   const root = new THREE.Group();
-  root.add(mesh(new THREE.BoxGeometry(1.2, 0.12, 1.6), metal(0x9aa4b0, { roughness: 0.45 }), { pos: [0, 0, 0] }));
-  const platter = new THREE.Group();
-  platter.add(mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.02, 96), new THREE.MeshPhysicalMaterial({ color: 0xd8dde4, metalness: 1, roughness: 0.08, clearcoat: 1 })));
-  // trilhas concêntricas (ajudam a ver o giro e a busca)
-  for (let r = 0.18; r < 0.5; r += 0.045) platter.add(mesh(new THREE.TorusGeometry(r, 0.0015, 4, 96), mat(0x8a95a3, { metalness: 0.8, roughness: 0.3 }), { rot: [Math.PI / 2, 0, 0], pos: [0, 0.011, 0], shadow: false }));
-  platter.add(mesh(new THREE.BoxGeometry(0.08, 0.003, 0.02), glow(PALETTE.amber, 2), { pos: [0.38, 0.012, 0], shadow: false }));
-  platter.position.set(0, 0.075, -0.2);
+  const W = 1.016, L = 1.47, Hb = 0.26, wall = 0.03, yFloor = -0.08, yTop = 0.105;
+  const maps = hddTextures();
+  const cast = wornMaterial(0x7d8793, 'rubber', { seed: 97, metalness: 0.6, roughness: 0.62, normalScale: 0.25 });
+  // base: fundo e as quatro paredes de alumínio fundido (aberto, dá pra ver por dentro)
+  root.add(mesh(slab(W, L, 0.06, 0.04, 0.012), cast, { pos: [0, -Hb / 2 + 0.03, 0], rot: [-Math.PI / 2, 0, 0] }));
+  for (const s of [-1, 1]) {
+    root.add(mesh(new RoundedBoxGeometry(wall, yTop - yFloor + 0.06, L, 2, 0.008), cast, { pos: [s * (W / 2 - wall / 2), (yTop + yFloor - 0.06) / 2, 0] }));
+    root.add(mesh(new RoundedBoxGeometry(W, yTop - yFloor + 0.06, wall, 2, 0.008), cast, { pos: [0, (yTop + yFloor - 0.06) / 2, s * (L / 2 - wall / 2)] }));
+  }
+  root.add(mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.004, 64), mat(0x5d6672, { roughness: 0.7 }), { pos: [0, yFloor + 0.002, -0.2], shadow: false }));
+  // conector SATA atrás
+  root.add(mesh(new RoundedBoxGeometry(0.34, 0.06, 0.03, 2, 0.006), mat(0x14181f, { roughness: 0.5 }), { pos: [-0.2, -0.09, L / 2 + 0.012] }));
+  // prato espelhado, girando, com o grampo e os parafusos do eixo
+  const platter = new THREE.Group(); platter.position.set(0, 0, -0.2);
+  platter.add(mesh(new THREE.CylinderGeometry(0.475, 0.475, 0.012, 128), new THREE.MeshPhysicalMaterial({ color: 0xe2e7ee, metalness: 1, roughness: 1, roughnessMap: maps.platterRough, envMapIntensity: 3 })));
+  const hub = metal(0xc9d1dc, { roughness: 0.25 });
+  platter.add(mesh(new THREE.CylinderGeometry(0.12, 0.125, 0.03, 48), hub, { pos: [0, 0.02, 0] }));
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; platter.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.008, 12), metal(0x6f7884), { pos: [Math.cos(a) * 0.08, 0.037, Math.sin(a) * 0.08] })); }
   root.add(platter);
-  root.add(mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 32), metal(0xc9d1dc), { pos: [0, 0.1, -0.2] }));
-  const arm = new THREE.Group();
-  arm.add(mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.08, 24), metal(0x5f6874), { pos: [0, 0.03, 0] }));
-  arm.add(mesh(new THREE.BoxGeometry(0.06, 0.015, 0.78), metal(0xb8c2ce, { roughness: 0.3 }), { pos: [0, 0.09, -0.4] }));
-  const head = glow(PALETTE.cyan, 0);
-  arm.add(mesh(new THREE.BoxGeometry(0.05, 0.02, 0.05), head, { pos: [0, 0.088, -0.78], shadow: false }));
-  arm.position.set(0.42, 0.04, 0.55);
+  // rampa de estacionar, na borda do prato
+  root.add(mesh(new RoundedBoxGeometry(0.06, 0.05, 0.12, 2, 0.01), mat(0x1d2229, { roughness: 0.5 }), { pos: [0.47, 0.005, 0.08] }));
+  // braço: triângulo de inox do eixo até a ponta, suspensão fina e a cabeça; atrás, a bobina
+  const P = new THREE.Vector3(0.33, 0, 0.47), S = new THREE.Vector3(0, 0, -0.2), La = 0.5;
+  const arm = new THREE.Group(); arm.position.set(P.x, 0.03, P.z);
+  const steel = metal(0xd3d9e1, { roughness: 0.26, envMapIntensity: 2 });
+  const tri = new THREE.Shape(); tri.moveTo(0, -0.085); tri.lineTo(La - 0.14, -0.022); tri.lineTo(La - 0.14, 0.022); tri.lineTo(0, 0.085); tri.closePath();
+  tri.holes.push(new THREE.Path().absarc(0.16, 0, 0.03, 0, Math.PI * 2, true));
+  const triGeo = new THREE.ExtrudeGeometry(tri, { depth: 0.01, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2 });
+  triGeo.rotateX(-Math.PI / 2);
+  arm.add(mesh(triGeo, steel));
+  arm.add(mesh(new RoundedBoxGeometry(0.15, 0.004, 0.03, 1, 0.002), steel, { pos: [La - 0.075, -0.004, 0] }));
+  const head = new THREE.MeshStandardMaterial({ color: 0x1b2333, emissive: PALETTE.cyan, emissiveIntensity: 0, roughness: 0.4 });
+  arm.add(mesh(new RoundedBoxGeometry(0.03, 0.014, 0.024, 1, 0.003), head, { pos: [La, -0.012, 0] }));
+  // pivô (rolamento) e a bobina atrás, que mexe com o braço
+  arm.add(mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.07, 32), metal(0x9aa4b0, { roughness: 0.3 }), { pos: [0, 0.01, 0] }));
+  const coilShape = new THREE.Shape(); coilShape.absarc(0, 0, 0.2, Math.PI - 0.5, Math.PI + 0.5, false); coilShape.absarc(0, 0, 0.07, Math.PI + 0.5, Math.PI - 0.5, true);
+  const coilGeo = new THREE.ExtrudeGeometry(coilShape, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2, curveSegments: 24 });
+  coilGeo.rotateX(-Math.PI / 2);
+  arm.add(mesh(coilGeo, metal(PALETTE.copper, { roughness: 0.45 }), { pos: [0, -0.004, 0] }));
   root.add(arm);
+  const d0 = S.clone().sub(P), theta0 = Math.atan2(-d0.z, d0.x); // braço apontando pro eixo
+  // ímã do atuador: placa em feijão por cima da bobina, presa na base
+  const magShape = new THREE.Shape(); magShape.absarc(0, 0, 0.27, Math.PI - 1.0, Math.PI + 0.5, false); magShape.absarc(0, 0, 0.09, Math.PI + 0.5, Math.PI - 1.0, true);
+  const magGeo = new THREE.ExtrudeGeometry(magShape, { depth: 0.018, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.005, bevelSegments: 3, curveSegments: 32 });
+  magGeo.rotateX(-Math.PI / 2);
+  const mag = mesh(magGeo, metal(0xa7b0bb, { roughness: 0.4 }), { pos: [P.x, 0.06, P.z] });
+  mag.rotation.y = theta0 + 0.4;
+  root.add(mag);
+  // tampa: alumínio escovado com parafusos em relevo e a etiqueta
+  if (!o.cutaway) {
+    // tampa grande e plana virada pra luz: metal fosco, senão vira um clarão
+    const lidMat = new THREE.MeshPhysicalMaterial({ color: 0xa2aab4, metalness: 0.9, roughness: 0.64, normalMap: maps.lidNormal, normalScale: new THREE.Vector2(0.8, 0.8) });
+    const lid = slab(W - 0.004, L - 0.004, 0.025, 0.04, 0.008);
+    planarUV(lid, W, L);
+    root.add(mesh(lid, lidMat, { pos: [0, yTop + 0.0125, 0], rot: [-Math.PI / 2, 0, 0] }));
+    root.add(mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshStandardMaterial({ map: hddLabelTexture(), roughness: 0.6 }), { pos: [0, yTop + 0.0255, 0.33], rot: [-Math.PI / 2, 0, 0], shadow: false }));
+  }
   const rps = (o.rpm ?? 120) / 60;
   return {
     root,
     update(lt) {
       platter.rotation.y = -lt * rps * Math.PI * 2;
-      // busca: o braço varre entre trilhas em saltos suaves
+      // busca: o braço sai da rampa e salta entre trilhas, com assentamento suave
       const seek = o.seek_at ?? 1, k = Math.max(0, lt - seek), step = Math.floor(k / 0.9);
-      const a0 = hash(step + 3) * 0.5 - 0.1, a1 = hash(step + 4) * 0.5 - 0.1, f = smooth(((k % 0.9) - 0.1) / 0.25);
-      arm.rotation.y = lt < seek ? 0.15 : lerp(a0, a1, f) + 0.15;
-      head.emissiveIntensity = lt >= seek && f > 0.95 ? 3 : 0.4;
+      const b0 = step === 0 ? 0.74 : 0.08 + hash(step + 3) * 0.5, b1 = 0.08 + hash(step + 4) * 0.5, f = smooth(((k % 0.9) - 0.1) / 0.25);
+      arm.rotation.y = theta0 + (lt < seek ? 0.74 : lerp(b0, b1, f));
+      head.emissiveIntensity = lt >= seek && f > 0.95 ? 2.6 : 0;
     },
   };
 }

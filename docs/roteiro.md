@@ -130,7 +130,7 @@ Comuns a todos: `id`, `pos`, `rot`, `scale`, `float` (flutua e gira devagar), `a
 | `ssd` | `active` (chips piscam) |
 | `fan` | ventoinha de gabinete de 120 mm: moldura quadrada com abas e furos nos cantos, 7 pás curvas, cubo com adesivo (1 × 0,21 × 1, eixo em y, frente pra +y). `rpm`, `spin_at`, `blades`, `color` (pás), `glow` (cor do anel fino na borda; 0 desliga), `frame` (false: só o rotor). Âncoras: adesivo `[0, 0.105, 0]`, furo do canto `[0.4375, 0.105, -0.4375]`. Pra ver de frente, `rot[0]` ≈ 1,1 |
 | `gpu` | `rpm`, `spin_at`, `glow` |
-| `hdd` | `rpm`, `seek_at` (o braço passa a buscar trilhas) |
+| `hdd` | HD de 3,5": caixa de alumínio com a tampa escovada, parafusos e etiqueta (1,016 × 0,26 × 1,47, centro na origem, tampa pra +y). `cutaway` tira a tampa: prato espelhado, braço triangular com a cabeça na ponta, ímã do atuador, rampa. `rpm` (padrão 120; 5400 vira borrão), `seek_at` (o braço sai da rampa e busca trilhas; a cabeça acende quando assenta). Âncoras: eixo `[0, 0.04, -0.2]`, cabeça em repouso `[0.43, 0.03, 0.04]`, ímã `[0.45, 0.08, 0.6]`, etiqueta `[0, 0.13, 0.25]` |
 | `gate` | `gate`: `and`, `or`, `xor`, `nand`, `nor`, `not`; `inputs` (ex.: `["00","01","10","11"]`), `step`, `start_at` |
 | `mem_cells` | `rows`, `cols`, `pattern`, `write_at`, `row_time`, `leak` (carga vaza; DRAM), `refresh` |
 | `packet` | `label`, `color` (use `keys` para mover) |
