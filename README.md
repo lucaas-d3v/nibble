@@ -143,6 +143,15 @@ Pra ajustar só a vertical: `"thumb": { "vertical": { "at": 2.0, "camera": { ...
 `make thumb EP=... SCENE=3 AT=1.5 TITLE="..."` refaz as duas sem renderizar o vídeo
 (`FORMATO=vertical` ou `FORMATO=wide` faz só uma).
 
+## Produção e skills
+
+- `docs/ideias.md`: banco de ideias (publicadas, na fila, descartadas). Tema publicado não volta.
+- `docs/producao/ciclo.md`: a cada 48 h, aprende com os vídeos publicados e escreve os próximos 4 roteiros.
+- `docs/producao/ideias-do-mes.md`: enche a fila com 60 ideias conferidas.
+- Skills do Claude Code em `.claude/skills/`: `roteiro-retencao` (roteiro), `objetos-3d` (prefabs e cenários)
+  e `fala-elevenlabs` (pronúncia). O dicionário de pronúncia fica em `voice/pronuncia.json`:
+  `make fala EP=...` mostra o que a voz vai receber, `make fala-teste TEXTO="..."` testa uma frase.
+
 ## Arte do canal
 
 A foto de perfil e os banners saem do próprio motor, com o Nibble de verdade, no tamanho que cada rede pede:

@@ -1,13 +1,15 @@
 EP ?= ep01_tecla
 ZIG ?= zig
 
-.PHONY: help install episodio dev gpu-check brand new schema thumb thumb-vertical retention validate stills preview render render60 smooth master voice voices video wasm
+.PHONY: help install episodio fala fala-teste dev gpu-check brand new schema thumb thumb-vertical retention validate stills preview render render60 smooth master voice voices video wasm
 
 help:
 	@echo "make install             instala dependências"
 	@echo "make dev                 prévia no navegador: http://127.0.0.1:5173/?ep=$(EP)&fps=1"
 	@echo "make new EP=ep02_x TITLE=\"...\"  cria um episódio válido para começar"
 	@echo "make episodio EP=...      tudo: valida, voz, render 60 fps, thumbs, vídeo com e sem voz"
+	@echo "make fala EP=...          mostra o texto que vai pra voz (com o dicionário), sem gastar"
+	@echo "make fala-teste TEXTO=..  gera só a frase em voice/teste.mp3 pra ouvir a pronúncia"
 	@echo "make brand [PECA=perfil]  foto de perfil e banners (brand/out/)"
 	@echo "make gpu-check           testa os caminhos até a GPU"
 	@echo "make retention EP=...    nota de retenção do roteiro e o que corrigir"
@@ -104,3 +106,11 @@ episodio:
 	$(MAKE) --no-print-directory video EP=$(EP)
 	$(MAKE) --no-print-directory video-sem-voz EP=$(EP)
 	@printf "\npronto: episodes/$(EP)/output/ ($(EP)_final.mp4, _sem_voz.mp4, _thumb.jpg, _thumb_9x16.jpg, .srt)\n"
+
+# Pronúncia: o que a voz vai receber (grátis) e teste de uma frase (gasta ~1 crédito por caractere)
+fala:
+	node pipeline/voice.mjs $(EP) --dry
+
+fala-teste:
+	@[ -f $(HOME)/.config/camada-zero/env ] && . $(HOME)/.config/camada-zero/env; \
+	node pipeline/voice.mjs --test "$(TEXTO)" && (command -v mpv >/dev/null && mpv --really-quiet voice/teste.mp3 || true)

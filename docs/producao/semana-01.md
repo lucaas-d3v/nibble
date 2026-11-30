@@ -4,9 +4,8 @@ Este arquivo é uma tarefa pro Claude Code. Pra rodar: `claude`, e "lê docs/pro
 
 ## O que eu (Lucas) quero
 
-Quinze roteiros prontos pra `make episodio`, um por item da lista abaixo, pesquisados e conferidos, com
-foco total em retenção. Dois vídeos por dia, 12h e 19h. O primeiro (ep03_gps) vai ao ar **hoje às 19h**,
-então ele vem antes de tudo, e depois dele tem um ponto de parada (ver abaixo).
+O prefab de celular e o primeiro roteiro da semana (ep03_gps), pesquisado, conferido e com foco total em
+retenção. Os outros 14 temas da lista saem depois, de 4 em 4, pelo ciclo de 48 h (ver "Ponto de parada").
 
 ## Regras desta tarefa
 
@@ -90,8 +89,10 @@ Depois do prefab `phone` e do roteiro do ep03_gps, **pare e espere meu ok**. Me 
 - o quadro 0 e um quadro por cena do ep03;
 - a nota do `make retention`.
 
-Eu renderizo, assisto e digo o que mudar. Só depois tu segue pros outros 14: o que eu corrigir no
-primeiro vale pra todos, e é bem mais barato corrigir em 1 do que em 15.
+Eu renderizo, assisto e digo o que mudar. Depois do meu ok, **esta tarefa termina**: os outros 14 saem
+de 4 em 4 pelo `docs/producao/ciclo.md`, que roda a cada 48 h com os números dos vídeos publicados. Assim
+cada lote de roteiros já usa o que os vídeos anteriores ensinaram. A lista abaixo continua valendo como
+fonte dos temas e dos pontos frágeis (ela também está na fila do `docs/ideias.md`).
 
 ## A lista
 

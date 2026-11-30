@@ -11,3 +11,4 @@ zig-out/
 .cache/
 brand/out/
 /music.*
+voice/teste.mp3

@@ -31,8 +31,9 @@ mais ganha ou perde. Detalhes em `docs/aprendizados.md`.
 
 ## Antes de escrever
 
-1. Leia `docs/roteiro.md` (contrato do JSON, catálogo de cena, regras de escrita) e
-   `docs/aprendizados.md` (o que os vídeos publicados já mostraram; pode não existir ainda).
+1. Leia `docs/roteiro.md` (contrato do JSON, catálogo de cena, regras de escrita),
+   `docs/aprendizados.md` (o que os vídeos publicados já mostraram) e `docs/ideias.md` (o que já foi
+   publicado, está na fila ou foi descartado: tema repetido não entra).
 2. Leia `episodes/ep01_tecla/script.json` como exemplo de ritmo e encenação.
 3. Confira o catálogo real em `shared/catalog.js` (animações, cenários, objetos). Não invente
    campo nem objeto que não existe: o validador recusa.
@@ -166,6 +167,9 @@ make retention EP=<id>
 
 ## 7. Entrega
 
+Antes de entregar, rode a skill `fala-elevenlabs` na narração (`make fala`, riscos, testes de pronúncia).
+Errar uma sigla na voz custa crédito e uma cena refeita.
+
 - `episodes/<id>/script.json` válido.
 - `episodes/<id>/notas.md` com: as fontes, os 5 ganchos com notas, a tabela de encenação e a nota
   do `make retention` antes e depois das correções.
@@ -175,6 +179,7 @@ make retention EP=<id>
   - **Comentário pra fixar:** uma pergunta curta sobre a vida da pessoa, que dê pra responder em 3 palavras
     ("Você tira o celular da tomada antes dos 100%?"). Comentário puxa distribuição, e assim não entra no vídeo.
   - **Descrição:** uma frase do episódio em cima e a padrão do canal embaixo.
+- Atualize o estado do episódio em `docs/ideias.md` (`roteiro`).
 - Resposta curta pro Lucas: tema, gancho escolhido, duração estimada, nota, e o que ainda é risco
   (por exemplo, "a camada 3 é a mais abstrata, é onde eu esperaria queda").
 

@@ -3,6 +3,10 @@
 //
 //   ELEVENLABS_API_KEY=... node pipeline/voice.mjs ep01_tecla
 //   node pipeline/voice.mjs --voices                  # lista as vozes da tua conta (com o ID)
+//   node pipeline/voice.mjs ep01_tecla --dry          # mostra o texto que iria pra voz, sem gastar nada
+//   node pipeline/voice.mjs --test "O GPS de 2,4 GHz"  # gera só essa frase em voice/teste.mp3 (gasta crédito)
+//
+// Pronúncia: voice/pronuncia.json troca o escrito pelo falado só no texto da voz (ver pronuncia.mjs).
 //
 // A chave vem SEMPRE da variável de ambiente. Nunca coloque a chave em arquivo do repositório.
 // A voz vem de --voice, da variável ELEVENLABS_VOICE_ID, ou de voice.json na raiz:
@@ -21,11 +25,12 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, resolveEpisode, loadEpisode, parseArgs } from './common.mjs';
 import { BEAT, pauseAfter } from '../shared/timeline.js';
+import { loadLexicon, applyLexicon, remapAlignment } from './pronuncia.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const API = process.env.ELEVENLABS_BASE_URL ?? 'https://api.elevenlabs.io';
 const KEY = process.env.ELEVENLABS_API_KEY;
-if (!KEY) {
+if (!KEY && !args.dry) {
   console.error('Defina ELEVENLABS_API_KEY no ambiente (ex.: export ELEVENLABS_API_KEY=sk_...).');
   process.exit(1);
 }
@@ -56,8 +61,24 @@ if (!voiceId) {
   process.exit(1);
 }
 
+// --test "frase": gera só a frase, com o dicionário aplicado, pra ouvir uma pronúncia antes de usar num roteiro
+if (args.test) {
+  const lex = loadLexicon(null);
+  const { spoken } = applyLexicon(String(args.test), lex);
+  console.log(`vai falar: ${spoken}`);
+  const res = await api(`/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ text: spoken, model_id: cfg.model_id, voice_settings: { stability: cfg.stability, similarity_boost: cfg.similarity_boost, style: cfg.style, use_speaker_boost: true, speed: cfg.speed } }),
+  });
+  mkdirSync(join(ROOT, 'voice'), { recursive: true });
+  writeFileSync(join(ROOT, 'voice', 'teste.mp3'), Buffer.from(await res.arrayBuffer()));
+  console.log(`voice/teste.mp3  (~${spoken.length} créditos)`);
+  process.exit(0);
+}
+
 const dir = resolveEpisode(args._[0]);
 const episode = loadEpisode(dir);
+const lex = loadLexicon(episode);
 const audioDir = join(dir, 'audio');
 mkdirSync(audioDir, { recursive: true });
 const cacheFile = join(audioDir, '.cache.json');
@@ -75,7 +96,8 @@ const only = args.scene ? [episode.scenes[Number(args.scene) - 1]] : episode.sce
 let spent = 0;
 for (const scene of only) {
   const i = episode.scenes.indexOf(scene);
-  const text = toSpeech(scene.narration);
+  const { spoken: text, spans } = applyLexicon(toSpeech(scene.narration), lex);
+  if (args.dry) { console.log(`${scene.id}:\n  ${text}`); continue; }
   const toneSpeed = { hook: 1.05, payoff: 0.95 }[scene.tone] ?? 1.0;
   const settings = {
     stability: scene.voice?.stability ?? cfg.stability, similarity_boost: cfg.similarity_boost, style: scene.voice?.style ?? cfg.style,
@@ -100,10 +122,12 @@ for (const scene of only) {
   const json = await res.json();
   writeFileSync(out, Buffer.from(json.audio_base64, 'base64'));
   const al = json.alignment ?? json.normalized_alignment;
-  if (al?.characters) writeFileSync(join(audioDir, `${scene.id}.align.json`), JSON.stringify(al));
+  // alinhamento de volta pro texto escrito: a legenda mostra "GPS" no tempo em que a voz diz "gê pê ésse"
+  if (al?.characters) writeFileSync(join(audioDir, `${scene.id}.align.json`), JSON.stringify(remapAlignment(al, text, spans)));
   cache[scene.id] = key;
   writeFileSync(cacheFile, JSON.stringify(cache, null, 2));
   spent += plain(scene.narration).length;
   console.log(`gerado ${scene.id}  (${plain(scene.narration).length} caracteres)`);
 }
+if (args.dry) process.exit(0);
 console.log(`~${spent} créditos gastos nesta rodada. Próximo: make render EP=${episode.episode_id} && make video EP=${episode.episode_id}`);
