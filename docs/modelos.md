@@ -50,7 +50,7 @@ close ou do quadro 0) · `refazer` (não use em plano nenhum até ser refeito).
 | `transistor` | [foto](modelos/transistor.jpg) | transistor liga/desliga | 9 | melhorar | lê como corte de transistor, mas o canal aceso é um filete escondido sob o óxido; sem rótulo de fonte/porta/dreno | |
 | `gate` | [foto](modelos/gate.jpg) | porta lógica no símbolo clássico em relevo, com os fios que acendem | 12 | ok | deitada, de lado o símbolo some (incline pra câmera); a bolinha da negação é pequena no plano aberto | |
 | `mem_cells` | [foto](modelos/mem_cells.jpg) | células de DRAM | 10 | melhorar | base de caixa crua, cilindros sem chanfro (as células acesas já não estouram) | ep00 |
-| `packet` | [foto](modelos/packet.jpg) | pacote de rede | 8 | melhorar | não lê como pacote: caixa crua com uma face amarela (já não estoura) | ep10 (v1) |
+| `packet` | [foto](modelos/packet.jpg) | pacote de rede como pacote de verdade: caixinha com fita do cabeçalho e etiqueta de envio | 12 | ok | a etiqueta só lê no plano prop; pequeno (escala 0,2), vira uma caixinha com uma faixa colorida | ep10 (v1) |
 | `particles` | [foto](modelos/particles.jpg) | faísca, fluxo, poeira | 12 | ok | | ep01 |
 | `arrow` | [foto](modelos/arrow.jpg) | seta | 11 | ok | | |
 | `beam` | [foto](modelos/beam.jpg) | feixe de rádio entre dois pontos | 11 | ok | | ep03, ep10 (v1) |

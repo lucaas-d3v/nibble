@@ -270,11 +270,46 @@ export function mem_cells(o) {
   };
 }
 
+// etiqueta de envio do pacote: texto grande (o cabeçalho), código de barras e a linha de "de → para"
+const packetLabels = new Map();
+function packetLabel(text) {
+  if (!packetLabels.has(text)) packetLabels.set(text, canvasTexture(512, (c, s) => {
+    const h = s * 0.59, y0 = (s - h) / 2; // a etiqueta é 0,34 × 0,2
+    c.clearRect(0, 0, s, s);
+    c.fillStyle = '#dfe3e8'; c.fillRect(0, y0, s, h);
+    c.fillStyle = '#1d2430'; c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.font = `700 ${Math.round(h * (text.length > 4 ? 0.3 : 0.4))}px "JetBrains Mono", monospace`;
+    c.fillText(text, s * 0.06, y0 + h * 0.36);
+    c.font = `500 ${Math.round(h * 0.11)}px "JetBrains Mono", monospace`; c.fillStyle = '#4a5566';
+    c.fillText('192.168.0.7 → 8.8.8.8', s * 0.06, y0 + h * 0.66);
+    for (let i = 0; i < 46; i++) { c.fillStyle = '#1d2430'; c.fillRect(s * (0.06 + i * 0.019), y0 + h * 0.78, s * (hash(i * 3.3) > 0.55 ? 0.011 : 0.005), h * 0.15); }
+  }));
+  return packetLabels.get(text);
+}
+
+/**
+ * Pacote de rede, desenhado como um pacote de verdade: a caixinha que viaja com a etiqueta de endereço.
+ * Onde aparece: ep10 (v1, o som indo do celular pro fone), catálogo (cena 8). Planos hero e prop, quase sempre
+ *   andando com `keys`.
+ * Identidade: caixa de canto macio, fita colorida dando a volta numa ponta (o cabeçalho), fita por cima e a etiqueta
+ *   de envio na frente com o tipo ("TCP", "GET /"), o "de → para" e o código de barras. Sem a etiqueta, um tijolo;
+ *   sem a fita, uma caixa de sapato.
+ * Medidas: 0,62 × 0,3 × 0,3. Centro na origem, etiqueta pra +z.
+ * Campos: label (padrão "TCP"), color (cor da fita do cabeçalho, padrão âmbar).
+ * Âncoras: etiqueta [0.07, 0, 0.15]; cabeçalho [-0.22, 0.15, 0]; topo [0, 0.15, 0].
+ */
 export function packet(o) {
   const root = new THREE.Group();
-  root.add(mesh(new THREE.BoxGeometry(0.62, 0.3, 0.3), mat(0x1d2738, { roughness: 0.35, metalness: 0.4 })));
-  root.add(mesh(new THREE.BoxGeometry(0.16, 0.31, 0.31), glow(o.color ?? PALETTE.amber, 1.1), { pos: [-0.24, 0, 0], shadow: false }));
-  root.add(mesh(new THREE.PlaneGeometry(0.4, 0.2), mat(0xffffff, { map: labelTexture(o.label ?? 'TCP', { fg: '#e8edf5', bg: '#1d2738', font: 90 }), roughness: 0.5 }), { pos: [0.07, 0, 0.151], shadow: false }));
+  const box = wornMaterial(0x2b3547, 'rubber', { seed: 87, roughness: 0.6, normalScale: 0.25 });
+  root.add(mesh(new RoundedBoxGeometry(0.62, 0.3, 0.3, 4, 0.035), box));
+  // fita do cabeçalho: dá a volta na ponta, colorida e um pouco acesa (abaixo do limiar: é uma área grande)
+  const col = new THREE.Color(o.color ?? PALETTE.amber);
+  const tape = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.55, roughness: 0.45 });
+  root.add(mesh(new RoundedBoxGeometry(0.11, 0.312, 0.312, 3, 0.038), tape, { pos: [-0.21, 0, 0] }));
+  // fita por cima, no comprimento (escura, de plástico)
+  root.add(mesh(new RoundedBoxGeometry(0.5, 0.006, 0.07, 1, 0.003), new THREE.MeshPhysicalMaterial({ color: 0x3d4a60, roughness: 0.25, clearcoat: 0.6 }), { pos: [0.05, 0.151, 0] }));
+  // etiqueta de envio na frente
+  root.add(mesh(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshStandardMaterial({ map: packetLabel(o.label ?? 'TCP'), transparent: true, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 }), { pos: [0.07, 0, 0.1512], shadow: false }));
   return { root, update() {} };
 }
 
