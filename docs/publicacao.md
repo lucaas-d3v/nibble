@@ -33,8 +33,8 @@ texto da thumbnail estão no `docs/calendario.md`.
 
 **Descrição:**
 
-> O micro-ondas é um transmissor de uns 1000 watts na mesma faixa do Wi-Fi de 2,4 GHz. A grade da porta segura
-> quase tudo, mas o pouquinho que vaza abafa o sinal do roteador perto do celular. Se o teu roteador tem uma rede de
+> Esquentou o café e o vídeo travou? O micro-ondas é um transmissor de uns 1000 watts na mesma faixa do Wi-Fi de
+> 2,4 GHz. A grade da porta segura quase tudo, mas o pouquinho que vaza abafa o sinal do roteador perto do celular. Se o teu roteador tem uma rede de
 > 5 GHz (muitas vezes com "5G" no nome, que não tem nada a ver com o 5G do celular), usa ela na cozinha.
 >
 > Camada Zero: o que acontece de verdade dentro do computador, do app até o silício. Quem apresenta é o Nibble, um
