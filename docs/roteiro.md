@@ -122,7 +122,7 @@ Comuns a todos: `id`, `pos`, `rot`, `scale`, `float` (flutua e gira devagar), `a
 | `chip` | `label`, `on_at`, `color` |
 | `cpu` | `label`, `cutaway` (a tampa abre e mostra o silício, planta gerada no Zig), `open_at`, `active`, `seed` |
 | `ram` | `active` |
-| `cable` | `from`, `to` (locais), `sag`, `pulses`, `speed`, `start_at`, `pulse_color`, `loop` |
+| `cable` | cabo USB: capa de borracha, conector com bota, capa de plástico e ponta de metal; a ponta termina exatamente em `from`/`to` (é ali que encaixa). `from`, `to` (locais), `sag`, `bow`, `radius` (padrão 0,045), `color`, `plug` (`usb-c` padrão, `usb-a`, `none`), `pulses` (faixas de luz correndo por dentro), `speed`, `start_at`, `pulse_color`, `loop` (false: cada pulso passa uma vez) |
 | `bit_grid` | `pattern` ("01000001"), `cols`, `start_at`, `stagger` |
 | `transistor` | `on_at`, `period` (liga e desliga) |
 | `screen` | monitor de moldura fina, aresta chanfrada, pescoço de metal e base oval (painel 1,48 de largura, centro do painel na origem, frente pra +z). `text`, `type_at`, `char_time` (a letra aparece com o cursor ciano). Âncoras: centro da tela `[0, 0.02, 0.03]`, canto de cima à direita `[0.7, 0.44, 0.03]`, base `[0, -0.82, 0]` |

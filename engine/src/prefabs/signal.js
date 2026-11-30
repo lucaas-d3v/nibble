@@ -2,30 +2,116 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { PALETTE, mat, metal, glow, mesh, canvasTexture, lerp, smooth, ramp, clamp01, hash, easeOutBack } from '../util.js';
 import { createEmitter } from '../sim/sim.js';
-import { boardMaterial } from '../sim/gen.js';
+import { boardMaterial, wornMaterial } from '../sim/gen.js';
+import { slab, roundedRect } from './detail.js';
 import { pcb, labelTexture, nandLabel } from './common.js';
 
+/**
+ * Conector de cabo (USB-C por padrão, ou USB-A): bota de borracha, capa de plástico e ponta de metal, ao longo de +z
+ * a partir da origem (onde o cabo entra). Devolve { group, length }: a ponta de metal termina em z = length.
+ */
+function cablePlug(kind, r, jacket) {
+  const g = new THREE.Group();
+  const shellMat = new THREE.MeshPhysicalMaterial({ color: 0x262b33, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 });
+  const steel = metal(PALETTE.steel, { roughness: 0.3 });
+  const dark = mat(0x07090c, { roughness: 0.8 });
+  const W = 3.4 * r, T = 1.85 * r, Lb = 1.6 * r, Lm = 4.2 * r;
+  // bota: afina do corpo até o cabo, com dois anéis (alívio de tensão)
+  const boot = new THREE.LatheGeometry([[r * 1.02, 0], [r * 1.12, Lb * 0.35], [r * 1.02, Lb * 0.42], [r * 1.22, Lb * 0.7], [T * 0.5, Lb], [T * 0.5, Lb + 0.001]].map(([x, y]) => new THREE.Vector2(x, y)), 24);
+  g.add(mesh(boot, jacket, { rot: [Math.PI / 2, 0, 0] }));
+  // capa: placa de cantos bem redondos (a largura deitada)
+  g.add(mesh(slab(W, T, Lm, T * 0.45, T * 0.16), shellMat, { pos: [0, 0, Lb + Lm / 2] }));
+  let L = Lb + Lm;
+  if (kind === 'usb-a') {
+    // casca retangular de metal com a língua de plástico por dentro
+    const w = W * 0.86, t = T * 0.62, l = 2.6 * r;
+    g.add(mesh(new RoundedBoxGeometry(w, t, l, 2, r * 0.06), steel, { pos: [0, 0, L + l / 2] }));
+    g.add(mesh(new THREE.BoxGeometry(w * 0.9, t * 0.8, 0.002), dark, { pos: [0, 0, L + l + 0.0005], shadow: false }));
+    g.add(mesh(new THREE.BoxGeometry(w * 0.8, t * 0.28, l * 0.9), mat(0xd9dde2, { roughness: 0.5 }), { pos: [0, t * 0.15, L + l * 0.5 + 0.002] }));
+    L += l;
+  } else {
+    // USB-C: ponta de metal em forma de pílula, com a boca escura
+    const w = W * 0.68, t = T * 0.42, l = 1.9 * r;
+    const tip = slab(w, t, l, t / 2, t * 0.12);
+    g.add(mesh(tip, steel, { pos: [0, 0, L + l / 2] }));
+    g.add(mesh(new THREE.ShapeGeometry(roundedRect(w * 0.82, t * 0.6, t * 0.3), 8), dark, { pos: [0, 0, L + l + 0.0006], shadow: false }));
+    L += l;
+  }
+  return { group: g, length: L };
+}
+
+/**
+ * Cabo USB com pulsos de dado correndo por dentro.
+ * Onde aparece: ep01 (cena 4, o cabo entre o teclado e o PC, flutuando), ep02 (cena 1 e payoff, carregando o celular).
+ * Identidade: capa de borracha grossa e macia, que cai em curva; nas pontas, a bota de borracha, a capa de plástico
+ *   e a ponta de metal (USB-C, em pílula; ou USB-A, retangular). Sem o conector vira fio de luz; sem a curva, um bastão.
+ * Medidas de referência: cabo de ~4 mm; USB-C com capa de ~12 × 6,5 × 20 mm e ponta de 8,3 × 2,5 mm. O conector é
+ *   proporcional à grossura do cabo (radius), um pouco menor que o real pra caber no quadro.
+ * Pontas: a ponta de metal termina exatamente em `from` e `to` (é ali que o cabo "encaixa": porta do celular, do PC).
+ * Campos: from, to (locais), sag, bow, radius (padrão 0,045), color, plug ('usb-c', 'usb-a' ou 'none'), pulses,
+ *   speed (voltas por segundo), start_at, loop (false: cada pulso passa uma vez e some no fim), pulse_color.
+ * Âncoras: as pontas (from, to); o meio da curva fica em torno de [(from+to)/2 com y − sag].
+ */
 export function cable(o) {
   const from = new THREE.Vector3(...(o.from ?? [-0.8, 0, 0])), to = new THREE.Vector3(...(o.to ?? [0.8, 0, 0]));
   const mid = from.clone().lerp(to, 0.5); mid.y -= o.sag ?? 0.25; mid.z += o.bow ?? 0.15;
-  const curve = new THREE.CatmullRomCurve3([from, from.clone().lerp(mid, 0.5).setY(lerp(from.y, mid.y, 0.75)), mid, to.clone().lerp(mid, 0.5).setY(lerp(to.y, mid.y, 0.75)), to]);
+  const ctrl = [from.clone().lerp(mid, 0.5).setY(lerp(from.y, mid.y, 0.75)), to.clone().lerp(mid, 0.5).setY(lerp(to.y, mid.y, 0.75))];
+  const r = o.radius ?? 0.045, kind = o.plug ?? 'usb-c';
   const root = new THREE.Group();
-  root.add(mesh(new THREE.TubeGeometry(curve, 80, o.radius ?? 0.035, 16), mat(o.color ?? 0x1b2230, { roughness: 0.5 })));
-  [from, to].forEach((p) => root.add(mesh(new THREE.BoxGeometry(0.16, 0.08, 0.1), metal(PALETTE.steel), { pos: p.toArray() })));
-  const n = o.pulses ?? 5;
-  const pulses = Array.from({ length: n }, () => {
-    const p = mesh(new THREE.SphereGeometry((o.radius ?? 0.035) * 1.5, 16, 12), glow(o.pulse_color ?? PALETTE.amber, 5), { shadow: false });
-    root.add(p); return p;
-  });
+  const jacket = wornMaterial(o.color ?? 0x1d222a, 'rubber', { seed: 91, roughness: 0.78, normalScale: 0.3, repeat: [6, 1] });
+  // o conector é rígido e reto: ele vai da ponta (from/to) pra dentro, na direção da curva; o cabo começa atrás dele
+  let a = from, b = to;
+  const ends = [];
+  if (kind !== 'none') {
+    for (const [tip, toward] of [[from, ctrl[0]], [to, ctrl[1]]]) {
+      const p = cablePlug(kind, r, jacket), dir = toward.clone().sub(tip).normalize(); // pra dentro
+      const out = dir.clone().negate(), up = Math.abs(out.y) > 0.95 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+      const x = new THREE.Vector3().crossVectors(up, out).normalize(), y = new THREE.Vector3().crossVectors(out, x);
+      const back = tip.clone().addScaledVector(dir, p.length);
+      p.group.position.copy(back); p.group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, out));
+      root.add(p.group);
+      ends.push({ back, dir });
+    }
+    a = ends[0].back; b = ends[1].back;
+  }
+  // a curva sai de cada conector na direção dele (sem dobra seca na bota) e cai até o meio
+  const lead = (e) => (e ? e.back.clone().addScaledVector(e.dir, Math.max(r * 3, 0.35 * e.back.distanceTo(mid))) : null);
+  const inner = (p) => p.clone().lerp(mid, 0.5).setY(lerp(p.y, mid.y, 0.75));
+  const pts = kind === 'none' ? [a, inner(a), mid, inner(b), b] : [a, lead(ends[0]), mid, lead(ends[1]), b];
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+  const tubular = 160;
+  const tube = new THREE.TubeGeometry(curve, tubular, r, 20);
+  // pulsos: faixas de luz na capa, como se a luz corresse por dentro. Mapa 1D ao longo do cabo, recalculado a
+  // partir de lt (função pura) e só quando as posições mudam
+  const N = 256, data = new Uint8Array(N * 4), glowTex = new THREE.DataTexture(data, N, 1, THREE.RGBAFormat);
+  glowTex.magFilter = glowTex.minFilter = THREE.LinearFilter; glowTex.needsUpdate = true;
+  const tubeMat = jacket.clone();
+  Object.assign(tubeMat, { emissive: new THREE.Color(o.pulse_color ?? PALETTE.amber), emissiveMap: glowTex, emissiveIntensity: 2.0 });
+  root.add(mesh(tube, tubeMat));
+  const n = o.pulses ?? 5, len = curve.getLength(), band = Math.min(0.05, 0.045 / len); // pulso curto: o cabo continua sendo borracha
+  let last = '';
   return {
     root,
     update(lt) {
-      const start = o.start_at ?? 0, speed = o.speed ?? 0.7;
-      pulses.forEach((p, i) => {
+      const start = o.start_at ?? 0, speed = o.speed ?? 0.7, once = o.loop === false;
+      const ps = [];
+      for (let i = 0; i < n; i++) {
         const u = (lt - start) * speed - i / n;
-        p.visible = u >= 0 && (o.loop === false ? u <= 1 : true);
-        if (p.visible) { p.position.copy(curve.getPointAt(o.loop === false ? clamp01(u) : u % 1)); }
-      });
+        if (u < 0 || (once && u > 1)) continue;
+        ps.push(once ? u : u % 1);
+      }
+      const key = ps.map((p) => Math.round(p * N)).join(',');
+      if (key === last) return;
+      last = key;
+      for (let k = 0; k < N; k++) {
+        const x = k / (N - 1);
+        let v = 0;
+        // frente dura e cauda comprida: dá pra ver pra que lado o dado anda
+        for (const p of ps) { const d = p - x; v = Math.max(v, d < 0 ? Math.exp(-((d / (band * 0.35)) ** 2)) : d < band * 3 ? Math.exp(-d / (band * 0.7)) : 0); }
+        const c = Math.round(255 * Math.min(1, v));
+        data[k * 4] = data[k * 4 + 1] = data[k * 4 + 2] = c; data[k * 4 + 3] = 255;
+      }
+      glowTex.needsUpdate = true;
     },
   };
 }

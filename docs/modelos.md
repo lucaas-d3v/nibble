@@ -27,7 +27,7 @@ close ou do quadro 0) · `refazer` (não use em plano nenhum até ser refeito).
 | `gpu` | [foto](modelos/gpu.jpg) | placa de vídeo | 9 | melhorar | ventoinhas sem detalhe, carcaça de caixa crua (a borda acesa já não estoura) | |
 | `hdd` | [foto](modelos/hdd.jpg) | HD com prato e braço | 6 | **refazer** | lê como toca-discos: falta carcaça de alumínio, prato espelhado, braço triangular | |
 | `fan` | [foto](modelos/fan.jpg) | ventoinha | 4 | **refazer** | anel flutuando sem moldura nem pás visíveis: parece um portal (já não estoura) | |
-| `cable` | [foto](modelos/cable.jpg) | cabo com pulsos | 7 | **refazer** | fio fino com pontas de cubo: lê como cordão de luz; falta conector (USB) | ep01 |
+| `cable` | [foto](modelos/cable.jpg) | cabo USB (C ou A) com pulsos correndo por dentro | 12 | ok | parado, vários pulsos no mesmo cabo viram listras; o conector é menor que o real (cabo engordado) | ep01, ep02 |
 | `terminal` | [foto](modelos/terminal.jpg) | janela de terminal | 10 | melhorar | painel cru, sem moldura | |
 | `router` | [foto](modelos/router.jpg) | roteador Wi-Fi, com anéis de Wi-Fi (`wave_at`) | 13 | ok | a grade de ventilação do mapa normal aparece também nas laterais | ep04 (v1) |
 | `phone` | [foto](modelos/phone.jpg) | celular genérico com tela em canvas (mapa, login, câmera, QR, vídeo...) | 13 | ok | | ep03–ep12 (v1) |
