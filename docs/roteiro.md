@@ -125,7 +125,7 @@ Comuns a todos: `id`, `pos`, `rot`, `scale`, `float` (flutua e gira devagar), `a
 | `cable` | `from`, `to` (locais), `sag`, `pulses`, `speed`, `start_at`, `pulse_color`, `loop` |
 | `bit_grid` | `pattern` ("01000001"), `cols`, `start_at`, `stagger` |
 | `transistor` | `on_at`, `period` (liga e desliga) |
-| `screen` | `text`, `type_at`, `char_time` |
+| `screen` | monitor de moldura fina, aresta chanfrada, pescoço de metal e base oval (painel 1,48 de largura, centro do painel na origem, frente pra +z). `text`, `type_at`, `char_time` (a letra aparece com o cursor ciano). Âncoras: centro da tela `[0, 0.02, 0.03]`, canto de cima à direita `[0.7, 0.44, 0.03]`, base `[0, -0.82, 0]` |
 | `particles` | `kind`: `sparks`, `flow`, `dust`; `count`, `speed`, `spread`, `length`, `floor`, `size`, `color`, `start_at` |
 | `ssd` | `active` (chips piscam) |
 | `fan` | `rpm`, `spin_at`, `blades`, `glow` (cor do anel; 0 desliga) |

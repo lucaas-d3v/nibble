@@ -3,17 +3,55 @@ import { PALETTE, mat, metal, glow, mesh, canvasTexture, lerp, smooth, ramp, cla
 import { createEmitter } from '../sim/sim.js';
 import { boardMaterial } from '../sim/gen.js';
 import { pcb, labelTexture, nandLabel } from './common.js';
+import { wornMaterial } from '../sim/gen.js';
+import { slab, squircleLathe, roughnessCanvas } from './detail.js';
 
+let screenMaps = null;
+
+/**
+ * Monitor com a letra sendo digitada (a tela do ep01: "quem escreveu esse A?").
+ * Onde aparece: ep01 (cenas 1 e 6, flutuando acima do Nibble, plano hero; o A é o que a pessoa lê).
+ * Identidade: painel fino de moldura estreita (queixo um pouco maior embaixo), aresta chanfrada que pega a luz,
+ *   caixa de trás mais funda no meio, pescoço de metal inclinado e base oval de metal. Sem o pé vira um quadro;
+ *   sem a moldura, um tablet.
+ * Medidas de referência (monitor de 24", 16:10 da tela em canvas): ~535 × 340 mm de painel, moldura de ~8 mm,
+ *   base de ~230 × 160 mm. Painel = 1,48 de largura; centro do painel na origem, frente pra +z.
+ * Campos: text, type_at, char_time (o texto aparece letra por letra, com o cursor ciano piscando).
+ * Âncoras: centro da tela [0, 0.02, 0.03]; canto de cima à direita [0.7, 0.44, 0.03]; base [0, -0.82, 0].
+ */
 export function screen(o) {
   const root = new THREE.Group();
-  root.add(mesh(new THREE.BoxGeometry(1.5, 0.95, 0.06), mat(PALETTE.plastic, { roughness: 0.35 })));
-  root.add(mesh(new THREE.BoxGeometry(0.12, 0.4, 0.06), mat(PALETTE.plastic), { pos: [0, -0.62, -0.05] }));
-  root.add(mesh(new THREE.BoxGeometry(0.6, 0.04, 0.3), mat(PALETTE.plastic), { pos: [0, -0.82, -0.02] }));
+  const W = 1.48, H = 0.94, D = 0.05;
+  screenMaps ??= { rough: roughnessCanvas(512, 0.55, (g, s) => {
+    g.fillStyle = 'rgba(40,40,40,0.35)'; g.beginPath(); g.ellipse(s * 0.7, s * 0.3, s * 0.1, s * 0.06, 0.5, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(s * 0.2, s * 0.75, s * 0.08, s * 0.05, -0.3, 0, 7); g.fill();
+  }) };
+  const shell = wornMaterial(0x1d2128, 'rubber', { seed: 81, roughness: 0.62, normalScale: 0.18 });
+  // painel: placa de quina chanfrada (a moldura é a borda dela em volta da tela)
+  root.add(mesh(slab(W, H, D, 0.022, 0.009), shell));
+  // vidro preto da moldura, só na frente, com marca de dedo
+  root.add(mesh(slab(W - 0.012, H - 0.012, 0.004, 0.018, 0.0015), new THREE.MeshPhysicalMaterial({
+    color: 0x0b0e12, roughness: 1, roughnessMap: screenMaps.rough, clearcoat: 0.3, clearcoatRoughness: 0.3,
+  }), { pos: [0, 0, D / 2] }));
+  // caixa de trás: mais funda no meio, onde entra o pescoço
+  root.add(mesh(slab(0.9, 0.56, 0.07, 0.08, 0.025), shell, { pos: [0, -0.04, -D / 2 - 0.025] }));
+  // pescoço e base oval de metal escovado
+  // metal fosco: a base é uma superfície plana e grande virada pra luz; metal liso nela estoura no bloom
+  const alu = new THREE.MeshPhysicalMaterial({ color: 0x6f7782, metalness: 1, roughness: 0.66, roughnessMap: screenMaps.rough });
+  const neck = new THREE.Group(); neck.position.set(0, -0.8, -0.1);
+  neck.add(mesh(slab(0.13, 0.78, 0.03, 0.03, 0.01), alu, { pos: [0, 0.39, 0] }));
+  root.add(neck);
+  root.add(mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.04, 28), alu, { pos: [0, -0.81, -0.1] }));
+  const baseGeo = squircleLathe([[0, -0.84], [0.33, -0.84], [0.34, -0.836], [0.345, -0.828], [0.335, -0.818], [0.32, -0.815], [0, -0.815]], { n: 2, segments: 64, sz: 0.62 });
+  root.add(mesh(baseGeo, alu, { pos: [0, 0, -0.06] }));
+  // LED de ligado no queixo (ponto pequeno)
+  root.add(mesh(new THREE.SphereGeometry(0.006, 10, 8), glow(PALETTE.cyan, 2.2), { pos: [0.66, -0.445, D / 2 + 0.004], shadow: false }));
   const cv = document.createElement('canvas'); cv.width = 768; cv.height = 480;
   const ctx = cv.getContext('2d');
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const m = new THREE.MeshStandardMaterial({ color: 0x000000, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 1.5, roughness: 0.15 });
-  root.add(mesh(new THREE.PlaneGeometry(1.4, 0.85), m, { pos: [0, 0, 0.032], shadow: false }));
+  // conteúdo: fundo quase preto, só a letra e o cursor passam um pouco do limiar do bloom
+  const m = new THREE.MeshPhysicalMaterial({ color: 0x000000, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 1.3, roughness: 0.2, specularIntensity: 0.35 });
+  root.add(mesh(new THREE.PlaneGeometry(1.42, 0.84), m, { pos: [0, 0.02, D / 2 + 0.0035], shadow: false }));
   const text = o.text ?? 'A', typeAt = o.type_at ?? 1.0;
   let last = '';
   return {

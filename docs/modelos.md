@@ -19,7 +19,7 @@ close ou do quadro 0) · `refazer` (não use em plano nenhum até ser refeito).
 | Tipo | Foto | O que é | Nota | Estado | Problema principal | Usado em |
 |---|---|---|---|---|---|---|
 | `key` | [foto](modelos/key.jpg) | tecla mecânica: tampa esculpida num switch com encaixe; em corte, haste em cruz, mola e contatos | 13 | ok | no corte, o plástico transparente pega um reflexo largo na lateral; a legenda é decalque (lê, mas não tem relevo) | ep00, ep01 (quadro 0) |
-| `screen` | [foto](modelos/screen.jpg) | monitor com texto | 11 | melhorar | caixa sem chanfro, sem moldura, base de bloco | ep01 |
+| `screen` | [foto](modelos/screen.jpg) | monitor de moldura fina com a letra sendo digitada | 13 | ok | a base de metal pega a luz âmbar de lado (não estoura, mas brilha); a tela é sempre a mesma (só texto) | ep01 |
 | `cpu` | [foto](modelos/cpu.jpg) | processador, tampa abre | 12 | ok | tampa metálica sem chanfro | ep00, ep01 |
 | `ram` | [foto](modelos/ram.jpg) | pente de memória | 11 | melhorar | chips são caixas cruas, sem chanfro (o brilho já não estoura) | |
 | `chip` | [foto](modelos/chip.jpg) | circuito integrado | 9 | melhorar | pernas são blocos retos (parecem dentes), corpo sem chanfro | ep01 |
