@@ -25,8 +25,9 @@ O YouTube Studio mostra duas coisas que dependem do roteiro, e cada uma é decid
 Metas internas do canal (são nossas, não do YouTube; recalibre com `docs/aprendizados.md`):
 **60% ou mais** continuaram assistindo e **80% ou mais** de duração média. Loop bem feito passa de 100%.
 
-Primeira referência (ep02_carga, 6 h no ar): 40% continuaram e 56% de duração média (16 de 29 s).
-Os dois abaixo da meta, então as seções "Quadro 0" e "Orçamento de abstração" valem em dobro.
+Referência atual (22 h no ar): ep02 40% e 56%, ep01 45% e 55%. Os dois abaixo da meta. No ep02, metade do
+público saiu nos primeiros 12 s, e 98% das visualizações vêm do feed: os primeiros 12 s são onde o roteiro
+mais ganha ou perde. Detalhes em `docs/aprendizados.md`.
 
 ## Antes de escrever
 

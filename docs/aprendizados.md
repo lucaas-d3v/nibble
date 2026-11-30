@@ -5,15 +5,30 @@ A skill `roteiro-retencao` lê este arquivo antes de cada roteiro novo.
 
 <!-- exemplo: - ep01: queda de 18% em 9–12 s (sc03_matriz); explicação abstrata demais sem peça na mão. -->
 
-## ep02_carga (publicado 28/11, números com ~6 h no ar)
+## Os dois primeiros (dados de 22 h no ar)
 
-- 1.137 visualizações, 432 intencionais; **40,4% continuaram assistindo**; duração média 0:16 de 0:29 (**56%**);
-  15 gostei, +2 inscritos, 0 comentários.
-- **Hipótese (quadro 0):** o teaser abre num close de partículas âmbar entre placas, sem nada que diga
-  "bateria" ou "celular", e o título na tela ("Por que os últimos 20% demoram?") não nomeia o objeto.
-  Quem passa o feed decide em menos de 1 s sem saber do que é o vídeo.
-- **Hipótese (meio):** a duração média cai em ~16 s, dentro de sc03_grafite (13–19 s), a segunda cena
-  seguida sem o celular na tela (sc02 lítio, sc03 grafite, sc04 vaga, todas no estúdio escuro).
-- A conferir com a curva detalhada (depois de 48 h): se a queda forte é nos primeiros 2 s (quadro 0)
-  ou espalhada no meio.
+| | ep02_carga (sáb 28/11, 30 s) | ep01_tecla v2 (dom 29/11, 35 s) |
+|---|---|---|
+| Visualizações | 1.137 | 1.163 |
+| Continuaram assistindo | **40,4%** | **45,3%** |
+| Duração média | 0:16 (56%) | 0:19 (55%) |
+| Gostei / comentários / compartilhamentos | 14 / 0 / 0 | 15 / 0 / 0 |
+| Inscritos | +2 | 0 |
 
+- **O feed é quase tudo:** 98 a 99% das visualizações vieram do feed do Shorts; busca deu 7 e 8. Por enquanto
+  título e descrição quase não pesam. O que decide é o primeiro segundo e a curva.
+- **Curva do ep02:** começa em 126% (gente revendo o começo: o loop funciona pra uma parte), cai até ~50%
+  aos 12 s e termina em ~26% aos 30 s. **Metade do público sai nos primeiros 12 s** (gancho e cena do lítio),
+  não na cena do grafite, como eu tinha suposto. A hipótese do "meio abstrato" fica mais fraca; a do começo,
+  mais forte.
+- **ep01 segurou mais no primeiro segundo (+5 pontos)** e 3 s a mais em média, mesmo sendo 5 s mais longo.
+  A porcentagem assistida ficou igual (~55%), então os 35 s não atrapalharam. Os dois tinham teaser abstrato
+  (partículas no ep02, processador no ep01); a diferença que mais aparece é o título na tela: o do ep01 nomeia
+  o objeto ("O teclado *não manda letra*"), o do ep02 não. **Hipótese**, com dois vídeos de temas diferentes.
+- **Engajamento zerado:** nenhum comentário nem compartilhamento nos dois. Comentário fixado com pergunta
+  ainda não foi testado.
+- **Título que entrega a resposta:** o do ep01 ("…Quem decide é o PC") já conta o payoff. Com 99% vindo do feed
+  pesa pouco, mas não repetir.
+- **Próximo teste (uma mudança só):** quadro 0 com o objeto do dia a dia, sem teaser abstrato, e título na tela
+  nomeando o objeto. É o que a semana 1 já faz. Comparar o "continuaram assistindo" da semana com 40–45%.
+- A conferir: a curva do ep01 (depois de 48 h) e o CSV da curva do ep02, pra ver segundo a segundo onde cai.
