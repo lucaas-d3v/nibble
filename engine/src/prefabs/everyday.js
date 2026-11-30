@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PALETTE, mat, mesh, glow, smooth, clamp01, hash } from '../util.js';
+import { PALETTE, mat, mesh, glow, smooth, clamp01, hash, canvasTexture } from '../util.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { surfaceMaps, wornMaterial } from '../sim/gen.js';
 import { normalFromHeight, roughnessCanvas } from './detail.js';
@@ -1476,43 +1476,183 @@ export function card_reader(o) {
 
 // ---------------------------------------------------------------- fones
 
+const sgnpow = (x, e) => Math.sign(x) * Math.abs(x) ** e;
+
+/**
+ * Seixo: superelipsoide de semieixos a (x), c (y), b (z), centro em y0, só a faixa de latitude [t0, t1]
+ * (−π/2 é o fundo, π/2 o topo). n: quão quadrado é em planta (2 = oval, 3 = retângulo arredondado);
+ * e: quão chato é em cima e embaixo (1 = elipsoide, 0,6 = sabonete). Normais pelo próprio parâmetro, sem
+ * costura. Cortar em duas faixas dá base e tampa que fecham num seixo só.
+ */
+function pebbleGeometry(a, b, c, y0, { n = 2.6, e = 0.7, t0 = -Math.PI / 2, t1 = Math.PI / 2, slices = 72, stacks = 24 } = {}) {
+  const P = (f) => (Math.abs(Math.cos(f)) ** n + Math.abs(Math.sin(f)) ** n) ** (-1 / n);
+  const at = (f, t) => {
+    const k = P(f) * sgnpow(Math.cos(t), e);
+    return new THREE.Vector3(a * k * Math.cos(f), y0 + c * sgnpow(Math.sin(t), e), b * k * Math.sin(f));
+  };
+  const pos = [], nor = [], uv = [], idx = [], h = 1e-3;
+  for (let j = 0; j <= stacks; j++) {
+    const t = t0 + ((t1 - t0) * j) / stacks;
+    for (let i = 0; i <= slices; i++) {
+      const f = (i / slices) * Math.PI * 2, p = at(f, t);
+      const dt = at(f, Math.min(Math.PI / 2, t + h)).sub(at(f, Math.max(-Math.PI / 2, t - h)));
+      const df = at(f + h, t).sub(at(f - h, t));
+      let nn = new THREE.Vector3().crossVectors(df, dt);
+      if (nn.lengthSq() < 1e-14) nn.set(0, Math.sign(t) || 1, 0);
+      nn.normalize();
+      if (nn.dot(new THREE.Vector3(p.x, p.y - y0, p.z)) < 0) nn.negate();
+      pos.push(p.x, p.y, p.z); nor.push(nn.x, nn.y, nn.z); uv.push(i / slices, j / stacks);
+    }
+  }
+  const W = slices + 1;
+  for (let j = 0; j < stacks; j++) for (let i = 0; i < slices; i++) {
+    const p0 = j * W + i, p1 = p0 + 1, p2 = p0 + W, p3 = p2 + 1;
+    idx.push(p0, p2, p1, p1, p2, p3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  // a ordem dos triângulos tem que concordar com a normal de fora
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), C2 = new THREE.Vector3(), q = Math.floor(stacks / 2) * W * 6 + 6 * Math.floor(slices / 4);
+  A.fromArray(pos, idx[q] * 3); B.fromArray(pos, idx[q + 1] * 3); C2.fromArray(pos, idx[q + 2] * 3);
+  const fn = B.clone().sub(A).cross(C2.clone().sub(A)), vn = new THREE.Vector3().fromArray(nor, idx[q] * 3);
+  if (fn.dot(vn) < 0) { for (let k = 0; k < idx.length; k += 3) [idx[k + 1], idx[k + 2]] = [idx[k + 2], idx[k + 1]]; g.setIndex(idx); }
+  return { geo: g, ring: (t) => ({ y: y0 + c * sgnpow(Math.sin(t), e), k: sgnpow(Math.cos(t), e) }), P };
+}
+
+/** Contorno do corte do seixo na escala k (lista de [x, z]). */
+const pebbleOutline = (a, b, k, P, n = 96) => Array.from({ length: n }, (_, i) => {
+  const f = (i / n) * Math.PI * 2, r = P(f) * k;
+  return [a * r * Math.cos(f), b * r * Math.sin(f)];
+});
+
+/**
+ * Tampo plano no corte do seixo (o "dentro" do estojo), na altura y, de frente pra cima (up) ou pra baixo.
+ * hole: escala do furo no meio (anel da borda da parede); sem hole, tampo cheio.
+ */
+function pebbleCap(a, b, k, y, P, up, material, hole = 0) {
+  const pts = pebbleOutline(a, b, k, P);
+  const s = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)));
+  if (hole) s.holes.push(new THREE.Path(pebbleOutline(a, b, k * hole, P).reverse().map(([x, z]) => new THREE.Vector2(x, -z))));
+  const g = new THREE.ShapeGeometry(s, 4);
+  const p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / (2 * a * k) + 0.5, p.getY(i) / (2 * b * k) + 0.5);
+  g.rotateX(up ? -Math.PI / 2 : Math.PI / 2); // o contorno é simétrico em z: os dois lados batem
+  return mesh(g, material, { pos: [0, y, 0] });
+}
+
+// dentro do estojo: os dois berços em forma de feijão, com os contatos dourados no fundo
+let budsCaseTex = null;
+function budsCaseTexture() {
+  if (budsCaseTex) return budsCaseTex;
+  budsCaseTex = canvasTexture(512, (c, s) => {
+    c.fillStyle = '#2c333c'; c.fillRect(0, 0, s, s);
+    for (const sx of [-1, 1]) {
+      const cx = s / 2 + sx * s * 0.22, cy = s * 0.46;
+      const g = c.createRadialGradient(cx, cy, s * 0.02, cx, cy, s * 0.17);
+      g.addColorStop(0, '#040506'); g.addColorStop(0.75, '#0a0c0f'); g.addColorStop(1, '#2a3038');
+      c.fillStyle = g;
+      c.beginPath(); c.ellipse(cx, cy, s * 0.15, s * 0.19, sx * 0.25, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(cx + sx * s * 0.03, cy + s * 0.2, s * 0.05, s * 0.12, sx * 0.1, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#b8913e';
+      for (const d of [-1, 1]) { c.beginPath(); c.arc(cx + sx * s * 0.03 + d * s * 0.018, cy + s * 0.27, s * 0.011, 0, 7); c.fill(); }
+    }
+  });
+  return budsCaseTex;
+}
+
 /**
  * Fones bluetooth com estojo (genéricos, sem marca).
  * Onde aparece: ep10_bluetooth, planos hero e prop (ao lado do celular).
- * Identidade: estojo de seixo arredondado com tampa e LED na frente, dois fones de bolinha com ponta de borracha.
- *   Sem o estojo, de longe, os fones viram duas pedrinhas.
- * Medidas de referência: estojo ~60 × 50 × 25 mm; fone ~20 mm. Maior lado (estojo) = 1.
- * Centro na origem, frente pra +z. Os fones flutuam acima do estojo aberto.
- * Campos: open (tampa aberta, padrão true), play_at (os fones "tocam": anel âmbar pulsando), play_until, color.
- * Âncoras: fone esquerdo [-0.25, 0.62, 0.1]; fone direito [0.25, 0.62, 0.1]; LED [0, -0.1, 0.42].
+ * Identidade: estojo de seixo (oval achatado) que abre em concha pela dobradiça de trás, com a emenda da tampa,
+ *   o LED pequeno na frente e os dois berços em forma de feijão por dentro; dois fones intra-auriculares com
+ *   corpo redondo, haste curta pra baixo, bico inclinado com ponteira de silicone e a face de toque brilhante.
+ *   Sem a haste e a ponteira, os fones viram pedrinhas; sem o estojo aberto, de longe, viram duas balas.
+ * Medidas de referência: estojo ~62 × 48 × 26 mm; fone ~22 mm de corpo, ~32 mm com a haste. Estojo = 1 de largura
+ *   (1 × 0,44 × 0,78); os fones em exibição, um pouco maiores que no estojo, flutuando acima dele.
+ * Centro na origem (emenda em y = 0, fundo em -0,3), frente pra +z, dobradiça atrás (z = -0,39).
+ * Campos: open (tampa aberta, padrão true), play_at (os fones "tocam": anel âmbar pulsando na face), play_until,
+ *   color (cor do estojo e dos fones).
+ * Âncoras: fone esquerdo [-0.25, 0.62, 0.1]; fone direito [0.25, 0.62, 0.1]; LED [0, -0.1, 0.4]; dobradiça
+ *   [0, 0, -0.39].
  */
 export function earbuds(o) {
   const root = new THREE.Group();
-  const shellMat = new THREE.MeshPhysicalMaterial({ color: o.color ?? 0x2b3139, roughness: 0.35, clearcoat: 0.7, clearcoatRoughness: 0.15 });
-  const base = mesh(new RoundedBoxGeometry(1, 0.42, 0.8, 6, 0.2), shellMat, { pos: [0, -0.12, 0] });
-  root.add(base);
-  const lid = new THREE.Group(); lid.position.set(0, 0.09, -0.4);
-  lid.add(mesh(new RoundedBoxGeometry(1, 0.2, 0.8, 6, 0.16), shellMat, { pos: [0, 0.05, 0.4] }));
-  lid.rotation.x = (o.open ?? true) ? -1.6 : 0;
-  root.add(lid);
-  const led = glow(PALETTE.cyan, 2.2);
-  root.add(mesh(new THREE.SphereGeometry(0.03, 12, 8), led, { pos: [0, -0.1, 0.405], shadow: false }));
-  const budMat = new THREE.MeshPhysicalMaterial({ color: o.color ?? 0x2b3139, roughness: 0.3, clearcoat: 0.8 });
-  const tipMat = wornMaterial(0x5a6270, 'rubber', { seed: 61, roughness: 0.85, normalScale: 0.2 });
+  const wear = surfaceMaps('rubber', o.seed ?? 61);
+  const rep = (t, r) => { const x = t.clone(); x.repeat.set(...r); x.needsUpdate = true; return x; };
+  const color = o.color ?? 0x434b57;
+  // plástico brilhante com marca de dedo: a rugosidade varia, o verniz é fraco pra o topo não estourar
+  const shell = new THREE.MeshPhysicalMaterial({
+    color, roughness: 0.6, roughnessMap: rep(wear.rm, [1.5, 1.5]), clearcoat: 0.25, clearcoatRoughness: 0.38,
+    normalMap: rep(wear.normalMap, [1.5, 1.5]), normalScale: new THREE.Vector2(0.06, 0.06),
+  });
+  const inner = new THREE.MeshStandardMaterial({ map: budsCaseTexture(), roughness: 0.8 });
+  const innerLid = wornMaterial(0x39404a, 'rubber', { seed: 63, roughness: 0.8, normalScale: 0.15 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x0c0e12, roughness: 0.9 });
+  // estojo: um seixo só, cortado na emenda
+  const a = 0.5, b = 0.39, c = 0.22, y0 = -0.08; // emenda em y = 0: y0 + c·sin(t)^0,7 = 0
+  const tSeam = Math.asin(((0 - y0) / c) ** (1 / 0.7));
+  const base = pebbleGeometry(a, b, c, y0, { t0: -Math.PI / 2, t1: tSeam });
+  root.add(mesh(base.geo, shell));
+  const seam = base.ring(tSeam), wall = 0.93;
+  // borda da parede (anel na cor do estojo) e o berço rebaixado por dentro
+  root.add(pebbleCap(a, b, seam.k, 0, base.P, true, shell, wall));
+  root.add(pebbleCap(a, b, seam.k * wall, -0.02, base.P, true, inner));
+  // tampa: pendurada na dobradiça de trás, oca por dentro como a base
+  const lidG = pebbleGeometry(a, b, c, y0, { t0: tSeam, t1: Math.PI / 2 });
+  const hinge = new THREE.Group(); hinge.position.set(0, 0.005, -b * seam.k);
+  const lid = new THREE.Group(); lid.position.set(0, -0.005, b * seam.k); hinge.add(lid);
+  lid.add(mesh(lidG.geo, shell));
+  lid.add(pebbleCap(a, b, seam.k, 0, lidG.P, false, shell, wall));
+  lid.add(pebbleCap(a, b, seam.k * wall, 0.03, lidG.P, false, innerLid));
+  hinge.rotation.x = (o.open ?? true) ? -1.82 : 0;
+  root.add(hinge);
+  // emenda: a fresta escura entre a tampa e a base, que lê como estojo mesmo fechado
+  const outline = pebbleOutline(a, b, seam.k * 1.002, base.P, 128).map(([x, z]) => new THREE.Vector3(x, 0.002, z));
+  root.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outline, true), 160, 0.0045, 6, true), dark, { shadow: false }));
+  const pin = new THREE.MeshStandardMaterial({ color: 0x9aa5b2, metalness: 0.9, roughness: 0.35 });
+  // LED pequeno na frente (ponto: pode brilhar)
+  root.add(mesh(new THREE.SphereGeometry(0.014, 12, 8), glow(PALETTE.cyan, 2.4), { pos: [0, -0.1, b * 0.995 + 0.004], scale: [1, 1, 0.5], shadow: false }));
+
+  // fones: corpo, haste, bico com ponteira, face de toque
+  const bud = new THREE.MeshPhysicalMaterial({
+    color, roughness: 0.42, roughnessMap: rep(wear.rm, [0.6, 0.6]), clearcoat: 0.55, clearcoatRoughness: 0.2,
+  });
+  const tip = wornMaterial(0x6b7480, 'rubber', { seed: 65, roughness: 0.9, normalScale: 0.15 });
+  const face = new THREE.MeshPhysicalMaterial({ color: 0x1b2027, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.06, metalness: 0.2 });
+  const grill = new THREE.MeshStandardMaterial({ color: 0x0b0d10, roughness: 0.9 });
+  const tipGeo = new THREE.LatheGeometry([[0, 0.002], [0.03, 0], [0.058, 0.012], [0.068, 0.034], [0.062, 0.058], [0.044, 0.072], [0.022, 0.074], [0, 0.07]].map(([x, y]) => new THREE.Vector2(x, y)), 40);
+  const puckGeo = new THREE.LatheGeometry([[0, 0.026], [0.05, 0.025], [0.066, 0.019], [0.072, 0.008], [0.072, 0]].map(([x, y]) => new THREE.Vector2(x, y)), 48);
+  const Y = new THREE.Vector3(0, 1, 0);
   const rings = [];
   for (const s of [-1, 1]) {
-    const b = new THREE.Group(); b.position.set(s * 0.25, 0.62, 0.1); b.rotation.set(0.3, s * 0.5, 0);
-    b.add(mesh(new THREE.SphereGeometry(0.17, 28, 20), budMat, { scale: [1, 0.9, 0.85] }));
-    b.add(mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.12, 20), tipMat, { pos: [-s * 0.13, 0, -0.05], rot: [0, 0, s * Math.PI / 2] }));
+    const g = new THREE.Group(); g.position.set(s * 0.25, 0.62, 0.1); g.rotation.set(0.2, s * 0.55, s * -0.12);
+    g.add(mesh(new THREE.SphereGeometry(0.11, 40, 28), bud, { scale: [1, 0.96, 0.82] }));
+    // haste curta pra baixo, com a ponta de metal (contato de carga) e o microfone
+    g.add(mesh(new THREE.CapsuleGeometry(0.036, 0.17, 8, 24), bud, { pos: [0, -0.15, 0.012], rot: [0.08, 0, 0] }));
+    g.add(mesh(new THREE.CylinderGeometry(0.03, 0.033, 0.014, 24), pin, { pos: [0, -0.268, 0.022], rot: [0.08, 0, 0] }));
+    g.add(mesh(new THREE.SphereGeometry(0.012, 12, 8), grill, { pos: [0, -0.2, 0.05], scale: [1, 1.6, 0.4], shadow: false }));
+    // bico inclinado pra dentro e pra trás, com a ponteira de silicone
+    const dir = new THREE.Vector3(-s * 0.62, 0.08, -0.78).normalize();
+    const noz = new THREE.Group(); noz.quaternion.setFromUnitVectors(Y, dir); noz.position.copy(dir.clone().multiplyScalar(0.06));
+    noz.add(mesh(new THREE.CylinderGeometry(0.036, 0.046, 0.07, 28), bud, { pos: [0, 0.035, 0] }));
+    noz.add(mesh(tipGeo, tip, { pos: [0, 0.055, 0] }));
+    noz.add(mesh(new THREE.CircleGeometry(0.018, 20), grill, { pos: [0, 0.055 + 0.0745, 0], rot: [-Math.PI / 2, 0, 0], shadow: false }));
+    g.add(noz);
+    // face de toque: disco brilhante saltado, com o anel que acende quando toca
+    g.add(mesh(puckGeo, face, { pos: [0, 0.005, 0.068], rot: [Math.PI / 2, 0, 0] }));
     const rm = glow(PALETTE.amber, 0);
-    b.add(mesh(new THREE.TorusGeometry(0.11, 0.012, 8, 32), rm, { pos: [0, 0, 0.145], shadow: false }));
-    rings.push(rm); root.add(b);
+    g.add(mesh(new THREE.TorusGeometry(0.074, 0.006, 8, 48), rm, { pos: [0, 0.005, 0.07], shadow: false }));
+    rings.push(rm); root.add(g);
   }
   return {
     root,
     update(lt) {
       const on = o.play_at !== undefined && lt >= o.play_at && lt < (o.play_until ?? 1e9);
-      rings.forEach((m) => { m.emissiveIntensity = on ? 2 + 1.5 * Math.max(0, Math.sin((lt - o.play_at) * 18)) : 0; });
+      // anel fino: filete, pode passar do limiar
+      rings.forEach((m) => { m.emissiveIntensity = on ? 1.4 + 1.2 * Math.max(0, Math.sin((lt - o.play_at) * 18)) : 0; });
     },
   };
 }

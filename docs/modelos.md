@@ -39,7 +39,7 @@ close ou do quadro 0) · `refazer` (não use em plano nenhum até ser refeito).
 | `external_hd` | [foto](modelos/external_hd.jpg) | HD externo com rótulo e cabo | 11 | ok | quina de cima estoura; rótulo é um adesivo chapado | ep06 (v1) |
 | `monitor` | [foto](modelos/monitor.jpg) | monitor de PC com tela em canvas | 11 | ok | base dourada destoa; borda fina demais pra close | ep06, ep07 (v1) |
 | `satellite` | [foto](modelos/satellite.jpg) | satélite de navegação | 8 | melhorar | pequeno e simples demais (caixa dourada com dois painéis): não aguenta close; o anel parece um aro solto | ep03 (v1) |
-| `earbuds` | [foto](modelos/earbuds.jpg) | fones bluetooth com estojo | 6 | **refazer** | não lê como fone: bolhas flutuando sobre uma caixa, tampa do estojo parece outra caixa, brilho estourado | ep10 (v1) |
+| `earbuds` | [foto](modelos/earbuds.jpg) | fones bluetooth com estojo de seixo que abre pela dobradiça | 13 | ok | os berços por dentro do estojo são pintura (sem fundo de verdade); a tampa não anima (só `open`) | ep10 (v1) |
 
 ## Diagramas e efeitos (abstratos)
 
