@@ -24,7 +24,7 @@ close ou do quadro 0) · `refazer` (não use em plano nenhum até ser refeito).
 | `ram` | [foto](modelos/ram.jpg) | pente de memória | 11 | melhorar | chips são caixas cruas, sem chanfro (o brilho já não estoura) | |
 | `chip` | [foto](modelos/chip.jpg) | circuito integrado (SOIC-16) com pernas em asa de gaivota | 13 | ok | corpo mais largo e alto que o real (pra ler a gravação); a gravação é decalque | ep01 |
 | `ssd` | [foto](modelos/ssd.jpg) | SSD M.2 | 13 | ok | | |
-| `gpu` | [foto](modelos/gpu.jpg) | placa de vídeo | 9 | melhorar | ventoinhas sem detalhe, carcaça de caixa crua (a borda acesa já não estoura) | |
+| `gpu` | [foto](modelos/gpu.jpg) | placa de vídeo de duas ventoinhas, aletas à vista e suporte com portas | 13 | ok | a faixa de luz fica do lado de trás no enquadramento do catálogo | |
 | `hdd` | [foto](modelos/hdd.jpg) | HD de 3,5": fechado com etiqueta, ou aberto (`cutaway`) com prato, braço e ímã | 12 | ok | o prato espelhado vira clarão contra a luz de trás; de cima, sem nada pra refletir, fica cinza | |
 | `fan` | [foto](modelos/fan.jpg) | ventoinha de 120 mm com moldura, pás curvas e adesivo | 13 | ok | os braços de trás só aparecem de costas; o anel de luz é sempre ciano por padrão | |
 | `cable` | [foto](modelos/cable.jpg) | cabo USB (C ou A) com pulsos correndo por dentro | 12 | ok | parado, vários pulsos no mesmo cabo viram listras; o conector é menor que o real (cabo engordado) | ep01, ep02 |

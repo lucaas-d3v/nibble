@@ -350,7 +350,7 @@ export function fanBlades(radius, n, color) {
   const hubMat = wornMaterial(0x1c2027, 'rubber', { seed: 95, roughness: 0.55, normalScale: 0.15 });
   const cup = squircleLathe([[0, -radius * 0.17], [radius * 0.37, -radius * 0.17], [radius * 0.37, radius * 0.14], [radius * 0.355, radius * 0.165], [radius * 0.33, radius * 0.17], [0, radius * 0.17]], { n: 2, segments: 48 });
   g.add(mesh(cup, hubMat));
-  g.add(mesh(new THREE.CircleGeometry(radius * 0.3, 40), new THREE.MeshStandardMaterial({ map: fanStickerTexture(), roughness: 0.35 }), { pos: [0, radius * 0.171, 0], rot: [-Math.PI / 2, 0, 0], shadow: false }));
+  g.add(mesh(new THREE.CircleGeometry(radius * 0.3, 40), new THREE.MeshStandardMaterial({ map: fanStickerTexture(), roughness: 0.7 }), { pos: [0, radius * 0.171, 0], rot: [-Math.PI / 2, 0, 0], shadow: false }));
   return g;
 }
 
@@ -403,13 +403,55 @@ export function fan(o) {
   return { root, update(lt) { const u = Math.max(0, lt - spin), ramp = 0.6; const ang = u < ramp ? 0.5 * u * u / ramp : u - ramp / 2; rotor.rotation.y = -ang * rps * Math.PI * 2; } };
 }
 
+/**
+ * Placa de vídeo de duas ventoinhas (genérica, sem marca).
+ * Onde aparece: catálogo (cena 4); episódios de jogo/gráfico. Planos prop e hero, deitada e inclinada pra câmera.
+ * Identidade: carcaça escura com dois furos redondos e as ventoinhas dentro, as aletas do dissipador aparecendo pela
+ *   lateral, a faixa de luz na borda, a placa verde embaixo com os contatos dourados do encaixe, e o suporte de metal
+ *   com as portas de vídeo na ponta. Sem as aletas e o suporte vira uma caixa com ventiladores.
+ * Medidas de referência: ~270 × 40 × 120 mm (duas fendas). Aqui 2,0 × 0,3 × 0,9 (mesmo tamanho de antes).
+ * Centro da placa na origem, ventoinhas pra +y, suporte em -x, contatos do encaixe em -z.
+ * Campos: rpm, spin_at, glow (cor da faixa).
+ * Âncoras: ventoinha da esquerda [-0.48, 0.25, 0]; faixa de luz [0, 0.25, 0.43]; portas [-1.02, 0.12, 0].
+ */
 export function gpu(o) {
   const root = new THREE.Group();
-  root.add(mesh(new THREE.BoxGeometry(2.0, 0.05, 0.9), pcb(21, { repeat: [1, 0.45] })));
-  root.add(mesh(new THREE.BoxGeometry(1.95, 0.22, 0.86), mat(0x1b1f26, { roughness: 0.4, metalness: 0.5 }), { pos: [0, 0.14, 0] }));
-  root.add(mesh(new THREE.BoxGeometry(1.95, 0.012, 0.06), glow(o.glow ?? PALETTE.amber, 1.1), { pos: [0, 0.25, 0.4], shadow: false }));
-  const fans = [-0.48, 0.48].map((x) => { const f = fan({ rpm: o.rpm ?? 1400, glow: 0, spin_at: o.spin_at, frame: false }); f.root.scale.setScalar(0.82); f.root.position.set(x, 0.27, 0); root.add(f.root); return f; });
-  for (let i = 0; i < 16; i++) if (Math.abs(i - 6) > 0.5) root.add(mesh(new THREE.BoxGeometry(0.05, 0.051, 0.06), metal(PALETTE.gold), { pos: [-0.8 + i * 0.07, 0, -0.47], shadow: false }));
+  root.add(mesh(new RoundedBoxGeometry(2.0, 0.05, 0.9, 2, 0.008), pcb(21, { repeat: [1, 0.45] })));
+  // placa traseira de metal escuro
+  root.add(mesh(new RoundedBoxGeometry(1.96, 0.012, 0.86, 2, 0.004), metal(0x2a3038, { roughness: 0.55 }), { pos: [0, -0.032, 0] }));
+  const shell = wornMaterial(0x1d2229, 'rubber', { seed: 101, roughness: 0.55, normalScale: 0.2, repeat: [3, 1.4] });
+  // carcaça: tampa com os dois furos redondos (as ventoinhas ficam dentro) e as tampas das pontas
+  const top = roundedRect(1.95, 0.86, 0.06);
+  for (const x of [-0.48, 0.48]) top.holes.push(new THREE.Path().absarc(x, 0, 0.415, 0, Math.PI * 2, true));
+  const topGeo = new THREE.ExtrudeGeometry(top, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 3, curveSegments: 48 });
+  topGeo.rotateX(-Math.PI / 2);
+  root.add(mesh(topGeo, shell, { pos: [0, 0.222, 0] }));
+  for (const x of [-0.48, 0.48]) root.add(mesh(new THREE.TorusGeometry(0.415, 0.012, 10, 72), shell, { pos: [x, 0.236, 0], rot: [Math.PI / 2, 0, 0] }));
+  for (const s of [-1, 1]) root.add(mesh(new RoundedBoxGeometry(0.04, 0.2, 0.86, 2, 0.012), shell, { pos: [s * 0.955, 0.13, 0] }));
+  // dissipador: aletas finas de alumínio, à vista pela lateral (uma geometria, muitas instâncias)
+  const finCount = 64, fins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.008, 0.075, 0.82), metal(0xa6afba, { roughness: 0.45 }), finCount);
+  const d = new THREE.Object3D();
+  for (let i = 0; i < finCount; i++) { d.position.set(-0.91 + (i * 1.82) / (finCount - 1), 0.07, 0); d.updateMatrix(); fins.setMatrixAt(i, d.matrix); }
+  fins.instanceMatrix.needsUpdate = true; fins.castShadow = fins.receiveShadow = true; fins.userData.noProbe = true;
+  root.add(fins);
+  // dois tubos de calor de cobre atravessando as aletas
+  for (const z of [-0.18, 0.18]) root.add(mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.84, 16), metal(PALETTE.copper, { roughness: 0.4 }), { pos: [0, 0.09, z], rot: [0, 0, Math.PI / 2] }));
+  // faixa de luz na borda da frente (filete comprido: abaixo do limiar)
+  root.add(mesh(new RoundedBoxGeometry(1.8, 0.012, 0.02, 1, 0.005), glow(o.glow ?? PALETTE.amber, 1.1), { pos: [0, 0.236, 0.425], shadow: false }));
+  // ventoinhas embutidas (só o rotor)
+  const fans = [-0.48, 0.48].map((x) => { const f = fan({ rpm: o.rpm ?? 1400, glow: 0, spin_at: o.spin_at, frame: false }); f.root.scale.setScalar(0.8); f.root.position.set(x, 0.17, 0); root.add(f.root); return f; });
+  // contatos dourados do encaixe (com o chanfro do lado mais curto)
+  const pads = new THREE.InstancedMesh(new THREE.BoxGeometry(0.035, 0.052, 0.06), metal(PALETTE.gold, { roughness: 0.3 }), 26);
+  for (let i = 0, n = 0; i < 27; i++) { if (i === 6) continue; d.position.set(-0.8 + i * 0.045, 0, -0.47); d.updateMatrix(); pads.setMatrixAt(n++, d.matrix); }
+  pads.instanceMatrix.needsUpdate = true; pads.userData.noProbe = true;
+  root.add(pads);
+  // suporte de metal na ponta, com as portas de vídeo
+  const bracket = new THREE.Group(); bracket.position.set(-1.015, 0.115, 0);
+  bracket.add(mesh(new RoundedBoxGeometry(0.014, 0.3, 0.98, 2, 0.004), metal(0xc3cad3, { roughness: 0.4 })));
+  const port = mat(0x0b0d10, { roughness: 0.7 });
+  for (const [z, w] of [[-0.3, 0.13], [-0.1, 0.1], [0.08, 0.1], [0.26, 0.1]]) bracket.add(mesh(new RoundedBoxGeometry(0.02, 0.06, w, 1, 0.008), port, { pos: [-0.004, 0.02, z] }));
+  for (let i = 0; i < 7; i++) bracket.add(mesh(new RoundedBoxGeometry(0.018, 0.025, 0.05, 1, 0.008), port, { pos: [-0.003, -0.09, -0.3 + i * 0.1] }));
+  root.add(bracket);
   return { root, update(lt) { fans.forEach((f) => f.update(lt)); } };
 }
 
